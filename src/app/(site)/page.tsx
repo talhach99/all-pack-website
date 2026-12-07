@@ -36,7 +36,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <MarketSection strip={strip} benefits={benefits} t={{ us: t['home.market.us'], pk: t['home.market.pk'], title: t['home.market.title'], accent: t['home.market.accent'], usText: t['home.market.usText'], pkText: t['home.market.pkText'], check1: t['home.market.check1'], check3: t['home.market.check3'] }} />
+      <MarketSection strip={strip} benefits={benefits} t={{ title: t['home.market.title'], accent: t['home.market.accent'], text: t['home.market.text'], check1: t['home.market.check1'], check2: t['home.market.check2'], check3: t['home.market.check3'] }} />
 
       {/* Product mosaic */}
       <section className="px-4 py-20 sm:px-5 sm:py-28">

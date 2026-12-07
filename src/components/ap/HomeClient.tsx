@@ -51,29 +51,22 @@ const ICONS: Record<string, string> = {
   truck: 'M3 7h11v10H3zM14 10h4l3 3v4h-7M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
 };
 
-/** "Order in the USA / Pakistan" switch, product strip and three benefits. */
-export type MarketText = { us: string; pk: string; title: string; accent: string; usText: string; pkText: string; check1: string; check3: string };
+/** Homepage intro: heading, text, buttons, ticks, product strip and three benefits. */
+export type MarketText = { title: string; accent: string; text: string; check1: string; check2: string; check3: string };
 export function MarketSection({ strip, benefits, t }: { strip: StripItem[]; benefits: Benefit[]; t: MarketText }) {
   const STRIP = strip.filter(p => p.src);
-  const [m, setM] = useState(0);
   return (
     <section className="overflow-hidden bg-[#F4F5F8] pt-16 sm:pt-24">
       <div className="ap-wrap flex max-w-[900px] flex-col items-center gap-6 text-center">
-        <div role="tablist" aria-label="Where you order" className="relative flex rounded-full border-[1.5px] border-[#0B0D12] bg-white p-1">
-          <span aria-hidden="true" className="absolute bottom-1 top-1 w-[calc(50%-4px)] rounded-full bg-[#0B0D12] transition-[left] duration-500 ease-out" style={{ left: m === 0 ? 4 : '50%' }} />
-          {[t.us, t.pk].map((l, k) => (
-            <button key={l} role="tab" aria-selected={m === k} onClick={() => setM(k)} className={`relative min-h-11 min-w-[136px] flex-1 rounded-full px-3 text-[13px] font-bold sm:min-w-[170px] sm:px-5 sm:text-[14px] transition-colors duration-300 ${m === k ? 'text-white' : 'text-[#0B0D12]'}`}>{l}</button>
-          ))}
-        </div>
         <h2 className="text-[36px] leading-[1.02] sm:text-[64px]">{t.title} <span className="text-[#2B43F0]">{t.accent}</span></h2>
-        <p className="max-w-[640px] text-[17px] leading-[1.55] text-[#4A5060] sm:text-[19px]">{m === 0 ? t.usText : t.pkText}</p>
+        <p className="max-w-[640px] text-[17px] leading-[1.55] text-[#4A5060] sm:text-[19px]">{t.text}</p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link href="/products" className="ap-btn ap-blue">Explore products <span className="ap-go">›</span></Link>
           <Link href="/contact" className="ap-btn ap-ghost">Get a quote</Link>
         </div>
         <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-[14px] font-semibold text-[#4A5060]">
           <span><span className="text-[#2B43F0]">✓</span> {t.check1}</span>
-          <span><span className="text-[#2B43F0]">✓</span> {m === 0 ? 'Quotes in USD' : 'Quotes in PKR'}</span>
+          <span><span className="text-[#2B43F0]">✓</span> {t.check2}</span>
           <span><span className="text-[#2B43F0]">✓</span> {t.check3}</span>
         </div>
       </div>
