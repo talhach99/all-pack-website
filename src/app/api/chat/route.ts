@@ -2,16 +2,20 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { sameOrigin, clientIp, hashIp, throttle } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { getSite } from '@/lib/site';
-import { DAILY_NEURON_LIMIT, MODELS, NEURONS_PER_ANSWER_GUESS, getIndex, neuronsFor, parseReply, retrieve, roughTokens, systemPrompt, utcDay, wantsPerson, wantsQuote, type Action } from '@/lib/chatbot';
+import { DAILY_NEURON_LIMIT, MODELS, NEURONS_PER_ANSWER_GUESS, extractText, getIndex, neuronsFor, parseReply, retrieve, roughTokens, systemPrompt, utcDay, wantsPerson, wantsQuote, type Action } from '@/lib/chatbot';
 
 export const dynamic = 'force-dynamic';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
-type AiResult = { response?: unknown; choices?: { message?: { content?: string | null } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
+type AiResult = { usage?: { prompt_tokens?: number; completion_tokens?: number; input_tokens?: number; output_tokens?: number } } & Record<string, unknown>;
 type Ai = { run(model: string, input: Record<string, unknown>): Promise<AiResult> };
 
 const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 const json = (b: unknown, status = 200) => Response.json(b, { status, headers: { 'cache-control': 'no-store' } });
+
+/** Models that just failed are skipped for an hour (per worker instance), so visitors don't wait on a broken one. */
+const down = new Map<string, number>();
+const withTimeout = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error(`timed out after ${ms} ms`)), ms))]);
 
 function getAi(): Ai | null {
   try { return ((getCloudflareContext().env as unknown as { AI?: Ai }).AI) ?? null; } catch { return null; }
@@ -72,16 +76,19 @@ export async function POST(req: Request) {
 
   let raw = '', spent = 0;
   for (const model of MODELS) {
+    if ((down.get(model.id) ?? 0) > Date.now()) continue;
     try {
-      const r = await ai.run(model.id, { messages, max_tokens: 650, temperature: 0.3, top_p: 0.9 });
-      const text = typeof r.response === 'string' ? r.response : (r.choices?.[0]?.message?.content ?? '');
-      const inTok = r.usage?.prompt_tokens ?? roughTokens(messages.map(m => m.content).join('\n'));
-      const outTok = r.usage?.completion_tokens ?? roughTokens(text);
+      const r = await withTimeout(ai.run(model.id, { messages, max_tokens: 600, temperature: 0.3 }), 20000);
+      const text = extractText(r);
+      const inTok = r.usage?.prompt_tokens ?? r.usage?.input_tokens ?? roughTokens(messages.map(m => m.content).join('\n'));
+      const outTok = r.usage?.completion_tokens ?? r.usage?.output_tokens ?? roughTokens(text);
       spent += neuronsFor(model, inTok, outTok);
-      raw = text;
-      if (parseReply(raw, new Set()).text.length > 0) break;
+      if (parseReply(text, new Set()).text.length > 0) { raw = text; break; }
+      console.error('chat model empty', model.id, JSON.stringify(r).slice(0, 600));
+      down.set(model.id, Date.now() + 3600_000);
     } catch (e) {
       console.error('chat model failed', model.id, (e as Error).message);
+      down.set(model.id, Date.now() + 3600_000);
     }
   }
 

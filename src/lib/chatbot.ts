@@ -18,17 +18,43 @@ export type Chunk = { id: string; title: string; text: string; url: string; boos
 
 /* ---------------- Models and the free daily allowance ---------------- */
 
-/** Neurons per million tokens (Cloudflare Workers AI price list, Dec 2026). */
+/** Neurons per million tokens (Cloudflare Workers AI price list, Dec 2026). Tried in order; a model that fails is skipped for an hour.
+ *  Qwen3 30B was retired by Cloudflare on 20 Nov 2026. Cheapest good models first; Llama 4 Scout is the dependable last resort. */
 export const MODELS = [
-  { id: '@cf/qwen/qwen3-30b-a3b-fp8', inN: 4625, outN: 30475, noThink: true },
-  { id: '@cf/google/gemma-4-26b-a4b-it', inN: 9091, outN: 27273, noThink: false },
+  { id: '@cf/google/gemma-4-26b-a4b-it', inN: 9091, outN: 27273 },
+  { id: '@cf/zai-org/glm-4.7-flash', inN: 5500, outN: 36400 },
+  { id: '@cf/meta/llama-4-scout-17b-16e-instruct', inN: 24545, outN: 77273 },
+  { id: '@cf/mistralai/mistral-small-3.1-24b-instruct', inN: 31876, outN: 50488 },
 ] as const;
+export type Model = (typeof MODELS)[number];
+
+/** Pulls the answer text out of the different reply shapes Workers AI models use. */
+export function extractText(r: unknown): string {
+  const o = r as Record<string, unknown> | null;
+  if (!o) return '';
+  if (typeof o.response === 'string') return o.response;
+  if (o.response && typeof o.response === 'object') return extractText(o.response);
+  const ch = (o.choices as { message?: { content?: unknown }; text?: string }[] | undefined)?.[0];
+  if (ch) {
+    const c = ch.message?.content ?? ch.text;
+    if (typeof c === 'string') return c;
+    if (Array.isArray(c)) return c.map(p => (typeof p === 'string' ? p : (p as { text?: string })?.text ?? '')).join('');
+  }
+  if (typeof o.output_text === 'string') return o.output_text;
+  if (Array.isArray(o.output)) {
+    return (o.output as { type?: string; content?: { type?: string; text?: string }[] }[])
+      .filter(x => x.type === 'message').flatMap(x => x.content ?? []).map(c => c.text ?? '').join('');
+  }
+  if (o.result) return extractText(o.result);
+  return '';
+}
+
 /** Cloudflare gives 10,000 neurons a day free (resets 00:00 UTC = 5:00 AM PKT). Stop well before it. */
 export const DAILY_NEURON_LIMIT = 9000;
 /** Expected cost of one more answer, used to stop before (not after) going over. */
 export const NEURONS_PER_ANSWER_GUESS = 40;
 
-export const neuronsFor = (m: (typeof MODELS)[number], inTok: number, outTok: number) => (inTok * m.inN + outTok * m.outN) / 1e6;
+export const neuronsFor = (m: Model, inTok: number, outTok: number) => (inTok * m.inN + outTok * m.outN) / 1e6;
 export const utcDay = () => new Date().toISOString().slice(0, 10);
 export const roughTokens = (s: string) => Math.ceil(s.length / 3.6);
 
@@ -204,8 +230,7 @@ ACTION TAGS (optional, each on its own line at the very end, after your answer):
 [[page:/path|Short label]]  link to a page listed above, e.g. [[page:/finishes|See finishes]] (only use paths shown above)
 [[suggest:short follow-up question]]  up to 3 short questions the customer might ask next, written as the customer
 
-The visitor is currently on page: ${page || '/'}.
-/no_think`;
+The visitor is currently on page: ${page || '/'}.`;
 }
 
 /* ---------------- Reply parsing ---------------- */
