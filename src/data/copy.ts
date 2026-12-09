@@ -126,6 +126,27 @@ export const COPY: CopyField[] = [
   f('Footer and site', 'site.ogImage', 'Share picture (WhatsApp, Facebook, Google)', '/og-image.png', 'image', 'Shown when your site link is shared. Use a wide picture, about 1200 × 630.'),
   f('Footer and site', 'site.logoDark', 'Logo (header and footer)', '/brand/allpack-logo.webp', 'image'),
   f('Footer and site', 'site.logo', 'Logo on dark backgrounds (spare)', '/brand/allpack-logo-light.webp', 'image'),
+
+  f('Chatbot', 'chat.enabled', 'Show the chat assistant (yes or no)', 'yes', 'text', 'Write no to hide the assistant; the round WhatsApp button comes back instead.'),
+  f('Chatbot', 'chat.label', 'Button text (bottom-right corner)', 'Ask ALL PACK'),
+  f('Chatbot', 'chat.title', 'Chat window: heading', 'Ask ALL PACK'),
+  f('Chatbot', 'chat.subtitle', 'Chat window: line under the heading', 'Packaging expert · Replies instantly'),
+  f('Chatbot', 'chat.greeting', 'First message', 'Hello, I am the ALL PACK packaging assistant. Ask me about boxes, labels, materials, finishes, lead times or shipping, or start here:', 'long'),
+  f('Chatbot', 'chat.tile1.title', 'Start tile 1: title', 'Get a quote'),
+  f('Chatbot', 'chat.tile1.text', 'Start tile 1: small line', 'Size, quantity, finish'),
+  f('Chatbot', 'chat.tile1.ask', 'Start tile 1: message it sends', 'I would like a quote for custom packaging.'),
+  f('Chatbot', 'chat.tile2.title', 'Start tile 2: title', 'Find the right box'),
+  f('Chatbot', 'chat.tile2.text', 'Start tile 2: small line', 'By product and industry'),
+  f('Chatbot', 'chat.tile2.ask', 'Start tile 2: message it sends', 'Help me choose the right packaging for my product.'),
+  f('Chatbot', 'chat.tile3.title', 'Start tile 3: title', 'Lead times and delivery'),
+  f('Chatbot', 'chat.tile3.text', 'Start tile 3: small line', 'Production and shipping'),
+  f('Chatbot', 'chat.tile3.ask', 'Start tile 3: message it sends', 'How long does an order take, and can you deliver to my address?'),
+  f('Chatbot', 'chat.tile4.title', 'Start tile 4: title', 'Artwork help'),
+  f('Chatbot', 'chat.tile4.text', 'Start tile 4: small line', 'Files, bleed, colors'),
+  f('Chatbot', 'chat.tile4.ask', 'Start tile 4: message it sends', 'What artwork files do you need, and can you help with the design?'),
+  f('Chatbot', 'chat.placeholder', 'Typing box placeholder', 'Ask about packaging…'),
+  f('Chatbot', 'chat.busy', 'Reply when the free daily AI allowance is used up', 'Thank you for your message. Our assistant is resting for today, but our team will answer you personally. Leave your details below or message us on WhatsApp.', 'long', 'The assistant stops for the day before the free Cloudflare allowance runs out, so it never costs money. It starts again at 5:00 AM Pakistan time.'),
+  f('Chatbot', 'chat.rules', 'Extra instructions for the assistant (optional)', '', 'long', 'Plain-English rules it must follow, for example: Mention our Eid offer on gift boxes. Leave empty if not needed.'),
 ];
 
 export const COPY_DEFAULTS: Record<string, string> = Object.fromEntries(COPY.map(c => [c.key, c.def]));

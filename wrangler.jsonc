@@ -14,6 +14,8 @@
     // Admin panel storage: enquiries, saved content and uploaded pictures. Created automatically on first deploy.
     { "binding": "DB", "database_name": "all-pack-cms" }
   ],
+  // Cloudflare Workers AI for the "Ask ALL PACK" chat assistant (free daily allowance; the app stops before it runs out).
+  "ai": { "binding": "AI" },
   "observability": {
     "enabled": true
   }

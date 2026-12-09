@@ -2,11 +2,12 @@ import Link from 'next/link';
 import { Header } from './ap/Header';
 import { Footer } from './ap/Footer';
 import { FloatingContact } from './FloatingContact';
+import { ChatWidget } from './ChatWidget';
 import { Analytics } from './Analytics';
 import { ScrollReveal } from './ScrollReveal';
 import { getSite } from '@/lib/site';
 
-/** Header, announcement bar, footer and floating WhatsApp button around every public page. */
+/** Header, announcement bar, footer and the "Ask ALL PACK" chat assistant (or the WhatsApp button if the chat is switched off) around every public page. */
 export async function SiteChrome({ children }: { children: React.ReactNode }) {
   const { company, links, copy } = await getSite();
   const schema = {
@@ -33,7 +34,9 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
       <Header logo={copy['site.logoDark']} />
       <div id="main">{children}</div>
       <Footer />
-      <FloatingContact href={links.whatsappLink()} />
+      {copy['chat.enabled']?.trim().toLowerCase() === 'no'
+        ? <FloatingContact href={links.whatsappLink()} />
+        : <ChatWidget copy={Object.fromEntries(Object.entries(copy).filter(([k]) => k.startsWith('chat.') && k !== 'chat.rules'))} wa={links.whatsappLink('Hello ALL PACK, I have a question about packaging.')} />}
       <ScrollReveal />
       <Analytics />
     </>

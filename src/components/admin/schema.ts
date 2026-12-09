@@ -163,6 +163,11 @@ export const COLLECTIONS: CollectionDef[] = [
       { k: 'minQty', label: 'Minimum order quantity (shown to customers)', t: 'text' },
     ],
   },
+  {
+    key: 'botFacts', title: 'Chatbot: extra knowledge', itemName: 'fact', titleOf: 'q',
+    intro: 'Teach the “Ask ALL PACK” assistant. It already reads everything on the website (products, industries, finishes, FAQs, ordering steps and every guide). Add anything else customers ask, as a question and the answer you want it to give. It uses these answers word for word where they fit. Conversations are in the Chatbot conversations tab; wording and the greeting are under Page text → Chatbot.',
+    fields: [{ k: 'q', label: 'Question customers ask', t: 'text' }, { k: 'a', label: 'Answer the assistant should give', t: 'long' }],
+  },
 ];
 
 export const newItem = (fields: Field[]): Record<string, unknown> => {

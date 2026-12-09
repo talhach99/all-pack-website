@@ -50,7 +50,7 @@ export function Enquiries({ onCount }: { onCount: (n: number) => void }) {
           return (
             <li key={q.id} className="rounded-2xl border border-line bg-white p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0"><p className="text-[17px] font-semibold">{q.name}</p><p className="text-[13px] text-muted">{when(q.created_at)}{q.source && q.source !== 'contact' ? ` · ${q.source}` : ''}</p></div>
+                <div className="min-w-0"><p className="text-[17px] font-semibold">{q.name}</p><p className="text-[13px] text-muted">{when(q.created_at)}{q.source && q.source !== 'contact' ? ` · ${q.source === 'chatbot' ? 'from the chat assistant' : q.source}` : ''}</p></div>
                 <span className={`rounded-full px-3 py-1 text-[12px] font-semibold uppercase tracking-wide ${TONE[q.status]}`}>{q.status}</span>
               </div>
               <p className="mt-3 whitespace-pre-wrap rounded-xl bg-mist p-4 text-[15px] leading-relaxed [overflow-wrap:anywhere]">{q.message}</p>
@@ -65,9 +65,9 @@ export function Enquiries({ onCount }: { onCount: (n: number) => void }) {
                 </div>
               )}
               <div className="mt-3 flex flex-wrap gap-2">
-                <a className={btnLine} href={`https://wa.me/${wa}?text=${encodeURIComponent(reply)}`} target="_blank" rel="noopener noreferrer" onClick={() => q.status === 'new' && patch(q.id, { status: 'contacted' })}><MessageCircle size={16} /> WhatsApp {q.whatsapp}</a>
-                <a className={btnLine} href={`mailto:${q.email}?subject=${encodeURIComponent('Your inquiry to ALL PACK')}`} onClick={() => q.status === 'new' && patch(q.id, { status: 'contacted' })}><Mail size={16} /> {q.email}</a>
-                <a className={btnLine} href={`tel:+${wa}`}><Phone size={16} /> Call</a>
+                {q.whatsapp && <a className={btnLine} href={`https://wa.me/${wa}?text=${encodeURIComponent(reply)}`} target="_blank" rel="noopener noreferrer" onClick={() => q.status === 'new' && patch(q.id, { status: 'contacted' })}><MessageCircle size={16} /> WhatsApp {q.whatsapp}</a>}
+                {q.email && <a className={btnLine} href={`mailto:${q.email}?subject=${encodeURIComponent('Your inquiry to ALL PACK')}`} onClick={() => q.status === 'new' && patch(q.id, { status: 'contacted' })}><Mail size={16} /> {q.email}</a>}
+                {q.whatsapp && <a className={btnLine} href={`tel:+${wa}`}><Phone size={16} /> Call</a>}
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-[180px_1fr]">
                 <select aria-label="Status" className={inputCls} value={q.status} onChange={e => patch(q.id, { status: e.target.value as Enquiry['status'] })}>

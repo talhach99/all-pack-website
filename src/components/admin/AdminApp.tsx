@@ -6,6 +6,7 @@ import { api } from './api';
 import { COLLECTIONS } from './schema';
 import { CollectionEditor } from './Editors';
 import { Enquiries } from './Enquiries';
+import { Chats } from './Chats';
 import { MediaLibrary } from './Media';
 import { PagesPanel, SeoPanel, SettingsPanel } from './Panels';
 import { btnDark, btnLine, inputCls, Label, Toast } from './ui';
@@ -19,6 +20,7 @@ type Content = {
 
 const TABS = [
   { id: 'enquiries', label: 'Inquiries' },
+  { id: 'chats', label: 'Chatbot conversations' },
   { id: 'settings', label: 'Contact details' },
   { id: 'pages', label: 'Page text' },
   ...COLLECTIONS.map(c => ({ id: c.key, label: c.title })),
@@ -77,6 +79,7 @@ export function AdminApp() {
         {!data.dbConnected && tab !== 'help' && <p className="mb-6 rounded-xl bg-amber-50 p-4 text-[14px] text-amber-900">The database is not connected yet, so changes cannot be saved. Open the Help tab for the one-time setup.</p>}
         <h1 className="mb-6 text-[26px] font-semibold">{TABS.find(t => t.id === tab)?.label}</h1>
         {tab === 'enquiries' && <Enquiries onCount={setNewCount} />}
+        {tab === 'chats' && <Chats />}
         {tab === 'settings' && <SettingsPanel key={rev} defaults={data.defaults.company} saved={data.overrides.company ?? {}} saving={saving} onSave={v => save({ company: v })} onReset={() => save({ company: null }, 'Original details restored.')} />}
         {tab === 'pages' && <PagesPanel key={rev} fields={data.defaults.copy} saved={data.overrides.copy ?? {}} saving={saving} onSave={v => save({ copy: v })} onReset={() => save({ copy: null }, 'Original wording restored.')} />}
         {tab === 'heroSlides' && <HeroTiming key={`ht-${rev}`} saved={data.overrides.copy?.['home.hero.seconds'] ?? ''} def={data.defaults.copy.find(c => c.key === 'home.hero.seconds')?.def ?? '6'} saving={saving}

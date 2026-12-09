@@ -263,3 +263,14 @@ html.menu-open .wa-float { display: none; }
 .ap-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #2B43F0; box-shadow: 0 1px 3px rgba(16,24,40,.2); cursor: pointer; }
 .ap-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid #2B43F0; cursor: pointer; }
 .ap-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(43,67,240,.2); }
+
+/* "Ask ALL PACK" chat assistant */
+.chat-pill { animation: waIn .5s cubic-bezier(.22,1,.36,1) .8s both; }
+html.menu-open .chat-pill { display: none; }
+.chat-panel { animation: chatIn .22s cubic-bezier(.22,1,.36,1) both; transform-origin: bottom right; }
+.chat-scrim { animation: chatFade .2s ease both; }
+@keyframes chatIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes chatFade { from { opacity: 0; } to { opacity: 1; } }
+.chat-dot { width: 7px; height: 7px; border-radius: 999px; background: #8A93B8; animation: chatDot 1s ease-in-out infinite; }
+@keyframes chatDot { 0%, 80%, 100% { opacity: .35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .chat-pill, .chat-panel, .chat-scrim, .chat-dot { animation: none !important; } }
