@@ -11,12 +11,15 @@ export async function GET(req: Request) {
   let ai: Ai | undefined;
   try { ai = (getCloudflareContext().env as unknown as { AI?: Ai }).AI; } catch { ai = undefined; }
   if (!ai) return Response.json({ error: 'AI binding missing' }, { status: 503 });
-  const extra = new URL(req.url).searchParams.get('model');
-  const ids = [...MODELS.map(m => m.id), ...(extra ? [extra] : [])];
+  const q = new URL(req.url).searchParams;
+  const extra = q.get('model');
+  let params: Record<string, unknown> = {};
+  try { params = JSON.parse(q.get('params') || '{}'); } catch { params = {}; }
+  const ids = extra ? [extra] : MODELS.map(m => m.id);
   const out = await Promise.all(ids.map(async id => {
     const t = Date.now();
     try {
-      const r = await ai!.run(id, { messages: [{ role: 'system', content: 'You are a packaging assistant. Answer in one short sentence.' }, { role: 'user', content: 'Which box is best for shipping skincare bottles?' }], max_tokens: 200, temperature: 0.3 });
+      const r = await ai!.run(id, { messages: [{ role: 'system', content: 'You are a packaging assistant. Answer in one short sentence.' }, { role: 'user', content: 'Which box is best for shipping skincare bottles?' }], max_tokens: 200, temperature: 0.3, ...params });
       return { id, ms: Date.now() - t, text: extractText(r), raw: JSON.stringify(r).slice(0, 700) };
     } catch (e) { return { id, ms: Date.now() - t, error: (e as Error).message }; }
   }));
