@@ -116,7 +116,7 @@ function Help() {
           <li><b>Contact details</b>: the WhatsApp number, email and social links. They update everywhere at once.</li>
           <li><b>Page text</b>: all homepage wording, the banner heading, text and pictures at the top of each page, the How it works minimums and lead times, the About story and figures, and the logos.</li>
           <li><b>Homepage slides</b>: the large slides at the top of the homepage: their order (arrows), pictures, text and buttons, how many seconds each one stays, and a switch to hide a slide without deleting it.</li>
-          <li><b>Homepage: sliding row, product tiles, pouches/DTF/offset and benefits</b>: every picture and label in those homepage sections. Homepage headings and texts, and the How it works step picture, are under <b>Page text → Homepage</b>.</li>
+          <li><b>Homepage: what we make (tabs) and why brands choose us</b>: every picture and label in those homepage sections. Homepage headings and texts, and the How it works step picture, are under <b>Page text → Homepage</b>.</li>
           <li><b>Finishes: materials</b>: the material cards and pictures on the Finishes page. The three banner pictures at the top of the Industries, Finishes, About and Blog pages are in <b>Page text</b> under each page.</li>
           <li><b>Products</b> and <b>New arrivals</b>: the sections and products on the Products page. A product without a picture stays hidden until you add one.</li>
           <li><b>Industries, Ordering steps, FAQs, Clients, Blog</b>: add, edit, reorder or remove items.</li>

@@ -18,47 +18,37 @@ export const HERO_SLIDES: HeroSlide[] = [
   { kicker: 'DTF printing', title: 'Your artwork, on everything they wear.', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps. Soft to the touch, sharp at the edges and built to last wash after wash.', cta: 'See DTF printing', href: '/products#apparel', image: '/photos/hero-dtf.webp', srcSet: '/photos/hero-dtf-md.webp 900w, /photos/hero-dtf.webp 1400w', alt: 'Man holding up a DTF-printed tee with more printed shirts laid out in front of him', bg: '#DDE3D6', tab: 'DTF printing' },
 ];
 
-export type StripItem = { label: string; src: string };
-export const STRIP: StripItem[] = [
-  { label: 'T-shirt', src: P('tshirt') }, { label: 'Ceramic mug', src: P('mug-leaves') }, { label: 'Tote bag', src: P('tote') },
-  { label: 'Cushion', src: P('pillow') }, { label: 'Stand-up pouch', src: P('pouch1') }, { label: 'Phone case', src: P('phonecase') },
-  { label: 'Cosmetic boxes', src: '/photos/cosmetic-boxes-tall-sm.webp' }, { label: 'Sweatshirt', src: P('sweat') }, { label: 'Color mug', src: P('mug-waves') }, { label: 'Poster', src: P('poster') },
-];
-
-export type Benefit = { title: string; text: string; icon: 'box' | 'tag' | 'truck' | string };
+export type Benefit = { title: string; text: string; icon?: string };
 export const BENEFITS: Benefit[] = [
-  { title: 'Made to your spec', text: 'Any size, board and finish. Every structure starts from your product, so it fits and protects.', icon: 'box' },
-  { title: 'Better prices at volume', text: 'Unit prices drop as your order grows. Ask for tiered pricing with your quote.', icon: 'tag' },
-  { title: 'Delivered on schedule', text: 'Clear lead times agreed up front, with delivery to your door, warehouse or fulfillment center.', icon: 'truck' },
-];
-
-export type Tile = { name: string; src: string; fit?: 'cover' | 'contain'; white?: boolean };
-export const MOSAIC: Tile[] = [
-  { name: 'T-shirts', src: P('tshirt') }, { name: 'Ceramic mugs', src: P('mug-leaves') }, { name: 'Cushions', src: P('pillow') }, { name: 'Tote bags', src: P('tote') },
-  { name: 'Phone cases', src: P('phonecase') }, { name: 'Cosmetic boxes', src: '/photos/cosmetic-boxes-sq-sm.webp' }, { name: 'Color mugs', src: P('mug-waves') }, { name: 'Posters and wall art', src: P('poster') },
-  { name: 'Sweatshirts', src: P('sweat') }, { name: 'Custom apparel', src: P('tees') },
-  { name: 'Pouches', src: P('pouch1'), fit: 'contain', white: true }, { name: 'Food boxes', src: R('food-boxes-v2'), fit: 'contain' },
-  { name: 'Corrugated shipping boxes', src: R('corrugated-shipping-boxes'), fit: 'contain' }, { name: 'E-commerce and mailer boxes', src: R('mailer-boxes'), fit: 'contain' },
+  { title: 'Made to your spec', text: 'Every structure starts from your product, so it fits and protects.' },
+  { title: 'Proof before print', text: 'A free digital proof, and a physical sample when you need one.' },
+  { title: 'One dedicated contact', text: 'Straight answers on price and timing, from brief to delivery.' },
+  { title: 'Clear dates', text: 'Lead times agreed in writing, with tracking on every order.' },
 ];
 
 export type PrintCard = { name: string; src: string; desc?: string; fit: 'cover' | 'contain' };
-export type PrintRow = { kicker: string; title: string; text: string; link: string; bg: string; cards: PrintCard[] };
+/** Homepage "Everything your brand needs" section: one tab per row; the first card is the large photo. */
+export type PrintRow = { kicker: string; title: string; text: string; link: string; href?: string; bg?: string; cards: PrintCard[] };
 export const PRINT_ROWS: PrintRow[] = [
-  { kicker: '01 · Flexible packaging', title: 'Printed pouches, four ways', text: 'Food, snacks, powders and liquids, sealed, branded and ready for the shelf.', link: 'Get pouch pricing', bg: '#F4F5F8', cards: [
-    { name: 'Stand-up pouch', src: P('pouch1'), fit: 'contain' }, { name: 'Four-side seal pouch with handle', src: P('pouch2'), fit: 'contain' },
-    { name: 'Flat-bottom pouch', src: P('pouch3'), fit: 'contain' }, { name: 'Spout pouch with cap', src: P('pouch4'), fit: 'contain' },
+  { kicker: 'Packaging', title: 'Custom packaging', text: 'Folding cartons, rigid gift boxes and mailers, made to your size and finished with foil, embossing or soft-touch.', link: 'Explore packaging', href: '/products', cards: [
+    { name: 'Cosmetic and rigid boxes', src: '/photos/hero-cosmetic-v2-sm.webp', fit: 'cover' }, { name: 'Mailer boxes', src: R('mailer-boxes'), fit: 'contain' },
+    { name: 'Folding cartons', src: R('folding-cartons-v2'), fit: 'contain' }, { name: 'Pharmaceutical cartons', src: R('pharmaceutical-cartons-v2'), fit: 'contain' },
+    { name: 'Shipping boxes', src: R('corrugated-shipping-boxes'), fit: 'contain' },
   ] },
-  { kicker: '02 · DTF printing', title: 'DTF transfers for apparel', text: 'Direct-to-film printing puts full-color designs on tees, hoodies, totes and caps, with a soft, flexible finish that lasts wash after wash.', link: 'Get DTF pricing', bg: '#F6F3FC', cards: [
-    { name: 'T-shirts', src: P('tshirt'), desc: 'Logos and artwork on cotton tees, with crisp edges and a soft feel.', fit: 'cover' },
-    { name: 'Sweatshirts and hoodies', src: P('sweat'), desc: 'Chest logos and full designs that stay flexible on heavier fleece.', fit: 'cover' },
-    { name: 'Tote bags', src: P('tote'), desc: 'Bold, full-color prints on canvas totes for retail and events.', fit: 'cover' },
-    { name: 'Team and brand apparel', src: P('tees'), desc: 'Matching sets for staff, launches and merch drops, from samples to bulk.', fit: 'cover' },
+  { kicker: 'Offset printing', title: 'Offset printing', text: 'Sharp, consistent CMYK and Pantone color on cartons, labels and leaflets, ideal for longer runs.', link: 'Explore offset printing', href: '/products#folding', cards: [
+    { name: 'Printed cartons and labels', src: '/photos/hero-offset-md.webp', fit: 'cover' }, { name: 'Pharmaceutical boxes', src: P('off-pharma'), fit: 'contain' },
+    { name: 'Food boxes', src: P('off-food'), fit: 'contain' }, { name: 'Rigid gift boxes', src: P('off-rigid'), fit: 'contain' },
+    { name: 'Corrugated cartons', src: P('off-corr'), fit: 'contain' },
   ] },
-  { kicker: '03 · Offset printing', title: 'Offset printing', text: 'Sharp, consistent color on long runs of cartons, labels and leaflets, printed in-house for brands that need volume and precision.', link: 'Get offset pricing', bg: '#F2F7F5', cards: [
-    { name: 'Corrugated shipping boxes', src: P('off-corr'), desc: 'Printed 3- and 5-ply cartons that protect goods in storage and transit.', fit: 'contain' },
-    { name: 'Pharmaceutical boxes', src: P('off-pharma'), desc: 'Clean, legible cartons with space for batch codes, dosage and expiry.', fit: 'contain' },
-    { name: 'Food boxes', src: P('off-food'), desc: 'Food-grade board and inks for bakery, snack and takeaway packaging.', fit: 'contain' },
-    { name: 'Rigid gift boxes', src: P('off-rigid'), desc: 'Premium lift-off lid boxes with foil, wraps and bands for launches and gifting.', fit: 'contain' },
+  { kicker: 'DTF printing', title: 'DTF printing', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps, soft to the touch and built to last.', link: 'Explore DTF printing', href: '/products#apparel', cards: [
+    { name: 'Team and brand apparel', src: '/photos/hero-dtf-md.webp', fit: 'cover' }, { name: 'T-shirts', src: P('tshirt'), fit: 'cover' },
+    { name: 'Sweatshirts and hoodies', src: P('sweat'), fit: 'cover' }, { name: 'Tote bags', src: P('tote'), fit: 'cover' },
+    { name: 'Matching merch sets', src: P('tees'), fit: 'cover' },
+  ] },
+  { kicker: 'Labels and pouches', title: 'Labels and pouches', text: 'Product labels on rolls or sheets and printed flexible pouches for food, powders and liquids.', link: 'Explore labels and pouches', href: '/products#labels', cards: [
+    { name: 'Labels and stickers', src: R('labels-stickers-v2'), fit: 'contain' }, { name: 'Stand-up pouch', src: P('pouch1'), fit: 'contain' },
+    { name: 'Four-side seal pouch', src: P('pouch2'), fit: 'contain' }, { name: 'Flat-bottom pouch', src: P('pouch3'), fit: 'contain' },
+    { name: 'Spout pouch', src: P('pouch4'), fit: 'contain' },
   ] },
 ];
 

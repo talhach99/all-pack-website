@@ -5,7 +5,7 @@ import { articles as defArticles, type Article } from '@/data/articles';
 import { PAGE_SEO, ARTICLE_SEO, type Seo } from '@/data/seo';
 import { COPY_DEFAULTS } from '@/data/copy';
 import { STUDIO_PRODUCTS, type StudioProduct } from '@/data/studio';
-import { HERO_SLIDES, CATALOG, NEW_ARRIVALS, INDUSTRIES, STEPS, HOME_FAQ, HOW_FAQ, STRIP, MOSAIC, PRINT_ROWS, BENEFITS, MATERIALS, type HeroSlide, type CatalogSection, type CatalogItem, type Industry, type OrderStep, type StripItem, type Tile, type PrintRow, type Benefit, type Material } from '@/data/home';
+import { HERO_SLIDES, CATALOG, NEW_ARRIVALS, INDUSTRIES, STEPS, HOME_FAQ, HOW_FAQ, PRINT_ROWS, BENEFITS, MATERIALS, type HeroSlide, type CatalogSection, type CatalogItem, type Industry, type OrderStep, type PrintRow, type Benefit, type Material } from '@/data/home';
 
 export type Faq = { q: string; a: string };
 
@@ -14,18 +14,18 @@ export type CompanyKey = (typeof COMPANY_KEYS)[number];
 
 /** Lists the owner edits in the admin panel (one tab each). Defaults come from src/data/home.ts and friends. */
 export type Collections = {
-  heroSlides: HeroSlide[]; strip: StripItem[]; mosaic: Tile[]; printRows: PrintRow[]; benefits: Benefit[];
+  heroSlides: HeroSlide[]; printRows: PrintRow[]; benefits: Benefit[];
   catalog: CatalogSection[]; newArrivals: CatalogItem[]; industries: Industry[]; materials: Material[]; steps: OrderStep[];
   homeFaqs: Faq[]; howFaqs: Faq[]; clients: Client[]; articles: Article[]; studioProducts: StudioProduct[];
 };
-export const COLLECTION_KEYS: (keyof Collections)[] = ['heroSlides', 'strip', 'mosaic', 'printRows', 'benefits', 'catalog', 'newArrivals', 'industries', 'materials', 'steps', 'homeFaqs', 'howFaqs', 'clients', 'articles', 'studioProducts'];
+export const COLLECTION_KEYS: (keyof Collections)[] = ['heroSlides', 'printRows', 'benefits', 'catalog', 'newArrivals', 'industries', 'materials', 'steps', 'homeFaqs', 'howFaqs', 'clients', 'articles', 'studioProducts'];
 export type SeoMap = Record<string, { title: string; description: string }>;
 
 /** What the owner has changed in the admin panel. Anything missing falls back to the built-in default. */
 export type Overrides = { company?: Partial<Record<CompanyKey, string>>; copy?: Record<string, string>; collections?: Partial<Collections>; seo?: SeoMap };
 
 export const defaultCollections = (): Collections => ({
-  heroSlides: HERO_SLIDES, strip: STRIP, mosaic: MOSAIC, printRows: PRINT_ROWS, benefits: BENEFITS, materials: MATERIALS, catalog: CATALOG, newArrivals: NEW_ARRIVALS, industries: INDUSTRIES, steps: STEPS,
+  heroSlides: HERO_SLIDES, printRows: PRINT_ROWS, benefits: BENEFITS, materials: MATERIALS, catalog: CATALOG, newArrivals: NEW_ARRIVALS, industries: INDUSTRIES, steps: STEPS,
   homeFaqs: HOME_FAQ, howFaqs: HOW_FAQ, clients: CLIENTS, articles: defArticles, studioProducts: STUDIO_PRODUCTS,
 });
 export const defaultSeo = (): SeoMap => {
@@ -67,6 +67,8 @@ export function buildSite(o: Overrides): Site {
   company.usWhatsapp = company.usWhatsapp.replace(/\D/g, '');
   const d = defaultCollections(), c = { ...(o.collections ?? {}) };
   if (c.heroSlides && c.heroSlides.some(sl => OLD_SLIDE.test(sl.image))) delete c.heroSlides;
+  // Dec 2026 homepage redesign: the old Pouches / DTF / Offset rows ("01 · …") were replaced by the four tabs.
+  if (c.printRows && c.printRows.some(r => /^\d\d\s·/.test(r.kicker))) delete c.printRows;
   for (const k of ['homeFaqs', 'howFaqs', 'steps', 'benefits'] as const) if (c[k] && !keepSaved(c[k])) delete c[k];
   const copy: Record<string, string> = { ...COPY_DEFAULTS };
   for (const [k, v] of Object.entries(o.copy ?? {})) if (k in copy && typeof v === 'string' && v.trim() !== '' && keepSaved(v)) copy[k] = v;
@@ -74,7 +76,7 @@ export function buildSite(o: Overrides): Site {
   const absolute = new Set(Object.entries(PAGE_SEO as Record<string, Seo>).filter(([, v]) => v.absolute).map(([k]) => k));
   return {
     company, links: makeLinks(company), copy, seo,
-    heroSlides: fixSlides(c.heroSlides ?? d.heroSlides), strip: c.strip ?? d.strip, mosaic: c.mosaic ?? d.mosaic, printRows: c.printRows ?? d.printRows,
+    heroSlides: fixSlides(c.heroSlides ?? d.heroSlides), printRows: c.printRows ?? d.printRows,
     benefits: c.benefits ?? d.benefits, materials: c.materials ?? d.materials, catalog: c.catalog ?? d.catalog, newArrivals: c.newArrivals ?? d.newArrivals,
     industries: c.industries ?? d.industries, steps: c.steps ?? d.steps, homeFaqs: c.homeFaqs ?? d.homeFaqs, howFaqs: c.howFaqs ?? d.howFaqs,
     clients: c.clients ?? d.clients, articles: c.articles ?? d.articles, studioProducts: c.studioProducts ?? d.studioProducts,

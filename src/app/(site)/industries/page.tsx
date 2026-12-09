@@ -22,10 +22,10 @@ export default async function IndustriesPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {INDUSTRIES.map(i => (
-              <a key={i.id} href={`#${i.id}`} className="ap-card ap-lift ap-rv flex flex-col overflow-hidden rounded-[20px] border border-[#E6E8EE] bg-white">
+              <a key={i.id} href={`#${i.id}`} className="ap-card ap-lift ap-rv flex flex-col overflow-hidden rounded-[20px] border border-[#E7E2D8] bg-white">
                 <div className="h-[230px] overflow-hidden" style={{ background: i.bg }}><img src={i.src} alt={`${i.name} packaging by ALL PACK`} width={600} height={460} loading="lazy" className={`ap-img h-full w-full ${i.fit === 'contain' ? 'object-contain p-6' : 'object-cover'}`} /></div>
                 <div className="flex flex-col gap-2 p-6">
-                  <div className="flex items-center justify-between gap-3"><h3 className="text-[20px]">{i.name}</h3><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#F4F5F8] text-[#2B43F0]">→</span></div>
+                  <div className="flex items-center justify-between gap-3"><h3 className="text-[20px]">{i.name}</h3><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#F4F1EB] text-[#2B43F0]">→</span></div>
                   <p className="text-[14px] leading-[1.6] text-[#5C6272]">{i.desc}</p>
                 </div>
               </a>
@@ -37,7 +37,7 @@ export default async function IndustriesPage() {
       <section className="px-5 pb-20 sm:pb-28 pt-10">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
           {INDUSTRIES.map((i, k) => (
-            <div key={i.id} id={i.id} className={`ap-rv flex scroll-mt-28 flex-wrap overflow-hidden rounded-[28px] bg-[#F4F5F8] ${k % 2 ? 'flex-row-reverse' : ''}`}>
+            <div key={i.id} id={i.id} className={`ap-rv flex scroll-mt-28 flex-wrap overflow-hidden rounded-[28px] bg-[#F4F1EB] ${k % 2 ? 'flex-row-reverse' : ''}`}>
               <div className="flex min-h-[340px] flex-[1_1_420px] items-center justify-center overflow-hidden" style={{ background: i.bg }}><img src={i.src} alt={`${i.name} packaging by ALL PACK`} width={700} height={520} loading="lazy" className={`h-full max-h-[460px] w-full ${i.fit === 'contain' ? 'object-contain p-8' : 'object-cover'}`} /></div>
               <div className="flex flex-[1_1_420px] flex-col justify-center gap-4 p-8 sm:p-14">
                 <span className="ap-kicker">{i.kicker}</span>
@@ -53,9 +53,9 @@ export default async function IndustriesPage() {
       </section>
 
       <section className="px-5 pb-20 sm:pb-28">
-        <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-7 rounded-[24px] bg-[#0A208C] p-7 text-white sm:rounded-[28px] sm:p-16">
-          <div className="max-w-[620px]"><h2 className="text-[36px] leading-[1.05] !text-white sm:text-[44px]">Don&apos;t see your industry?</h2><p className="mt-3 text-[17px] leading-[1.6] text-[#C8D0F5]">Tell us what you make. We will recommend a structure and material that fits.</p></div>
-          <Link href="/contact" className="ap-btn ap-white font-extrabold text-[#0A208C]">Talk to our team</Link>
+        <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-7 rounded-[24px] bg-[#0B0D12] p-7 text-white sm:rounded-[28px] sm:p-16">
+          <div className="max-w-[620px]"><h2 className="text-[36px] leading-[1.05] !text-white sm:text-[44px]">Don&apos;t see your industry?</h2><p className="mt-3 text-[17px] leading-[1.6] text-[#B9BCC6]">Tell us what you make. We will recommend a structure and material that fits.</p></div>
+          <Link href="/contact" className="ap-btn ap-white">Talk to our team</Link>
         </div>
       </section>
     </main>

@@ -68,7 +68,7 @@ function BlockView({ b }: { b: Block }) {
     </div>
   );
   return (
-    <figure className="my-10 overflow-hidden rounded-3xl border border-line bg-[#F6F3EC]">
+    <figure className="my-10 overflow-hidden rounded-3xl border border-line bg-[#F4F1EB]">
       <div className="relative aspect-[16/10]"><img src={b.img.src} alt={b.img.alt} width={b.img.width} height={b.img.height} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-6 sm:p-10" /></div>
       <figcaption className="border-t border-line bg-white px-5 py-3 text-[14px] leading-snug text-muted">{b.img.caption}</figcaption>
     </figure>
@@ -127,7 +127,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   return (
     <main className="ap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
-      <header className="bg-[#F6F3EC] px-5 pb-14 pt-10 sm:pb-20 sm:pt-16">
+      <header className="bg-[#F4F1EB] px-5 pb-14 pt-10 sm:pb-20 sm:pt-16">
         <div className="mx-auto max-w-[880px] text-center">
           <nav aria-label="Breadcrumb" className="ap-rise flex flex-wrap items-center justify-center gap-1.5 text-[14px] text-[#6E685C]">
             <Link href="/" className="ap-ul">Home</Link><span aria-hidden="true">/</span>
@@ -214,7 +214,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               </section>
             )}
 
-            <div className="mt-16 rounded-3xl border border-line bg-[#F6F3EC] p-8 sm:p-10">
+            <div className="mt-16 rounded-3xl border border-line bg-[#F4F1EB] p-8 sm:p-10">
               <p className="text-[12px] font-extrabold uppercase tracking-[.14em] text-[#0A208C]">ALL PACK · The Packaging Experts</p>
               <h2 className="mt-3 text-[26px] sm:text-[30px]">Ready to plan your packaging?</h2>
               <p className="mt-2 max-w-[560px] text-[16px] leading-relaxed text-[#4F4A40]">Tell us about your product and we will recommend a structure, board and finish, then confirm the price and lead time in writing. Every order starts with a free digital proof.</p>
@@ -228,7 +228,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                   {related.map(r => (
                     <li key={r.slug}>
                       <Link href={`/blog/${r.slug}`} className="ap-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white">
-                        <div className="relative aspect-[16/9] border-b border-line bg-[#F6F3EC]"><img src={r.hero.src} alt="" width={r.hero.width} height={r.hero.height} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full ${r.hero.cover ? 'object-cover' : 'object-contain p-5'}`} /></div>
+                        <div className="relative aspect-[16/9] border-b border-line bg-[#F4F1EB]"><img src={r.hero.src} alt="" width={r.hero.width} height={r.hero.height} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full ${r.hero.cover ? 'object-cover' : 'object-contain p-5'}`} /></div>
                         <div className="flex flex-1 flex-col p-5">
                           <p className="text-[12px] font-bold uppercase tracking-[.1em] text-[#6E685C]">{r.category} · {readMinutes(r)} min read</p>
                           <p className="mt-2 flex-1 text-[17px] font-bold leading-snug group-hover:text-[#2B43F0]">{r.title}</p>

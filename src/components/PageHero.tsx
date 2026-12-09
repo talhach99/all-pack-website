@@ -13,8 +13,8 @@ export function PageHero({ kicker, title, description, children, crumbs, images,
 }) {
   const side = aside || (images && images.length >= 3 ? <Collage images={images} /> : null);
   return (
-    <section className={`ap relative overflow-hidden bg-[#F6F3EC] px-5 ${side ? 'pb-16 pt-12 sm:pb-24 sm:pt-20' : 'pb-14 pt-12 sm:pb-20 sm:pt-20'}`}>
-      <div className={`relative mx-auto grid max-w-[1200px] items-center gap-12 ${side ? 'lg:grid-cols-[1.1fr_.9fr]' : ''}`}>
+    <section className={`ap relative overflow-hidden border-b border-[#E7E2D8] bg-[#F4F1EB] px-5 ${side ? 'pb-16 pt-12 sm:pb-24 sm:pt-20' : 'pb-14 pt-12 sm:pb-20 sm:pt-20'}`}>
+      <div className={`relative mx-auto grid max-w-[1280px] items-center gap-12 ${side ? 'lg:grid-cols-[1.1fr_.9fr]' : ''}`}>
         <div className="flex flex-col gap-5">
           <nav aria-label="Breadcrumb" className="ap-rise flex flex-wrap items-center gap-1.5 text-[14px] text-[#6E685C]">
             <Link href="/" className="ap-ul">Home</Link>
@@ -56,7 +56,7 @@ const fit = (im: HeroImage) => `absolute inset-0 h-full w-full ${im.cover ? 'obj
 /** Three photos: a tall one and two stacked, with floating name chips. */
 function Collage({ images }: { images: HeroImage[] }) {
   const [a, b, c] = images;
-  const chip = 'absolute bottom-3 left-3 rounded-full bg-[#F6F3EC] px-3 py-1.5 text-[12px] font-extrabold text-[#0B0D12] sm:text-[13px]';
+  const chip = 'absolute bottom-3 left-3 rounded-full bg-[#F4F1EB] px-3 py-1.5 text-[12px] font-extrabold text-[#0B0D12] sm:text-[13px]';
   return (
     <div className="grid h-[300px] grid-cols-[1.15fr_1fr] gap-3 sm:h-[440px] sm:gap-4">
       <div className="ap-float relative overflow-hidden rounded-[22px] bg-white shadow-[0_30px_60px_-35px_rgba(60,45,20,.35)]">

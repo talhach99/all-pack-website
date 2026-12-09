@@ -32,7 +32,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-[#F4F5F8] px-5 py-20 sm:py-28">
+      <section className="bg-[#F4F1EB] px-5 py-20 sm:py-28">
         <div className="ap-rv mx-auto max-w-[1200px]">
           <span className="ap-kicker">What we stand for</span><h2 className="mb-10 mt-3 text-[36px] leading-[1.05] sm:text-[44px]">How we work</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -42,19 +42,19 @@ export default async function AboutPage() {
       </section>
 
       <section className="px-5 py-20 sm:py-28">
-        <dl className="ap-rv mx-auto grid max-w-[1200px] gap-px overflow-hidden rounded-[20px] border border-[#E6E8EE] bg-[#E6E8EE] sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="ap-rv mx-auto grid max-w-[1200px] gap-px overflow-hidden rounded-[20px] border border-[#E7E2D8] bg-[#E7E2D8] sm:grid-cols-2 lg:grid-cols-4">
           {[['25+', 'Years in printing and packaging'], ['ISO 9001', 'Certified quality management'], ['Halal', 'Certified for food and pharma'], ['In-house', 'Printing, finishing and converting']].map(([k, v]) => <div key={k} className="bg-white p-8"><dd className="text-[40px] font-extrabold tracking-tight">{k}</dd><dt className="mt-1 text-[15px] text-[#5C6272]">{v}</dt></div>)}
         </dl>
         <div className="mx-auto mt-16 max-w-[1200px]">
           <p className="mb-6 text-center text-[15px] font-bold text-[#5C6272]">Trusted by pharmaceutical, healthcare and food brands</p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">{logos.map(c => <div key={c.name} className="grid h-20 place-items-center rounded-2xl border border-[#EDEEF1] bg-white p-3"><img src={c.logo} alt={c.name} width={120} height={48} loading="lazy" className="max-h-12 w-auto object-contain" /></div>)}</div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">{logos.map(c => <div key={c.name} className="grid h-20 place-items-center rounded-2xl border border-[#ECE7DD] bg-white p-3"><img src={c.logo} alt={c.name} width={120} height={48} loading="lazy" className="max-h-12 w-auto object-contain" /></div>)}</div>
         </div>
       </section>
 
       <section className="px-5 pb-20 sm:pb-28">
-        <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-7 rounded-[24px] bg-[#0A208C] p-7 text-white sm:rounded-[28px] sm:p-16">
-          <div className="max-w-[620px]"><h2 className="text-[36px] leading-[1.05] !text-white sm:text-[44px]">Let’s build your next box.</h2><p className="mt-3 text-[17px] text-[#C8D0F5]">Tell us about your product and we will take it from there.</p></div>
-          <Link href="/contact" className="ap-btn ap-white font-extrabold text-[#0A208C]">Contact us</Link>
+        <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-7 rounded-[24px] bg-[#0B0D12] p-7 text-white sm:rounded-[28px] sm:p-16">
+          <div className="max-w-[620px]"><h2 className="text-[36px] leading-[1.05] !text-white sm:text-[44px]">Let’s build your next box.</h2><p className="mt-3 text-[17px] text-[#B9BCC6]">Tell us about your product and we will take it from there.</p></div>
+          <Link href="/contact" className="ap-btn ap-white">Contact us</Link>
         </div>
       </section>
     </main>

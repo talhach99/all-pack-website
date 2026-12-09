@@ -27,44 +27,27 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
   },
   {
-    key: 'strip', title: 'Homepage: sliding row', itemName: 'picture', titleOf: 'label',
-    intro: 'The row of product pictures that slides across the homepage, under “Custom packaging that fits your brand”. Tall pictures (about 4:5) look best.',
-    fields: [{ k: 'label', label: 'Label on the picture', t: 'text' }, { k: 'src', label: 'Picture', t: 'image', hint: imageHint }],
-  },
-  {
-    key: 'mosaic', title: 'Homepage: product tiles', itemName: 'tile', titleOf: 'name',
-    intro: 'The grid of product tiles in the “Packaging for every product” section of the homepage. Each tile links to the Products page.',
+    key: 'printRows', title: 'Homepage: what we make (tabs)', itemName: 'tab', titleOf: 'kicker',
+    intro: 'The “Everything your brand needs” section on the homepage. Each item is one tab (Packaging, Offset printing, DTF printing …). The first picture of each tab is the large photo; the next four are the smaller tiles.',
     fields: [
-      { k: 'name', label: 'Product name (label on the tile)', t: 'text' },
-      { k: 'src', label: 'Picture', t: 'image', hint: imageHint },
-      FIT,
-      { k: 'white', label: 'White tile with a thin border (instead of light grey)', t: 'bool' },
-    ],
-  },
-  {
-    key: 'printRows', title: 'Homepage: pouches, DTF and offset', itemName: 'section', titleOf: 'title',
-    intro: 'The “Three ways to print your brand” sections on the homepage: Pouches, DTF printing and Offset printing, each with its own pictures.',
-    fields: [
-      { k: 'kicker', label: 'Small label (for example 01 · Flexible packaging)', t: 'text' },
-      { k: 'title', label: 'Heading', t: 'text' },
+      { k: 'kicker', label: 'Tab name (for example Offset printing)', t: 'text' },
+      { k: 'title', label: 'Heading shown with the pictures', t: 'text' },
       { k: 'text', label: 'Text under the heading', t: 'long' },
-      { k: 'link', label: 'Link text (goes to the contact page)', t: 'text', hint: 'For example Get pouch pricing' },
-      { k: 'bg', label: 'Background color', t: 'text', hint: 'A color code such as #F4F5F8.' },
-      { k: 'cards', label: 'Cards with pictures', t: 'array', item: 'card', fields: [
-        { k: 'name', label: 'Card title', t: 'text' },
+      { k: 'link', label: 'Link text', t: 'text', hint: 'For example Explore offset printing' },
+      { k: 'href', label: 'Link goes to', t: 'text', hint: 'For example /products#folding' },
+      { k: 'cards', label: 'Pictures (first one is the large photo)', t: 'array', item: 'picture', fields: [
+        { k: 'name', label: 'Label on the picture', t: 'text' },
         { k: 'src', label: 'Picture', t: 'image', hint: imageHint },
-        { k: 'desc', label: 'Short description (optional, shown on larger screens)', t: 'long' },
         FIT,
       ] },
     ],
   },
   {
-    key: 'benefits', title: 'Homepage: benefits', itemName: 'benefit', titleOf: 'title',
-    intro: 'The three white cards (Made to your spec, Better prices at volume, Delivered on schedule) under the sliding row on the homepage.',
+    key: 'benefits', title: 'Homepage: why brands choose us', itemName: 'reason', titleOf: 'title',
+    intro: 'The four columns under “Why brands choose ALL PACK” on the homepage.',
     fields: [
       { k: 'title', label: 'Title', t: 'text' },
       { k: 'text', label: 'Text', t: 'long' },
-      { k: 'icon', label: 'Icon', t: 'select', options: [['box', 'Box'], ['tag', 'Price tag'], ['truck', 'Delivery truck']] },
     ],
   },
   {
