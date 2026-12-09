@@ -25,8 +25,8 @@ export function PageHero({ kicker, title, description, children, crumbs, images,
           <span className="ap-rise inline-flex items-center gap-3 self-start text-[12px] font-extrabold uppercase tracking-[.14em] text-[#0A208C]">
             <span className="h-[2px] w-6 bg-[#0A208C]" />{kicker}
           </span>
-          <h1 className="ap-rise ap-d1 max-w-[880px] text-[40px] leading-[1.02] tracking-[-.04em] sm:text-[56px] lg:text-[66px]">{title}</h1>
-          {description && <p className="ap-rise ap-d2 max-w-[620px] text-[17px] leading-[1.6] text-[#4F4A40] sm:text-[19px]">{description}</p>}
+          <h1 className="ap-rise ap-d1 max-w-[880px] text-[40px] leading-[1.02] tracking-[-.04em] sm:text-[46px] lg:text-[54px]">{title}</h1>
+          {description && <p className="ap-rise ap-d2 max-w-[620px] text-[17px] leading-[1.6] text-[#4F4A40] sm:text-[17px]">{description}</p>}
           {children && <div className="ap-rise ap-d3 flex flex-wrap gap-2.5">{children}</div>}
           {stats && (
             <dl className="ap-rise ap-d3 mt-2 grid max-w-[560px] grid-cols-3 gap-4 border-t border-[#E2DCCD] pt-6">

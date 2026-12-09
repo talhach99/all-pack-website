@@ -24,17 +24,17 @@ export function Header({ logo }: { logo: string }) {
   return (
     <>
       <header className="ap sticky top-0 z-40 border-b border-[#E3DED3] bg-[#F4F1EB] lg:bg-[#F4F1EB]/[.92] lg:backdrop-blur-xl">
-        <div className="ap-wrap flex h-[76px] items-center gap-8">
-          <Link href="/" aria-label="ALL PACK home" className="shrink-0"><img src={logo} alt="ALL PACK — The Packaging Experts" width={150} height={46} className="h-10 w-auto" /></Link>
+        <div className="ap-wrap flex h-[66px] items-center gap-7">
+          <Link href="/" aria-label="ALL PACK home" className="shrink-0"><img src={logo} alt="ALL PACK — The Packaging Experts" width={150} height={46} className="h-[34px] w-auto" /></Link>
           <nav aria-label="Main" className="hidden flex-1 items-center gap-6 lg:flex">
             {NAV.map(n => (
-              <Link key={n.href} href={n.href} prefetch className={`ap-ul whitespace-nowrap text-[15px] font-semibold ${active(n.href) ? 'text-[#2B43F0]' : ''}`}>{n.text}</Link>
+              <Link key={n.href} href={n.href} prefetch className={`ap-ul whitespace-nowrap text-[14px] font-semibold ${active(n.href) ? 'text-[#2B43F0]' : ''}`}>{n.text}</Link>
             ))}
           </nav>
           <div className="ml-auto hidden items-center gap-4 lg:flex">
-            <Link href="/contact" prefetch className={`ap-ul whitespace-nowrap text-[15px] font-semibold ${active('/contact') ? 'text-[#2B43F0]' : ''}`}>Contact</Link>
-            <Link href="/studio" className="ap-btn !hidden !min-h-[44px] whitespace-nowrap !rounded-full border border-[#D9D2C3] bg-white !px-5 text-[14px] hover:border-[#0A208C] xl:!inline-flex">Design online</Link>
-            <Link href="/contact" className="ap-btn ap-dark !min-h-[44px] whitespace-nowrap !rounded-full !px-5 text-[14px]">Get a quote</Link>
+            <Link href="/contact" prefetch className={`ap-ul whitespace-nowrap text-[14px] font-semibold ${active('/contact') ? 'text-[#2B43F0]' : ''}`}>Contact</Link>
+            <Link href="/studio" className="ap-btn !hidden !min-h-[40px] whitespace-nowrap !rounded-full border border-[#D9D2C3] bg-white !px-5 text-[14px] hover:border-[#0A208C] min-[1100px]:!inline-flex">Design online</Link>
+            <Link href="/contact" className="ap-btn ap-dark !min-h-[40px] whitespace-nowrap !rounded-full !px-5 text-[14px]">Get a quote</Link>
           </div>
           <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? 'Close menu' : 'Open menu'} className="ml-auto grid h-11 w-11 place-items-center rounded-full border border-[#E0E3EA] lg:hidden">
             {open ? <X size={20} /> : <Menu size={20} />}

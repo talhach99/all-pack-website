@@ -30,9 +30,9 @@ export default async function HowItWorksPage() {
         <Link href="/contact" className="ap-btn ap-dark">Get a quote</Link><a href="#artwork" className="ap-btn ap-ghost">Artwork guide</a>
       </PageHero>
 
-      <section className="px-5 py-20 sm:py-28">
+      <section className="px-5 py-20 sm:py-24">
         <div className="mx-auto max-w-[1200px]">
-          <span className="ap-kicker">The process</span><h2 className="mb-10 mt-3 text-[36px] leading-[1.05] sm:text-[44px]">Four steps, one dedicated contact</h2>
+          <span className="ap-kicker">The process</span><h2 className="mb-10 mt-3 text-[32px] leading-[1.05] sm:text-[40px]">Four steps, one dedicated contact</h2>
           <div className="flex flex-col gap-4">
             {STEPS.map(s => (
               <div key={s.n} className="ap-lift ap-rv grid gap-7 rounded-3xl border border-[#E7E2D8] bg-white p-8 md:grid-cols-3">
@@ -45,7 +45,7 @@ export default async function HowItWorksPage() {
         </div>
       </section>
 
-      <section id="artwork" className="scroll-mt-24 bg-[#F4F1EB] px-5 py-20 sm:py-28">
+      <section id="artwork" className="scroll-mt-24 bg-[#F4F1EB] px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto grid max-w-[1200px] gap-5 lg:grid-cols-2">
           <div className="flex flex-col gap-4 rounded-3xl bg-white p-8 sm:p-10">
             <span className="ap-kicker">Sizing guide</span><h3 className="text-[30px]">How to measure your box</h3>
@@ -63,9 +63,9 @@ export default async function HowItWorksPage() {
         </div>
       </section>
 
-      <section className="px-5 py-20 sm:py-28">
+      <section className="px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto max-w-[1200px]">
-          <span className="ap-kicker">Ordering details</span><h2 className="mb-10 mt-3 text-[36px] leading-[1.05] sm:text-[44px]">Lead times, minimums and payment</h2>
+          <span className="ap-kicker">Ordering details</span><h2 className="mb-10 mt-3 text-[32px] leading-[1.05] sm:text-[40px]">Lead times, minimums and payment</h2>
           <dl className="grid gap-px overflow-hidden rounded-[24px] border border-[#E7E2D8] bg-[#E7E2D8] sm:grid-cols-2 lg:grid-cols-4">
             {ORDERING.map(([label, key]) => (
               <div key={key} className="flex flex-col gap-2 bg-white p-8">
@@ -78,13 +78,13 @@ export default async function HowItWorksPage() {
         </div>
       </section>
 
-      <section id="faq" className="scroll-mt-24 px-5 pb-20 sm:pb-28">
+      <section id="faq" className="scroll-mt-24 px-5 pb-20 sm:pb-24">
         <div className="ap-rv mx-auto max-w-[860px]"><h2 className="mb-8 text-center text-[36px] sm:text-[40px]">Frequently asked questions</h2><FaqAccordion faqs={HOW_FAQ} /></div>
       </section>
 
-      <section className="px-5 pb-20 sm:pb-28">
+      <section className="px-5 pb-20 sm:pb-24">
         <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-7 rounded-[24px] bg-[#0B0D12] p-7 text-white sm:rounded-[28px] sm:p-16">
-          <div className="max-w-[620px]"><h2 className="text-[36px] leading-[1.05] !text-white sm:text-[44px]">Ready to start?</h2><p className="mt-3 text-[17px] leading-[1.6] text-[#B9BCC6]">Send your specs today and get a clear, itemized quote from our team.</p></div>
+          <div className="max-w-[620px]"><h2 className="text-[32px] leading-[1.05] !text-white sm:text-[40px]">Ready to start?</h2><p className="mt-3 text-[17px] leading-[1.6] text-[#B9BCC6]">Send your specs today and get a clear, itemized quote from our team.</p></div>
           <div className="flex flex-wrap gap-2.5"><Link href="/contact" className="ap-btn ap-white">Start your quote</Link>{wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-btn ap-ghost-light">WhatsApp us</a>}</div>
         </div>
       </section>

@@ -18,9 +18,9 @@ export default async function FinishesPage() {
       </PageHero>
       <FinishPreview />
 
-      <section id="finishes" className="scroll-mt-24 px-5 py-20 sm:py-28">
+      <section id="finishes" className="scroll-mt-24 px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto max-w-[1200px]">
-          <div className="mb-10 max-w-[720px]"><span className="ap-kicker">All finishes</span><h2 className="mt-3 text-[36px] leading-[1.05] sm:text-[44px]">Coatings and effects</h2><p className="mt-3.5 text-[17px] leading-[1.6] text-[#5C6272]">Every finish is applied in-house and checked against your approved proof.</p></div>
+          <div className="mb-10 max-w-[720px]"><span className="ap-kicker">All finishes</span><h2 className="mt-3 text-[32px] leading-[1.05] sm:text-[40px]">Coatings and effects</h2><p className="mt-3.5 text-[17px] leading-[1.6] text-[#5C6272]">Every finish is applied in-house and checked against your approved proof.</p></div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FINISHES.map(f => (
               <div key={f.name} className="ap-lift flex flex-col overflow-hidden rounded-[20px] border border-[#E7E2D8] bg-white">
@@ -32,9 +32,9 @@ export default async function FinishesPage() {
         </div>
       </section>
 
-      <section id="materials" className="scroll-mt-24 bg-[#F4F1EB] px-5 py-20 sm:py-28">
+      <section id="materials" className="scroll-mt-24 bg-[#F4F1EB] px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto max-w-[1200px]">
-          <div className="mb-10 max-w-[720px]"><span className="ap-kicker">Materials</span><h2 className="mt-3 text-[36px] leading-[1.05] sm:text-[44px]">Choose your board and film</h2><p className="mt-3.5 text-[17px] leading-[1.6] text-[#5C6272]">The right material protects your product and sets the tone for your brand.</p></div>
+          <div className="mb-10 max-w-[720px]"><span className="ap-kicker">Materials</span><h2 className="mt-3 text-[32px] leading-[1.05] sm:text-[40px]">Choose your board and film</h2><p className="mt-3.5 text-[17px] leading-[1.6] text-[#5C6272]">The right material protects your product and sets the tone for your brand.</p></div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {MATERIALS.filter(m => m.src).map((m, mi) => (
               <div key={`${m.name}-${mi}`} className="ap-card ap-lift flex flex-col overflow-hidden rounded-[20px] bg-white">
@@ -46,10 +46,10 @@ export default async function FinishesPage() {
         </div>
       </section>
 
-      <section className="px-5 py-20 sm:py-28">
+      <section className="px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap gap-12">
           <div className="flex-[1_1_440px]">
-            <span className="ap-kicker">Print methods</span><h2 className="mb-8 mt-3 text-[36px] leading-[1.05] sm:text-[44px]">How we print</h2>
+            <span className="ap-kicker">Print methods</span><h2 className="mb-8 mt-3 text-[32px] leading-[1.05] sm:text-[40px]">How we print</h2>
             <div className="border-t border-[#E7E2D8]">
               {METHODS.map((m, k) => <div key={m.name} className="flex gap-5 border-b border-[#E7E2D8] py-5"><span className="pt-1 text-[13px] font-extrabold text-[#2B43F0]">0{k + 1}</span><div><h3 className="text-[19px]">{m.name}</h3><p className="mt-1 text-[15px] leading-[1.6] text-[#5C6272]">{m.text}</p></div></div>)}
             </div>
@@ -61,9 +61,9 @@ export default async function FinishesPage() {
         </div>
       </section>
 
-      <section className="px-5 pb-20 sm:pb-28">
+      <section className="px-5 pb-20 sm:pb-24">
         <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-7 rounded-[24px] bg-[#0B0D12] p-7 text-white sm:rounded-[28px] sm:p-16">
-          <div className="max-w-[620px]"><h2 className="text-[36px] leading-[1.05] !text-white sm:text-[44px]">Not sure which finish fits?</h2><p className="mt-3 text-[17px] leading-[1.6] text-[#B9BCC6]">Tell us about your product and budget, and we will recommend a finish and send samples.</p></div>
+          <div className="max-w-[620px]"><h2 className="text-[32px] leading-[1.05] !text-white sm:text-[40px]">Not sure which finish fits?</h2><p className="mt-3 text-[17px] leading-[1.6] text-[#B9BCC6]">Tell us about your product and budget, and we will recommend a finish and send samples.</p></div>
           <div className="flex flex-wrap gap-2.5"><Link href="/contact" className="ap-btn ap-white">Start your quote</Link>{wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-btn ap-ghost-light">WhatsApp us</a>}</div>
         </div>
       </section>

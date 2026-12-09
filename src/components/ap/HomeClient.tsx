@@ -21,35 +21,37 @@ export function HeroSlider({ slides: HERO_SLIDES, seconds = 6, chip }: { slides:
   }, [start]);
   const s = HERO_SLIDES[i % HERO_SLIDES.length];
   return (
-    <section aria-roledescription="carousel" aria-label="Highlights" className="ap-stone grid lg:min-h-[680px] lg:grid-cols-2">
-      <div className="flex flex-col px-5 pb-8 pt-12 sm:px-10 sm:pt-16 lg:py-0 lg:pl-[max(40px,calc((100vw-1280px)/2+40px))] lg:pr-16">
-        <div key={`t${i}`} className="flex max-w-[560px] flex-col gap-6 lg:my-auto lg:pt-10">
-          <span className="ap-rise ap-kicker">{s.kicker}</span>
-          <h1 className="ap-rise ap-d1 text-[42px] leading-[1] tracking-[-.045em] sm:text-[64px] lg:text-[76px] xl:text-[84px]">{s.title}</h1>
-          <p className="ap-rise ap-d2 max-w-[500px] text-[17px] leading-[1.6] text-[#4F4A40] sm:text-[19px]">{s.text}</p>
-          <div className="ap-rise ap-d3 flex flex-wrap gap-3">
-            <Link href={s.href} className="ap-btn ap-dark">{s.cta} <span className="ap-go">›</span></Link>
-            <Link href="/contact" className="ap-btn ap-white">Get a quote</Link>
+    <section aria-roledescription="carousel" aria-label="Highlights" className="ap-stone px-5 sm:px-8">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-8 pb-10 pt-10 sm:pt-14 lg:grid-cols-[1fr_1.12fr] lg:gap-14 lg:pb-14 lg:pt-14">
+        <div className="flex flex-col">
+          <div key={`t${i}`} className="flex max-w-[520px] flex-col gap-5">
+            <span className="ap-rise ap-kicker">{s.kicker}</span>
+            <h1 className="ap-rise ap-d1 text-[38px] leading-[1.02] tracking-[-.04em] sm:text-[48px] lg:text-[54px] xl:text-[62px]">{s.title}</h1>
+            <p className="ap-rise ap-d2 max-w-[470px] text-[16px] leading-[1.6] text-[#4F4A40] sm:text-[17px]">{s.text}</p>
+            <div className="ap-rise ap-d3 mt-1 flex flex-wrap gap-3">
+              <Link href={s.href} className="ap-btn ap-dark">{s.cta} <span className="ap-go">›</span></Link>
+              <Link href="/contact" className="ap-btn ap-white">Get a quote</Link>
+            </div>
           </div>
+          {HERO_SLIDES.length > 1 && (
+            <div className="mt-10 grid max-w-[520px] grid-cols-3 gap-4 lg:mt-14">
+              {HERO_SLIDES.map((h, k) => (
+                <button key={`${h.tab}-${k}`} type="button" onClick={() => { setI(k); start(); }} aria-label={`Show slide ${k + 1}: ${h.tab}`} aria-current={k === i} className="flex min-h-[44px] flex-col justify-end gap-2.5 text-left">
+                  <span className="block h-[2px] overflow-hidden rounded bg-[#DDD6C8]">{k === i && <span key={`p${i}`} className="ap-prog block h-full bg-[#0B0D12]" style={{ animationDuration: `${seconds}s` }} />}</span>
+                  <span className={`text-[12px] font-bold leading-tight transition-colors sm:text-[13px] ${k === i ? 'text-[#0B0D12]' : 'text-[#9A9384]'}`}>0{k + 1}<span className="hidden sm:inline">&nbsp; {h.tab}</span></span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-        {HERO_SLIDES.length > 1 && (
-          <div className="mt-10 grid grid-cols-3 gap-4 lg:mb-10 lg:mt-12">
-            {HERO_SLIDES.map((h, k) => (
-              <button key={`${h.tab}-${k}`} type="button" onClick={() => { setI(k); start(); }} aria-label={`Show slide ${k + 1}: ${h.tab}`} aria-current={k === i} className="flex min-h-[44px] flex-col justify-end gap-2.5 text-left">
-                <span className="block h-[2px] overflow-hidden rounded bg-[#DDD6C8]">{k === i && <span key={`p${i}`} className="ap-prog block h-full bg-[#0B0D12]" style={{ animationDuration: `${seconds}s` }} />}</span>
-                <span className={`text-[12px] font-bold leading-tight transition-colors sm:text-[14px] ${k === i ? 'text-[#0B0D12]' : 'text-[#9A9384]'}`}>0{k + 1}<span className="hidden sm:inline">&nbsp; {h.tab}</span></span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      <div className="relative h-[340px] overflow-hidden sm:h-[480px] lg:h-auto" style={{ background: s.bg }}>
-        <img key={`i${i}`} src={s.image} srcSet={s.srcSet || undefined} sizes="(max-width: 1024px) 100vw, 50vw" alt={s.alt} width={1600} height={1100} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async" className={`ap-heroimg absolute inset-0 h-full w-full ${s.cutout ? 'object-contain p-8 sm:p-14' : 'object-cover'}`} />
-        {chip?.title && (
-          <div className="absolute bottom-5 left-5 rounded-[18px] bg-white px-5 py-4 text-[14px] text-[#5C574C] shadow-[0_24px_48px_-24px_rgba(40,30,10,.45)] sm:bottom-8 sm:left-8">
-            <b className="block text-[15px] text-[#0B0D12] sm:text-[16px]">{chip.title}</b>{chip.text}
-          </div>
-        )}
+        <div className="relative aspect-[16/11] w-full overflow-hidden rounded-[24px] shadow-[0_40px_80px_-40px_rgba(40,30,10,.45)] sm:rounded-[28px]" style={{ background: s.bg }}>
+          <img key={`i${i}`} src={s.image} srcSet={s.srcSet || undefined} sizes="(max-width: 1024px) 100vw, 660px" alt={s.alt} width={1600} height={1100} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async" className={`ap-heroimg absolute inset-0 h-full w-full ${s.cutout ? 'object-contain p-8 sm:p-12' : 'object-cover'}`} />
+          {chip?.title && (
+            <div className="absolute bottom-4 left-4 hidden rounded-2xl bg-white px-4 py-3 text-[13px] sm:block text-[#5C574C] shadow-[0_20px_40px_-20px_rgba(40,30,10,.45)] sm:bottom-6 sm:left-6 sm:px-5 sm:py-3.5">
+              <b className="block text-[14px] text-[#0B0D12] sm:text-[15px]">{chip.title}</b>{chip.text}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -73,7 +75,7 @@ export function CapabilityTabs({ rows }: { rows: PrintRow[] }) {
           </button>
         ))}
       </div>
-      <div key={i} role="tabpanel" className="ap-rise grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-[1.4fr_1fr_1fr] lg:grid-rows-[330px_330px]">
+      <div key={i} role="tabpanel" className="ap-rise grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-[1.4fr_1fr_1fr] lg:grid-rows-[280px_280px]">
         {big && (
           <div className="ap-card relative col-span-2 h-[340px] overflow-hidden rounded-[24px] bg-white sm:h-[460px] lg:col-span-1 lg:row-span-2 lg:h-auto">
             <img src={big.src} alt={`ALL PACK ${big.name}`} width={900} height={900} loading="lazy" className={`ap-img absolute inset-0 h-full w-full ${big.fit === 'contain' ? 'object-contain p-10' : 'object-cover'}`} />

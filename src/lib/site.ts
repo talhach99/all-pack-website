@@ -57,6 +57,8 @@ const OLD_SLIDE = /\/photos\/hero[23](-md|-sm)?\.webp/;
 
 /** A slide keeps its phone-sized picture only while it uses one of the built-in hero photos. */
 function fixSlides(list: HeroSlide[]): HeroSlide[] {
+  // Dec 2026: the cosmetic slide photo was extended to the hero frame's shape (v3), so the whole picture shows.
+  list = list.map(sl => (sl.image === '/photos/hero-cosmetic-v2.webp' ? { ...sl, image: '/photos/hero-cosmetic-v3.webp' } : sl));
   return list.map(sl => ({ ...sl, srcSet: HERO_SLIDES.find(h => h.image === sl.image)?.srcSet ?? '', bg: sl.bg || '#EDE6DC', tab: sl.tab || sl.kicker }));
 }
 

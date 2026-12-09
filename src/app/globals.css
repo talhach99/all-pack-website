@@ -222,7 +222,7 @@ html.menu-open .wa-float { display: none; }
 .ap-card:hover .ap-chip { transform: translateY(-4px); background: #0B0D12; color: #fff; }
 .ap-lift { transition: transform .4s cubic-bezier(.16,.84,.3,1), box-shadow .4s; }
 .ap-lift:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -24px rgba(11,13,18,.22); }
-.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 26px; border-radius: 999px; font-weight: 700; font-size: 15px; transition: transform .2s, box-shadow .2s, background .2s; white-space: nowrap; }
+.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 14px; transition: transform .2s, box-shadow .2s, background .2s; white-space: nowrap; }
 .ap-btn:hover { transform: translateY(-1px); }
 .ap-btn .ap-go { display: inline-block; transition: transform .25s; } .ap-btn:hover .ap-go { transform: translateX(4px); }
 .ap-blue { background: #0B0D12; color: #fff; } .ap-blue:hover { background: #23262F; }

@@ -17,7 +17,7 @@ export default async function IndustriesPage() {
       <section className="px-5 pb-10 pt-16 sm:pt-24">
         <div className="mx-auto max-w-[1200px]">
           <div className="mb-11 flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-[600px]"><span className="ap-kicker">Industries</span><h2 className="mt-3 text-[36px] leading-[1.05] sm:text-[48px]">Built for the industry you&apos;re in</h2></div>
+            <div className="max-w-[600px]"><span className="ap-kicker">Industries</span><h2 className="mt-3 text-[32px] leading-[1.05] sm:text-[42px]">Built for the industry you&apos;re in</h2></div>
             <p className="max-w-[380px] text-[16px] leading-[1.65] text-[#5C6272]">Every category has its own requirements. We design them into your packaging from the first sample.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -34,7 +34,7 @@ export default async function IndustriesPage() {
         </div>
       </section>
 
-      <section className="px-5 pb-20 sm:pb-28 pt-10">
+      <section className="px-5 pb-20 sm:pb-24 pt-10">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
           {INDUSTRIES.map((i, k) => (
             <div key={i.id} id={i.id} className={`ap-rv flex scroll-mt-28 flex-wrap overflow-hidden rounded-[28px] bg-[#F4F1EB] ${k % 2 ? 'flex-row-reverse' : ''}`}>
@@ -52,9 +52,9 @@ export default async function IndustriesPage() {
         </div>
       </section>
 
-      <section className="px-5 pb-20 sm:pb-28">
+      <section className="px-5 pb-20 sm:pb-24">
         <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-7 rounded-[24px] bg-[#0B0D12] p-7 text-white sm:rounded-[28px] sm:p-16">
-          <div className="max-w-[620px]"><h2 className="text-[36px] leading-[1.05] !text-white sm:text-[44px]">Don&apos;t see your industry?</h2><p className="mt-3 text-[17px] leading-[1.6] text-[#B9BCC6]">Tell us what you make. We will recommend a structure and material that fits.</p></div>
+          <div className="max-w-[620px]"><h2 className="text-[32px] leading-[1.05] !text-white sm:text-[40px]">Don&apos;t see your industry?</h2><p className="mt-3 text-[17px] leading-[1.6] text-[#B9BCC6]">Tell us what you make. We will recommend a structure and material that fits.</p></div>
           <Link href="/contact" className="ap-btn ap-white">Talk to our team</Link>
         </div>
       </section>

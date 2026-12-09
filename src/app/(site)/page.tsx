@@ -36,17 +36,17 @@ export default async function Home() {
       </section>
 
       {/* What we make */}
-      <section className="ap-stone px-5 py-20 sm:py-28">
+      <section className="ap-stone px-5 py-20 sm:py-24">
         <div className="mx-auto max-w-[1280px]">
-          <div className="ap-rv mx-auto mb-10 max-w-[820px] text-center"><span className="ap-kicker">{t['home.print.kicker']}</span><h2 className="mt-3 text-[36px] leading-[1.03] sm:text-[56px]">{t['home.print.title']}</h2><p className="mx-auto mt-4 max-w-[560px] text-[17px] leading-[1.6] text-[#5C574C] sm:text-[18px]">{t['home.print.text']}</p></div>
+          <div className="ap-rv mx-auto mb-10 max-w-[820px] text-center"><span className="ap-kicker">{t['home.print.kicker']}</span><h2 className="mt-3 text-[32px] leading-[1.03] sm:text-[46px]">{t['home.print.title']}</h2><p className="mx-auto mt-4 max-w-[560px] text-[17px] leading-[1.6] text-[#5C574C] sm:text-[16px]">{t['home.print.text']}</p></div>
           <CapabilityTabs rows={PRINT_ROWS} />
         </div>
       </section>
 
       {/* Why brands choose us */}
-      <section className="bg-white px-5 py-20 sm:py-28">
+      <section className="bg-white px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto max-w-[1280px]">
-          <div className="mx-auto mb-14 max-w-[720px] text-center"><h2 className="text-[36px] leading-[1.03] sm:text-[56px]">{t['home.why.title']}</h2><p className="mt-4 text-[17px] leading-[1.6] text-[#5C574C] sm:text-[18px]">{t['home.why.text']}</p></div>
+          <div className="mx-auto mb-14 max-w-[720px] text-center"><h2 className="text-[32px] leading-[1.03] sm:text-[46px]">{t['home.why.title']}</h2><p className="mt-4 text-[17px] leading-[1.6] text-[#5C574C] sm:text-[16px]">{t['home.why.text']}</p></div>
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {benefits.map((b, bi) => (
               <div key={`${b.title}-${bi}`} className="border-t-2 border-[#0B0D12] pt-6"><h3 className="text-[22px]">{b.title}</h3><p className="mt-2.5 text-[16px] leading-[1.6] text-[#5C6272]">{b.text}</p></div>
@@ -56,9 +56,9 @@ export default async function Home() {
       </section>
 
       {/* How it works */}
-      <section className="ap-defer ap-stone px-5 py-20 sm:py-28">
+      <section className="ap-defer ap-stone px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto max-w-[1200px]">
-          <div className="mx-auto mb-14 max-w-[640px] text-center"><span className="ap-kicker">{t['home.how.kicker']}</span><h2 className="mt-3 text-[36px] leading-[1.05] sm:text-[48px]">{t['home.how.title']}</h2><p className="mt-4 text-[17px] leading-[1.6] text-[#5C6272]">{t['home.how.text']}</p></div>
+          <div className="mx-auto mb-14 max-w-[640px] text-center"><span className="ap-kicker">{t['home.how.kicker']}</span><h2 className="mt-3 text-[32px] leading-[1.05] sm:text-[42px]">{t['home.how.title']}</h2><p className="mt-4 text-[17px] leading-[1.6] text-[#5C6272]">{t['home.how.text']}</p></div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StepCard n="01" title={t['home.how.s1.title']} text={t['home.how.s1.text']} bg="#EAE5DA">
               <div className="ap-img max-w-[85%] self-start rounded-[14px_14px_14px_4px] bg-white px-3 py-2.5 text-[12px] leading-[1.45] shadow">Hi! We need 2,000 mailer boxes, 10 × 8 × 4 in, for a launch next month.</div>
@@ -88,9 +88,9 @@ export default async function Home() {
       </section>
 
       {/* FAQ */}
-      <section className="bg-white px-5 py-20 sm:py-28">
+      <section className="bg-white px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto max-w-[860px]">
-          <div className="mb-10 text-center"><span className="ap-kicker">{t['home.faq.kicker']}</span><h2 className="mt-2.5 text-[36px] leading-none sm:text-[48px]">{t['home.faq.title']}</h2></div>
+          <div className="mb-10 text-center"><span className="ap-kicker">{t['home.faq.kicker']}</span><h2 className="mt-2.5 text-[32px] leading-none sm:text-[42px]">{t['home.faq.title']}</h2></div>
           <FaqAccordion faqs={homeFaqs} />
         </div>
       </section>
@@ -99,8 +99,8 @@ export default async function Home() {
       <section className="ap-stone px-4 py-16 sm:px-5 sm:py-24">
         <div className="ap-rv mx-auto grid max-w-[1280px] overflow-hidden rounded-[28px] bg-[#0B0D12] text-white sm:rounded-[34px] lg:grid-cols-2">
           <div className="flex flex-col justify-center gap-5 p-8 sm:p-14 lg:p-20">
-            <h2 className="text-[40px] leading-[1.02] !text-white sm:text-[56px]">{t['home.cta.title']}</h2>
-            <p className="max-w-[460px] text-[17px] leading-[1.6] text-[#B9BCC6] sm:text-[18px]">{t['home.cta.text']}</p>
+            <h2 className="text-[40px] leading-[1.02] !text-white sm:text-[46px]">{t['home.cta.title']}</h2>
+            <p className="max-w-[460px] text-[17px] leading-[1.6] text-[#B9BCC6] sm:text-[16px]">{t['home.cta.text']}</p>
             <div className="mt-2 flex flex-wrap gap-3">
               <Link href="/contact" className="ap-btn ap-white">Get a quote</Link>
               {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-btn ap-ghost-light">Chat on WhatsApp</a>}

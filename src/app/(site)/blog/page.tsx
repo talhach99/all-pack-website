@@ -13,7 +13,7 @@ export default async function InsightsPage() {
   return (
     <main>
       <PageHero kicker="Blog" crumbs={[{ text: 'Blog' }]} title={heroTitle(t, 'blog')} description={t['hero.blog.lead']} images={heroImages(t, 'blog')} />
-      <section className="container-x pb-20 sm:pb-28 pt-16">
+      <section className="container-x pb-20 sm:pb-24 pt-16">
         <div className="grid gap-6 md:grid-cols-3">
           {articles.map((a, i) => (
             <div key={a.slug}>

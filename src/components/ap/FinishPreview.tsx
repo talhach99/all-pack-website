@@ -11,7 +11,7 @@ export function FinishPreview() {
       <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap items-center gap-14">
         <div className="flex flex-[1_1_420px] flex-col gap-5">
           <span className="ap-kicker !text-[#22C3EE]">Try it</span>
-          <h2 className="text-[38px] leading-[1.02] !text-white sm:text-[48px]">Preview a finish on your box.</h2>
+          <h2 className="text-[38px] leading-[1.02] !text-white sm:text-[42px]">Preview a finish on your box.</h2>
           <p className="text-[16px] leading-[1.6] text-[#A9B1C7]">Tap a finish to see how it looks.</p>
           <div className="flex flex-wrap gap-2">
             {FINISHES.map((x, k) => (

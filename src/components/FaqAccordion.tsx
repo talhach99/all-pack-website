@@ -15,7 +15,7 @@ export function FaqAccordion({ faqs, limit }: { faqs: Faq[]; limit?: number; dar
           <div key={item.q} className="border-b border-[#E7E2D8]">
             <h3>
               <button type="button" aria-expanded={on} aria-controls={`faq-${i}`} id={`faq-q-${i}`} onClick={() => setOpen(v => (v === i ? null : i))} className="flex min-h-[68px] w-full items-center justify-between gap-4 py-4 text-left">
-                <span className="text-[17px] font-bold leading-snug sm:text-[18px]">{item.q}</span>
+                <span className="text-[17px] font-bold leading-snug sm:text-[16px]">{item.q}</span>
                 <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#F2F3F5] transition-transform duration-300 ${on ? 'rotate-45' : ''}`}><Plus size={18} strokeWidth={2} /></span>
               </button>
             </h3>

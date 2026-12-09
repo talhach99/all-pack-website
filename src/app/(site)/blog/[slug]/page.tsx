@@ -135,8 +135,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             <span aria-current="page" className="text-[#0B0D12]">{a.category}</span>
           </nav>
           <span className="ap-rise mt-7 inline-flex items-center gap-2 rounded-full border border-[#D9D3C5] bg-white px-4 py-1.5 text-[12px] font-extrabold uppercase tracking-[.14em] text-[#0A208C]">{a.category}</span>
-          <h1 className="ap-rise ap-d1 mx-auto mt-5 max-w-[860px] text-[34px] leading-[1.08] tracking-[-.035em] sm:text-[48px] lg:text-[56px]">{a.title}</h1>
-          <p className="ap-rise ap-d2 mx-auto mt-5 max-w-[680px] text-[17px] leading-[1.6] text-[#4F4A40] sm:text-[19px]">{a.excerpt}</p>
+          <h1 className="ap-rise ap-d1 mx-auto mt-5 max-w-[860px] text-[34px] leading-[1.08] tracking-[-.035em] sm:text-[42px] lg:text-[56px]">{a.title}</h1>
+          <p className="ap-rise ap-d2 mx-auto mt-5 max-w-[680px] text-[17px] leading-[1.6] text-[#4F4A40] sm:text-[17px]">{a.excerpt}</p>
           <div className="ap-rise ap-d3 mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[14px] text-[#6E685C]">
             <span className="font-semibold text-[#0B0D12]">By the {COMPANY.name} Packaging Team</span>
             <span className="inline-flex items-center gap-1.5"><Clock size={15} strokeWidth={1.8} /> {mins} min read</span>
