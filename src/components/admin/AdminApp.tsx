@@ -113,7 +113,7 @@ function Help() {
       <section><h2 className="text-[18px] font-semibold text-ink">How this works</h2>
         <ul className={`${li} list-disc space-y-1.5 pl-5`}>
           <li><b>Inquiries</b>: everything visitors send through the Contact page form and the newsletter sign-up. Use the WhatsApp and email buttons to reply, then mark the inquiry as Contacted or Closed.</li>
-          <li><b>Contact details</b>: the Lahore and Boston WhatsApp numbers, email and addresses. They update everywhere at once.</li>
+          <li><b>Contact details</b>: the WhatsApp number, email and social links. They update everywhere at once.</li>
           <li><b>Page text</b>: all homepage wording, the banner heading, text and pictures at the top of each page, the How it works minimums and lead times, the About story and figures, and the logos.</li>
           <li><b>Homepage slides</b>: the large slides at the top of the homepage: their order (arrows), pictures, text and buttons, how many seconds each one stays, and a switch to hide a slide without deleting it.</li>
           <li><b>Homepage: sliding row, product tiles, pouches/DTF/offset and benefits</b>: every picture and label in those homepage sections. Homepage headings and texts, and the How it works step picture, are under <b>Page text → Homepage</b>.</li>

@@ -11,17 +11,14 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
   const { company, links, copy } = await getSite();
   const schema = {
     '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
+    '@type': 'Organization',
     name: company.name,
     slogan: company.tagline,
     description: copy['site.description'],
-    areaServed: ['United States', 'Pakistan'],
     email: company.email,
-    telephone: [links.phoneLink()?.slice(4), company.usPhone.replace(/\s/g, '')].filter(Boolean),
     url: company.siteUrl,
     image: `${company.siteUrl}${copy['site.ogImage']}`,
     logo: `${company.siteUrl}/brand/allpack-logo.png`,
-    address: [{ '@type': 'PostalAddress', addressLocality: 'Boston', addressRegion: 'MA', addressCountry: 'US' }, { '@type': 'PostalAddress', addressLocality: 'Lahore', addressRegion: 'Punjab', addressCountry: 'PK' }],
     sameAs: [company.instagram, company.facebook, company.linkedin].filter(Boolean),
   };
   const note = copy['site.announcement'], noteHref = copy['site.announcement.link'];

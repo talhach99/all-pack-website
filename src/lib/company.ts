@@ -16,7 +16,7 @@ export const COMPANY = {
   country: 'Pakistan',
   phone: formatPhonePK(process.env.NEXT_PUBLIC_PHONE || '0321-8444590'),
   whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '923218444590').replace(/\D/g, ''),
-  /** Boston office (USA): shown as +1 313 729 1534, WhatsApp link uses the digits. */
+  /** Second (US) number: kept for the record, no longer shown on the site (Dec 2026). */
   usPhone: '+1 313 729 1534',
   usWhatsapp: '13137291534',
   usAddress: 'Boston, Massachusetts',

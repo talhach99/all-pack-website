@@ -12,7 +12,6 @@ export const NAV = [
   { text: 'Finishes', href: '/finishes' },
   { text: 'How it works', href: '/how-it-works' },
   { text: 'Blog', href: '/blog' },
-  { text: 'Offices', href: '/offices' },
 ];
 
 /** Frosted header that stays at the top. */

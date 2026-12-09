@@ -2,8 +2,7 @@
  * Search titles and descriptions for every page, in one place so they are easy to review.
  *
  * Rules:
- * - Titles lead with what people search for ("custom boxes", "packaging company Lahore"), name Lahore or
- *   Pakistan where searchers do, and stay within 60 characters including the " | ALL PACK" suffix
+ * - Titles lead with what people search for ("custom boxes", "offset printing") and stay within 60 characters including the " | ALL PACK" suffix
  *   (49 before it). Titles marked `absolute` already carry the brand and get no suffix.
  * - Descriptions run 140–160 characters: what the page offers, one concrete proof (Heidelberg offset,
  *   in-house finishing, 25+ years, ISO 9001 and Halal) and a clear next step. No two are alike.
@@ -19,12 +18,12 @@ export const PAGE_SEO = {
   },
   home: {
     absolute: true,
-    title: 'Custom Packaging Boxes & Printing | ALL PACK USA & Pakistan',
-    description: 'Custom printed boxes, mailers, pouches, labels and DTF apparel for brands in the USA and Pakistan. Free digital proof, quotes in USD or PKR. ISO 9001 certified.',
+    title: 'Custom Packaging Boxes, Offset & DTF Printing | ALL PACK',
+    description: 'Custom printed boxes, mailers, pouches, labels and DTF apparel, made to your size. Free digital proof, samples before your full run. ISO 9001 certified.',
   },
   products: {
     title: 'Custom Boxes, Mailers, Pouches & Labels',
-    description: 'Custom folding cartons, rigid gift boxes, mailer and shipping boxes, pouches, labels, and DTF apparel, made to your size for brands in the USA and Pakistan.',
+    description: 'Custom folding cartons, rigid gift boxes, mailer and shipping boxes, pouches, labels, and DTF apparel, made to your exact size, board and finish for your brand.',
   },
   industries: {
     title: 'Packaging for Pharma, Food, Beauty & E-commerce',
@@ -32,22 +31,17 @@ export const PAGE_SEO = {
   },
   about: {
     absolute: true,
-    title: 'About ALL PACK | Packaging in Boston and Lahore',
-    description: 'For 25+ years ALL PACK has printed packaging for leading brands, with offices in Boston and Lahore serving the USA and Pakistan. ISO 9001 and Halal certified.',
-  },
-  offices: {
-    absolute: true,
-    title: 'Our Offices | ALL PACK Lahore HQ and Boston, USA',
-    description: 'ALL PACK is headquartered in Lahore, Pakistan, with a US office in Boston, Massachusetts. Local quotes in USD or PKR and one ISO 9001 quality standard.',
+    title: 'About ALL PACK | 25+ Years of Packaging and Print',
+    description: 'For more than 25 years ALL PACK has printed cartons, rigid boxes, labels and DTF apparel for leading brands, under ISO 9001 and Halal certified quality.',
   },
   contact: {
     absolute: true,
     title: 'Get a Custom Packaging Quote | Contact ALL PACK',
-    description: 'Send your product size, quantity and artwork by form, WhatsApp or email, and our Boston or Lahore team will reply with a clear quote within one business day.',
+    description: 'Send your product size, quantity and artwork by form, WhatsApp or email, and our packaging team will reply with a clear, itemized quote within one business day.',
   },
   insights: {
     title: 'Packaging Blog: Guides, Costs and Ideas',
-    description: 'Packaging guides from a Lahore printer: custom box types and ordering, what printed boxes cost in Pakistan, and pharmaceutical carton printing explained.',
+    description: 'Packaging guides from a 25-year printer: custom box types and ordering, what drives printed box costs, mailer boxes and pharmaceutical carton printing.',
   },
   finishes: {
     title: 'Packaging Finishes: Foil, Spot UV & Embossing',
@@ -55,11 +49,11 @@ export const PAGE_SEO = {
   },
   how: {
     title: 'How Ordering Custom Packaging Works',
-    description: 'From specs to delivery in four steps: quotes in USD or PKR, digital proofs, sizing and artwork guides, lead times and payment for the USA and Pakistan.',
+    description: 'From specs to delivery in four steps: itemized quotes, free digital proofs, sizing and artwork guides, minimum orders, lead times and payment methods.',
   },
   shipping: {
     title: 'Shipping Policy',
-    description: 'How ALL PACK ships custom packaging to customers in the USA and Pakistan: delivery times, shipping costs, tracking, and what to do if an order arrives damaged.',
+    description: 'How ALL PACK ships custom packaging to your door or warehouse: delivery times, shipping costs, tracking, and what to do if an order arrives damaged in transit.',
   },
   privacy: {
     title: 'Privacy Policy',
@@ -74,7 +68,7 @@ export const PAGE_SEO = {
 export const ARTICLE_SEO: Record<string, Seo> = {
   'custom-packaging-manufacturer-for-us-brands': {
     title: 'Custom Packaging Manufacturer for US Brands',
-    description: 'Why US brands source custom packaging overseas: landed cost, quality checks, lead times, tariffs and de minimis rules, and the value of a US office.',
+    description: 'Why US brands source custom packaging overseas: landed cost, quality checks, lead times, tariffs and de minimis rules, and how to choose a reliable supplier.',
   },
   'custom-mailer-boxes-shopify-dtc-brands': {
     title: 'Custom Mailer Boxes for Shopify & DTC Brands',

@@ -50,7 +50,7 @@ export function EnquiryForm({ source = 'contact' }: { source?: string }) {
           {fieldErr.name && <span className="mt-1 block text-[13px] font-normal text-red-600">{fieldErr.name}</span>}
         </label>
         <label className="block text-[14px] font-semibold">WhatsApp number
-          <input name="whatsapp" required type="tel" inputMode="tel" autoComplete="tel" maxLength={40} placeholder="+1 or +92 number" className={input(fieldErr.whatsapp)} aria-invalid={!!fieldErr.whatsapp} />
+          <input name="whatsapp" required type="tel" inputMode="tel" autoComplete="tel" maxLength={40} placeholder="Number with country code" className={input(fieldErr.whatsapp)} aria-invalid={!!fieldErr.whatsapp} />
           {fieldErr.whatsapp && <span className="mt-1 block text-[13px] font-normal text-red-600">{fieldErr.whatsapp}</span>}
         </label>
         <label className="block text-[14px] font-semibold sm:col-span-2">Email

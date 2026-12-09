@@ -45,6 +45,15 @@ export type Site = Collections & {
   seoFor: (key: string) => Seo;
 };
 
+/**
+ * Dec 2026: the owner removed every mention of offices and cities (Boston, Lahore) from the site.
+ * Text saved in the admin before that change still names them, so such saved wording is ignored and
+ * the new default is shown instead. The two old Printful-style slides (hero2/hero3) are retired too.
+ */
+const OLD_LOCATIONS = /\bBoston\b|Massachusetts|\bLahore\b|\btwo offices\b|\bour offices\b|USA (and|or|&) Pakistan|USD or PKR/i;
+const keepSaved = (v: unknown) => !OLD_LOCATIONS.test(JSON.stringify(v ?? ''));
+const OLD_SLIDE = /\/photos\/hero[23](-md|-sm)?\.webp/;
+
 /** A slide keeps its phone-sized picture only while it uses one of the built-in hero photos. */
 function fixSlides(list: HeroSlide[]): HeroSlide[] {
   return list.map(sl => ({ ...sl, srcSet: HERO_SLIDES.find(h => h.image === sl.image)?.srcSet ?? '', bg: sl.bg || '#EDE6DC', tab: sl.tab || sl.kicker }));
@@ -56,10 +65,12 @@ export function buildSite(o: Overrides): Site {
   company.phone = formatPhonePK(company.phone);
   company.whatsapp = company.whatsapp.replace(/\D/g, '');
   company.usWhatsapp = company.usWhatsapp.replace(/\D/g, '');
-  const d = defaultCollections(), c = o.collections ?? {};
+  const d = defaultCollections(), c = { ...(o.collections ?? {}) };
+  if (c.heroSlides && c.heroSlides.some(sl => OLD_SLIDE.test(sl.image))) delete c.heroSlides;
+  for (const k of ['homeFaqs', 'howFaqs', 'steps', 'benefits'] as const) if (c[k] && !keepSaved(c[k])) delete c[k];
   const copy: Record<string, string> = { ...COPY_DEFAULTS };
-  for (const [k, v] of Object.entries(o.copy ?? {})) if (k in copy && typeof v === 'string' && v.trim() !== '') copy[k] = v;
-  const seo: SeoMap = { ...defaultSeo(), ...(o.seo ?? {}) };
+  for (const [k, v] of Object.entries(o.copy ?? {})) if (k in copy && typeof v === 'string' && v.trim() !== '' && keepSaved(v)) copy[k] = v;
+  const seo: SeoMap = { ...defaultSeo(), ...Object.fromEntries(Object.entries(o.seo ?? {}).filter(([k, v]) => !k.startsWith('page:') || keepSaved(v))) };
   const absolute = new Set(Object.entries(PAGE_SEO as Record<string, Seo>).filter(([, v]) => v.absolute).map(([k]) => k));
   return {
     company, links: makeLinks(company), copy, seo,

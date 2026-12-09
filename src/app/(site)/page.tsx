@@ -4,13 +4,12 @@ import Link from 'next/link';
 import { preload } from 'react-dom';
 import { getSite, pageMeta } from '@/lib/site';
 import { HeroSlider, MarketSection, Newsletter } from '@/components/ap/HomeClient';
-import { OfficesSection } from '@/components/ap/Offices';
 import { FaqAccordion } from '@/components/FaqAccordion';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('home', '/'); }
 
 export default async function Home() {
-  const { clients, links, company, copy, heroSlides: allSlides, homeFaqs, strip, mosaic: MOSAIC, printRows: PRINT_ROWS, benefits } = await getSite();
+  const { clients, links, copy, heroSlides: allSlides, homeFaqs, strip, mosaic: MOSAIC, printRows: PRINT_ROWS, benefits } = await getSite();
   const t = copy;
   const HERO_SLIDES = allSlides.filter(s => !s.hidden && s.image);
   const heroSeconds = Math.min(60, Math.max(2, Number.parseFloat(t['home.hero.seconds']) || 6));
@@ -119,8 +118,6 @@ export default async function Home() {
       </section>
 
       <section className="px-4 py-20 sm:px-5 sm:py-28"><div className="mx-auto max-w-[1200px]"><Newsletter title={t['home.news.title']} text={t['home.news.text']} /></div></section>
-
-      <OfficesSection t={copy} c={{ wa, waUS: links.whatsappUS(), usPhone: company.usPhone, pkPhone: company.phone, email: company.email }} />
 
       {/* FAQ */}
       <section className="px-5 pt-20 sm:pt-28">

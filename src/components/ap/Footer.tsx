@@ -5,26 +5,23 @@ import { getSite } from '@/lib/site';
 const COLS: { h: string; links: [string, string][] }[] = [
   { h: 'Explore', links: [['Home', '/'], ['Products', '/products'], ['Industries', '/industries'], ['Get a quote', '/contact']] },
   { h: 'Products', links: [['Folding cartons', '/products#folding'], ['Mailer boxes', '/products#mailer'], ['Pouches', '/products#pouches'], ['Stationery', '/products#stationery'], ['All products', '/products']] },
-  { h: 'Company', links: [['About ALL PACK', '/about'], ['Our offices', '/offices'], ['Blog', '/blog'], ['Contact', '/contact']] },
+  { h: 'Company', links: [['About ALL PACK', '/about'], ['Design online', '/studio'], ['Blog', '/blog'], ['Contact', '/contact']] },
   { h: 'Help', links: [['How it works', '/how-it-works'], ['Finishes', '/finishes'], ['FAQ', '/how-it-works#faq'], ['Shipping', '/shipping']] },
 ];
 
 export async function Footer() {
   const { company, links, copy } = await getSite();
   const wa = links.whatsappLink();
-  const waUS = links.whatsappUS();
   return (
     <footer className="ap bg-[#F6F7F9] pb-8 pt-16">
       <div className="ap-wrap grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
         <div className="flex flex-col gap-3">
           <img src={copy['site.logoDark']} alt={company.name} width={160} height={48} className="h-10 w-auto self-start" />
-          <p className="text-[14px] leading-[1.8] text-[#5C6272]">
-            <span className="font-bold text-[#0B0D12]">{company.usAddress}, USA</span><br />
-            {waUS && <><a href={waUS} target="_blank" rel="noopener noreferrer" className="ap-ul">WhatsApp {company.usPhone}</a><br /></>}
-            <span className="mt-2 inline-block font-bold text-[#0B0D12]">Lahore, Pakistan</span><br />
-            {wa && <><a href={wa} target="_blank" rel="noopener noreferrer" className="ap-ul">WhatsApp {company.phone}</a><br /></>}
+          <p className="max-w-[270px] text-[14px] leading-[1.7] text-[#5C6272]">{company.tagline}. Custom packaging, offset and DTF printing, from sample to full production.</p>
+          <div className="mt-1 flex flex-col items-start gap-1.5 text-[14px] text-[#5C6272]">
             <a href={links.emailLink()} className="ap-ul">{company.email}</a>
-          </p>
+            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-ul">Chat on WhatsApp</a>}
+          </div>
         </div>
         {COLS.map(c => (
           <div key={c.h} className="flex flex-col gap-2.5">

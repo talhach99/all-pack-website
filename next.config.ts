@@ -50,6 +50,8 @@ const nextConfig: NextConfig = {
       to('/home', '/'),
       to('/gallery', '/products'),
       to('/quote', '/contact'),
+      // The Offices page was removed (Dec 2026).
+      to('/offices', '/contact'),
       // Product and industry detail pages were merged into single pages (Nov 2026).
       to('/products/corrugated-shipping-boxes', '/products#shipping'),
       to('/products/cargo-storage-boxes', '/products#shipping'),

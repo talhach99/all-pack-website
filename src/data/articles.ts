@@ -29,7 +29,7 @@ export type Article = {
   summary: string;
   /** Four or five bullet points shown in the "Key takeaways" box at the top. */
   takeaways?: string[];
-  /** Which office the article's quote buttons go to: 'us' (Boston) or 'pk' (Lahore). */
+  /** Audience of the guide: 'us' (US buyers) or 'pk' (Pakistan buyers). Only changes the wording of the side card. */
   market?: 'us' | 'pk';
   keywords: string[];
   publishedAt: string;
@@ -134,7 +134,7 @@ const PK_ARTICLES: Article[] = [
               'Track record with regulated and repeat-order customers. ALL PACK has printed for pharmaceutical, bakery and hospital clients for more than 25 years.',
             ],
           },
-          'Our production office is in Lahore, and visits are welcome by appointment. See [why brands choose ALL PACK](/about).',
+          'Visits to see our work are welcome by appointment. See [why brands choose ALL PACK](/about).',
         ],
       },
     ],

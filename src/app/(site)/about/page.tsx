@@ -10,7 +10,7 @@ const VALUES = [
   { t: 'Quality on every run', d: 'ISO 9001 processes and a proof before anything prints.' },
   { t: 'Clear communication', d: 'One dedicated contact and straight answers on price and timing.' },
   { t: 'Built to fit', d: 'Every structure starts from your product, not a template.' },
-  { t: 'Local in two markets', d: 'Support from Boston for the USA and Lahore for Pakistan.' },
+  { t: 'One partner, start to finish', d: 'Packaging, offset and DTF printing handled under one roof.' },
 ];
 
 export default async function AboutPage() {
@@ -43,7 +43,7 @@ export default async function AboutPage() {
 
       <section className="px-5 py-20 sm:py-28">
         <dl className="ap-rv mx-auto grid max-w-[1200px] gap-px overflow-hidden rounded-[20px] border border-[#E6E8EE] bg-[#E6E8EE] sm:grid-cols-2 lg:grid-cols-4">
-          {[['25+', 'Years in printing and packaging'], ['ISO 9001', 'Certified quality management'], ['Halal', 'Certified for food and pharma'], ['2', 'Offices: Boston and Lahore']].map(([k, v]) => <div key={k} className="bg-white p-8"><dd className="text-[40px] font-extrabold tracking-tight">{k}</dd><dt className="mt-1 text-[15px] text-[#5C6272]">{v}</dt></div>)}
+          {[['25+', 'Years in printing and packaging'], ['ISO 9001', 'Certified quality management'], ['Halal', 'Certified for food and pharma'], ['In-house', 'Printing, finishing and converting']].map(([k, v]) => <div key={k} className="bg-white p-8"><dd className="text-[40px] font-extrabold tracking-tight">{k}</dd><dt className="mt-1 text-[15px] text-[#5C6272]">{v}</dt></div>)}
         </dl>
         <div className="mx-auto mt-16 max-w-[1200px]">
           <p className="mb-6 text-center text-[15px] font-bold text-[#5C6272]">Trusted by pharmaceutical, healthcare and food brands</p>

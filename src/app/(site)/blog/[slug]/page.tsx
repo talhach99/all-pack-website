@@ -84,19 +84,15 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const mins = readMinutes(a);
   const related = (a.related ?? []).map(getArticle).filter((x): x is NonNullable<typeof x> => !!x);
   const msg = `Hello ALL PACK, I read your guide "${a.title}" and would like a quotation.`;
-  const wa = (us ? links.whatsappUS(msg) : null) ?? links.whatsappLink(msg);
+  const wa = links.whatsappLink(msg);
   const mail = `mailto:${COMPANY.email}?subject=${encodeURIComponent(`Quotation request: ${a.title}`)}`;
-  const office = us ? 'Boston office · Eastern Time · quotes in USD' : 'Lahore office · quotes in PKR';
+  const office = 'Free digital proof · reply within one business day';
   const toc = [...a.sections.map(s => ({ id: slugify(s.heading), text: s.heading })), ...(a.faqs.length ? [{ id: 'faq', text: 'Frequently asked questions' }] : [])];
   const mid = a.sections.length >= 6 ? Math.floor(a.sections.length / 2) : -1;
   const takeaways = (a.takeaways ?? []).filter(Boolean);
   const org = {
     '@type': 'Organization', '@id': `${COMPANY.siteUrl}/#organization`, name: COMPANY.name, url: COMPANY.siteUrl,
     logo: { '@type': 'ImageObject', url: `${COMPANY.siteUrl}/brand/allpack-logo.png` },
-    location: [
-      { '@type': 'Place', name: 'ALL PACK Boston office', address: { '@type': 'PostalAddress', addressLocality: 'Boston', addressRegion: 'MA', addressCountry: 'US' } },
-      { '@type': 'Place', name: 'ALL PACK Lahore office', address: { '@type': 'PostalAddress', addressLocality: 'Lahore', addressRegion: 'Punjab', addressCountry: 'PK' } },
-    ],
   };
   const schema = {
     '@context': 'https://schema.org',
@@ -219,7 +215,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             )}
 
             <div className="mt-16 rounded-3xl border border-line bg-[#F6F3EC] p-8 sm:p-10">
-              <p className="text-[12px] font-extrabold uppercase tracking-[.14em] text-[#0A208C]">{us ? 'Boston, Massachusetts · Lahore, Pakistan' : 'Lahore, Pakistan · Boston, Massachusetts'}</p>
+              <p className="text-[12px] font-extrabold uppercase tracking-[.14em] text-[#0A208C]">ALL PACK · The Packaging Experts</p>
               <h2 className="mt-3 text-[26px] sm:text-[30px]">Ready to plan your packaging?</h2>
               <p className="mt-2 max-w-[560px] text-[16px] leading-relaxed text-[#4F4A40]">Tell us about your product and we will recommend a structure, board and finish, then confirm the price and lead time in writing. Every order starts with a free digital proof.</p>
               {ctaButtons}

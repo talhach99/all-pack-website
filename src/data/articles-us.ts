@@ -1,7 +1,7 @@
 import type { Article } from './articles';
 
 /**
- * Guides written for US buyers (Boston office). US English, formal tone.
+ * Guides written for US buyers. US English, formal tone.
  * Facts must match the rest of the site: minimum order, production and shipping times come from
  * the US row in REGIONS (src/data/home.ts). No invented prices; cost sections explain what drives
  * the price and point readers to a quotation. Trade rules (tariffs, de minimis, carrier divisors)
@@ -20,7 +20,7 @@ export const US_ARTICLES: Article[] = [
       'Quality depends on process, not geography: ask for ISO 9001 certification, a signed digital proof and a physical sample before the full run.',
       'Plan around the calendar. Production and freight add weeks, so reorder before stock runs low and keep a buffer for peak season.',
       'Since August 2025, low-value commercial shipments no longer enter the US duty-free, so every import needs a proper customs entry.',
-      'A US office, US dollar quotes and Eastern Time support remove most of the friction of buying from abroad.',
+      'A single accountable contact, US dollar quotes and written schedules remove most of the friction of buying from abroad.',
     ],
     keywords: ['custom packaging manufacturer for US brands', 'overseas packaging supplier', 'custom boxes from Pakistan', 'packaging sourcing USA', 'wholesale custom packaging', 'offshore packaging manufacturer', 'custom printed boxes USA'],
     publishedAt: '2026-11-25',
@@ -120,13 +120,12 @@ export const US_ARTICLES: Article[] = [
         ],
       },
       {
-        heading: 'Why does a US office matter when you buy from overseas?',
+        heading: 'What makes buying packaging from overseas easy?',
         body: [
-          'A US office removes the three biggest frustrations of buying overseas: time zones, currency and accountability. You speak to someone during your working day, you receive quotes and invoices in US dollars, and you have a named contact responsible for your order from brief to delivery.',
-          'ALL PACK runs two offices for this reason. The Boston, Massachusetts office handles US quotations, artwork support and delivery, working on Eastern Time and quoting in US dollars. The Lahore, Pakistan office is the production hub, where printing, finishing and converting take place.',
-          'The roughly 10-hour time difference between Boston and Lahore works in your favor. Questions you send at the end of your day can be answered by the production team overnight, and proofs revised while you sleep are often waiting for you in the morning. In effect, your packaging project moves forward around the clock.',
+          'The right supplier removes the three biggest frustrations of buying overseas: slow replies, unfamiliar currency and unclear accountability. You get answers quickly, you receive quotes and invoices in US dollars, and you have a named contact responsible for your order from brief to delivery.',
+          'ALL PACK works this way. One contact handles your quotation, artwork support and delivery schedule, and proofs are usually turned around within one to two business days, so your project keeps moving between your working days.',
           'Accountability is the less visible benefit. When a question comes up about board, color or delivery, you do not need to chase a sales agent in another hemisphere or wait for a reply that arrives at midnight. One contact owns the order, relays your feedback to production and confirms each stage in writing. For a brand managing launches, inventory and marketing at the same time, that single line of communication is often worth as much as the cost savings.',
-          'Payment is also familiar. US customers can pay by Visa, Mastercard, American Express, PayPal or Stripe, so there is no need to arrange international bank transfers for every order. You can find both offices and their contact details on our [offices page](/contact).',
+          'Payment is also familiar. US customers can pay by Visa, Mastercard, American Express, PayPal or Stripe, so there is no need to arrange international bank transfers for every order. You can reach our team through the [contact page](/contact).',
         ],
       },
       {
@@ -203,7 +202,7 @@ export const US_ARTICLES: Article[] = [
       { q: 'What is the minimum order for custom packaging?', a: 'For US customers, ALL PACK accepts orders from 500 units. Larger quantities reduce the unit price because setup costs are shared across more pieces.' },
       { q: 'Do I have to pay import duties on packaging from Pakistan?', a: 'Duties may apply depending on the product classification and current tariff rules, and duty-free de minimis entry is no longer available for commercial shipments. Confirm the current rate for your order with a licensed customs broker before production.' },
       { q: 'How can I check quality before the full order is produced?', a: 'Approve a digital proof that shows your artwork on the dieline, and request a physical sample for new structures or color-critical brands. Production starts only after you sign off.' },
-      { q: 'Can I get a quotation in US dollars?', a: 'Yes. The Boston office prepares US quotations in US dollars on Eastern Time, with tiered volume pricing and the delivery schedule in writing.' },
+      { q: 'Can I get a quotation in US dollars?', a: 'Yes. US quotations are prepared in US dollars, with tiered volume pricing and the delivery schedule in writing.' },
       { q: 'What payment methods are accepted for US orders?', a: 'US customers can pay by Visa, Mastercard, American Express, PayPal or Stripe.' },
       { q: 'Is ALL PACK certified?', a: 'ALL PACK is ISO 9001:2015 certified for quality management and Halal certified for food-contact packaging, with more than 25 years of experience in printing and packaging.' },
       { q: 'What if I do not have print-ready artwork?', a: 'Send your logo and brand colors. Our team places them on the dieline and prepares a proof for your approval, so you do not need a designer to get started.' },
@@ -425,7 +424,7 @@ export const US_ARTICLES: Article[] = [
       {
         heading: 'How do you order custom mailer boxes from ALL PACK?',
         body: [
-          'Ordering follows a short, controlled process, managed by the Boston office on Eastern Time:',
+          'Ordering follows a short, controlled process, managed by one dedicated contact:',
           {
             steps: [
               { title: 'Send your brief', text: 'Product size, packed weight, quantity, style and finishes.' },

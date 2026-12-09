@@ -6,15 +6,8 @@ import { inputCls, Label, SaveBar } from './ui';
 
 type Obj = Record<string, string>;
 const COMPANY_FIELDS: { k: string; label: string; hint?: string }[] = [
-  { k: 'phone', label: 'Phone number shown on the site', hint: 'For example 0321-8444590. It is shown as +92 321 8444590.' },
-  { k: 'whatsapp', label: 'WhatsApp number', hint: 'Digits with country code and no plus sign, for example 923218444590. All WhatsApp buttons use this.' },
-  { k: 'usPhone', label: 'Boston (USA) number shown on the site', hint: 'For example +1 313 729 1534.' },
-  { k: 'usWhatsapp', label: 'Boston (USA) WhatsApp number', hint: 'Digits with country code and no plus sign, for example 13137291534.' },
-  { k: 'usAddress', label: 'Boston office address (one line)', hint: 'For example Boston, Massachusetts' },
+  { k: 'whatsapp', label: 'WhatsApp number', hint: 'Digits with country code and no plus sign, for example 923218444590. Every WhatsApp button on the site uses this.' },
   { k: 'email', label: 'Email address' },
-  { k: 'address', label: 'Address (one line, as shown on the site)' },
-  { k: 'street', label: 'Street line (for Google)', hint: 'For example Royal Park, Lakshmi Chowk' },
-  { k: 'city', label: 'City' },
   { k: 'name', label: 'Company name' },
   { k: 'tagline', label: 'Tagline' },
   { k: 'instagram', label: 'Instagram link (optional)', hint: 'Full address starting with https://' },
@@ -66,7 +59,7 @@ export function PagesPanel({ fields, saved, saving, onSave, onReset }: { fields:
   );
 }
 
-const PAGE_NAMES: Record<string, string> = { studio: 'Design studio', home: 'Home', products: 'Products', industries: 'Industries', finishes: 'Finishes', how: 'How it works', insights: 'Blog', about: 'About', offices: 'Offices', contact: 'Contact', shipping: 'Shipping policy', privacy: 'Privacy policy', terms: 'Terms of service' };
+const PAGE_NAMES: Record<string, string> = { studio: 'Design studio', home: 'Home', products: 'Products', industries: 'Industries', finishes: 'Finishes', how: 'How it works', insights: 'Blog', about: 'About', contact: 'Contact', shipping: 'Shipping policy', privacy: 'Privacy policy', terms: 'Terms of service' };
 
 /** Titles and descriptions that appear in Google results and link previews. */
 export function SeoPanel({ defaults, saved, articles, saving, onSave, onReset }: { defaults: Record<string, { title: string; description: string }>; saved: Record<string, { title: string; description: string }>; articles: { slug: string; title: string; excerpt: string }[]; saving: boolean; onSave: (v: Record<string, { title: string; description: string }>) => Promise<boolean>; onReset: () => void }) {

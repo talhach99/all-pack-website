@@ -1,6 +1,6 @@
 /**
  * Content for the redesigned site (Nov 2026): homepage sections, product catalog, finishes,
- * ordering details and offices. Photos live in public/photos/ and public/renders/ (owner-supplied).
+ * and ordering details. Photos live in public/photos/ and public/renders/ (owner-supplied).
  * Copy is formal and specific: no invented figures. Placeholders in [brackets] await the owner's numbers.
  */
 
@@ -13,9 +13,9 @@ export const HERO = (f: string) => ({ src: `/photos/${f}.webp`, srcSet: `/photos
 
 export type HeroSlide = { kicker: string; title: string; text: string; cta: string; href: string; image: string; srcSet: string; alt: string; bg: string; tab: string; cutout?: boolean; hidden?: boolean };
 export const HERO_SLIDES: HeroSlide[] = [
-  { kicker: 'Custom packaging · USA and Pakistan', title: 'Packaging as premium as what’s inside.', text: 'Cosmetic cartons, drawer boxes and rigid gift boxes, made to your size and finished with foil, embossing or soft-touch.', cta: 'Shop packaging', href: '/products', image: '/photos/hero-cosmetic-v2.webp', srcSet: '/photos/hero-cosmetic-v2-sm.webp 800w, /photos/hero-cosmetic-v2.webp 1600w', alt: 'ALL PACK cosmetic packaging: navy lipstick and serum cartons, a drawer box with ribbon pull, a white organic care box and a teal rigid gift box with gold foil', bg: '#EFE6DC', tab: 'Premium packaging' },
-  { kicker: 'One design, every product', title: 'Make it once. Wear it, carry it, frame it.', text: 'Put your artwork on tees, sweatshirts, totes and prints, then ship it all in boxes made by ALL PACK.', cta: 'Explore products', href: '/products', image: HERO('hero2').src, srcSet: HERO('hero2').srcSet, alt: 'Model with a printed tote beside a matching hoodie, tee, cap and poster', bg: '#CDBFEA', tab: 'Apparel and bags' },
-  { kicker: 'From sample to scale', title: 'Start with one. Scale to thousands.', text: 'Approve a sample first, then grow your run with the same quality, supported from Boston and Lahore.', cta: 'Start your order', href: '/contact', image: HERO('hero3').src, srcSet: HERO('hero3').srcSet, alt: 'Man in a printed tee beside a rack of custom shirts', bg: '#EDCBB2', tab: 'Sample to scale' },
+  { kicker: 'Custom packaging', title: 'Packaging as premium as what’s inside.', text: 'Cosmetic cartons, drawer boxes and rigid gift boxes, made to your size and finished with foil, embossing or soft-touch.', cta: 'Shop packaging', href: '/products', image: '/photos/hero-cosmetic-v2.webp', srcSet: '/photos/hero-cosmetic-v2-sm.webp 800w, /photos/hero-cosmetic-v2.webp 1600w', alt: 'ALL PACK cosmetic packaging: navy lipstick and serum cartons, a drawer box with ribbon pull, a white organic care box and a teal rigid gift box with gold foil', bg: '#EFE6DC', tab: 'Premium packaging' },
+  { kicker: 'Offset printing', title: 'Color that holds, run after run.', text: 'Cartons, labels and leaflets printed in CMYK and Pantone, with the same sharp color on the last sheet as the first.', cta: 'See offset printing', href: '/products#folding', image: '/photos/hero-offset.webp', srcSet: '/photos/hero-offset-md.webp 900w, /photos/hero-offset.webp 1600w', alt: 'ALL PACK offset-printed packaging: a retail carton, a pharmaceutical carton, a food box and a roll of printed labels', bg: '#DCE2F1', tab: 'Offset printing' },
+  { kicker: 'DTF printing', title: 'Your artwork, on everything they wear.', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps. Soft to the touch, sharp at the edges and built to last wash after wash.', cta: 'See DTF printing', href: '/products#apparel', image: '/photos/hero-dtf.webp', srcSet: '/photos/hero-dtf-md.webp 900w, /photos/hero-dtf.webp 1400w', alt: 'Man holding up a DTF-printed tee with more printed shirts laid out in front of him', bg: '#DDE3D6', tab: 'DTF printing' },
 ];
 
 export type StripItem = { label: string; src: string };
@@ -29,7 +29,7 @@ export type Benefit = { title: string; text: string; icon: 'box' | 'tag' | 'truc
 export const BENEFITS: Benefit[] = [
   { title: 'Made to your spec', text: 'Any size, board and finish. Every structure starts from your product, so it fits and protects.', icon: 'box' },
   { title: 'Better prices at volume', text: 'Unit prices drop as your order grows. Ask for tiered pricing with your quote.', icon: 'tag' },
-  { title: 'Delivered on schedule', text: 'Clear lead times agreed up front, with delivery to your door in the USA or Pakistan.', icon: 'truck' },
+  { title: 'Delivered on schedule', text: 'Clear lead times agreed up front, with delivery to your door, warehouse or fulfillment center.', icon: 'truck' },
 ];
 
 export type Tile = { name: string; src: string; fit?: 'cover' | 'contain'; white?: boolean };
@@ -63,9 +63,9 @@ export const PRINT_ROWS: PrintRow[] = [
 ];
 
 export const HOME_FAQ = [
-  { q: 'Is there a minimum order?', a: 'Most orders start from 500 units in the USA and 1,000 units in Pakistan, depending on the box style and print method. Tell us your quantity and we will suggest the most cost-effective option.' },
+  { q: 'Is there a minimum order?', a: 'Most orders start from 500 units, depending on the box style and print method. Tell us your quantity and we will suggest the most cost-effective option.' },
   { q: 'How long does an order take?', a: 'Production usually takes 10 to 15 business days after you approve your proof, plus shipping. We confirm the exact lead time and delivery date with your quote.' },
-  { q: 'Do you deliver in the USA and Pakistan?', a: 'Yes. Our Boston office handles US orders and our Lahore office handles orders across Pakistan, with delivery to your door.' },
+  { q: 'Do you deliver to my door?', a: 'Yes. We deliver to your door, warehouse or fulfillment center, and confirm the delivery date and cost with your quote.' },
   { q: 'Can I get a sample before ordering?', a: 'Every order starts with a free digital proof, and we can send a physical sample before your full run.' },
   { q: 'What files do I need to send?', a: 'A print-ready PDF or AI file on our dieline. No artwork yet? Our team can place your logo and colors for you.' },
 ];
@@ -135,21 +135,19 @@ export const FINISH_GUIDE = [
 /* ---------- How it works ---------- */
 export type OrderStep = { n: string; title: string; time: string; send: string[]; get: string[] };
 export const STEPS: OrderStep[] = [
-  { n: '01', title: 'Share your specs', time: 'Same day', send: ['Product size and quantity', 'Box style, if you know it', 'Ship-to address (USA or Pakistan)'], get: ['A reply from your dedicated contact', 'Questions to confirm the details'] },
-  { n: '02', title: 'Get your quote', time: 'Within one business day', send: ['Any preferred finish or material', 'Target budget, if you have one'], get: ['Recommended structure and material', 'Itemized quote in USD or PKR', 'Price breaks for larger quantities'] },
+  { n: '01', title: 'Share your specs', time: 'Same day', send: ['Product size and quantity', 'Box style, if you know it', 'Ship-to address'], get: ['A reply from your dedicated contact', 'Questions to confirm the details'] },
+  { n: '02', title: 'Get your quote', time: 'Within one business day', send: ['Any preferred finish or material', 'Target budget, if you have one'], get: ['Recommended structure and material', 'An itemized quote', 'Price breaks for larger quantities'] },
   { n: '03', title: 'Approve your proof', time: '1 to 2 business days', send: ['Print-ready artwork, or your logo and brand colors'], get: ['A digital proof on your dieline', 'A physical sample, if requested'] },
   { n: '04', title: 'Receive your order', time: 'Production + shipping', send: ['Your approval and payment'], get: ['Printed, inspected packaging', 'Tracking details', 'Delivery to your door, warehouse or 3PL'] },
 ];
 export const ARTWORK = [['File type', 'PDF or AI (vector)'], ['Image resolution', '300 dpi or higher'], ['Bleed', '0.125 in (3 mm)'], ['Color mode', 'CMYK, plus Pantone if needed'], ['Fonts', 'Outlined or embedded']];
-export const REGIONS = [
-  { name: 'USA', office: 'Boston office', dark: true, rows: [['Minimum order', 'From 500 units'], ['Production time', '12 to 15 business days'], ['Shipping to the US', '5 to 8 business days'], ['Quotes in', 'US dollars (USD)']], pay: ['Visa', 'Mastercard', 'American Express', 'PayPal', 'Stripe'] },
-  { name: 'Pakistan', office: 'Lahore office', dark: false, rows: [['Minimum order', 'From 1,000 units'], ['Production time', '10 to 12 business days'], ['Delivery in Pakistan', '2 to 4 business days'], ['Quotes in', 'Pakistani rupees (PKR)']], pay: ['Bank transfer'] },
-];
+/** Ordering at a glance on the How it works page (figures are editable in the admin under Page text). */
+export const ORDERING = [['Minimum order', 'how.min'], ['Production time', 'how.production'], ['Delivery', 'how.delivery'], ['Payment', 'how.payment']] as const;
 export const HOW_FAQ = [
-  { q: 'What is the minimum order?', a: 'Most orders start from 500 units in the USA and 1,000 units in Pakistan. Minimums vary with the box style and print method, so tell us your quantity and we will suggest the most cost-effective option.' },
-  { q: 'How long does an order take?', a: 'Production takes 12 to 15 business days for US orders and 10 to 12 for Pakistan, starting once you approve your proof and payment. Shipping to the US takes 5 to 8 business days, and delivery in Pakistan 2 to 4. We confirm the exact dates with your quote.' },
-  { q: 'Which payment methods do you accept?', a: 'In the USA we accept Visa, Mastercard, American Express, PayPal and Stripe. In Pakistan we accept bank transfer.' },
+  { q: 'What is the minimum order?', a: 'Most orders start from 500 units. Minimums vary with the box style and print method, so tell us your quantity and we will suggest the most cost-effective option.' },
+  { q: 'How long does an order take?', a: 'Production usually takes 10 to 15 business days, starting once you approve your proof and payment. Shipping time depends on your delivery address, and we confirm the exact dates with your quote.' },
+  { q: 'Which payment methods do you accept?', a: 'We accept Visa, Mastercard, American Express, PayPal, Stripe and bank transfer. The options for your order are listed on your quote.' },
   { q: 'Can I get a sample first?', a: 'Yes. Every order includes a free digital proof, and we can send a physical sample before your full run.' },
   { q: 'Do you help with design?', a: 'Yes. If you do not have print-ready artwork, our team can place your logo and brand colors on the dieline for you.' },
-  { q: 'Do you ship to my area?', a: 'Our Boston office handles orders across the USA, and our Lahore office handles orders across Pakistan.' },
+  { q: 'Do you ship to my area?', a: 'Send us your delivery address with your specs and we will confirm shipping options, time and cost in your quote.' },
 ];
