@@ -247,3 +247,16 @@ html.menu-open .wa-float { display: none; }
 
 /* Performance (Nov 2026): skip rendering work for sections far below the fold until they're near the screen */
 .ap-defer { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* ---------- Design Studio (/studio) ---------- */
+.ap-sbtn { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: 0 1rem; border-radius: .75rem; border: 1px solid #E3E6EE; background: #fff; color: #0B0D12; font-size: 13.5px; font-weight: 600; transition: background .15s, border-color .15s, box-shadow .15s; }
+.ap-sbtn:hover { background: #F6F7FB; border-color: #C3C9DA; }
+.ap-sbtn:focus-visible { outline: 2px solid #2B43F0; outline-offset: 2px; }
+.ap-sbtn-pri { background: #2B43F0; border-color: #2B43F0; color: #fff; }
+.ap-sbtn-pri:hover { background: #1F35D6; border-color: #1F35D6; }
+.ap-sbtn-dark { background: #0A208C; border-color: #0A208C; color: #fff; }
+.ap-sbtn-dark:hover { background: #081A73; border-color: #081A73; }
+.ap-range { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 4px; background: #E3E6EE; outline: none; }
+.ap-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #2B43F0; box-shadow: 0 1px 3px rgba(16,24,40,.2); cursor: pointer; }
+.ap-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid #2B43F0; cursor: pointer; }
+.ap-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(43,67,240,.2); }

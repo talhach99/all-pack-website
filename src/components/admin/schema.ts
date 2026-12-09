@@ -159,6 +159,28 @@ export const COLLECTIONS: CollectionDef[] = [
       { k: 'related', label: 'Related articles (one article address per line)', t: 'lines', hint: 'The address is the part after /blog/.' },
     ],
   },
+  {
+    key: 'studioProducts', title: 'Design studio: products', itemName: 'product', titleOf: 'name',
+    intro: 'The products customers can design themselves in the Design Studio (allpackpk.com/studio). Each product has one or more sides; customers design every side separately. Sizes are in inches. Tick “Hide” to take a product out of the studio without deleting it.',
+    fields: [
+      { k: 'hidden', label: 'Hide this product (keep it here but don’t show it in the studio)', t: 'bool' },
+      { k: 'name', label: 'Product name', t: 'text' },
+      { k: 'id', label: 'Short code (letters and dashes, for example mailer-box)', t: 'text', hint: 'Used in links such as /studio?product=mailer-box. Keep it unique and don’t change it once in use.' },
+      { k: 'category', label: 'Category (products are grouped by this, for example Boxes)', t: 'text' },
+      { k: 'image', label: 'Picture', t: 'image', hint: imageHint },
+      { k: 'desc', label: 'One-line description', t: 'text' },
+      { k: 'sides', label: 'Sides customers can design', t: 'array', item: 'side', fields: [
+        { k: 'name', label: 'Side name (for example Top lid)', t: 'text' },
+        { k: 'w', label: 'Print width (inches)', t: 'text' },
+        { k: 'h', label: 'Print height (inches)', t: 'text' },
+        { k: 'face', label: 'Where this side appears in the 3D box preview', t: 'select', options: [['none', 'Not in the 3D preview (flat item, inside, sleeve…)'], ['top', 'Top'], ['front', 'Front'], ['back', 'Back'], ['left', 'Left side'], ['right', 'Right side'], ['bottom', 'Bottom']] },
+      ] },
+      { k: 'sizes', label: 'Size choices (one per line)', t: 'lines' },
+      { k: 'materials', label: 'Material choices (one per line)', t: 'lines' },
+      { k: 'methods', label: 'Printing methods offered (one per line, for example Offset printing)', t: 'lines' },
+      { k: 'minQty', label: 'Minimum order quantity (shown to customers)', t: 'text' },
+    ],
+  },
 ];
 
 export const newItem = (fields: Field[]): Record<string, unknown> => {

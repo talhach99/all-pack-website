@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useState } from 'react';
 import { Mail, MessageCircle, Phone, Trash2 } from 'lucide-react';
 import { api } from './api';
@@ -53,6 +54,16 @@ export function Enquiries({ onCount }: { onCount: (n: number) => void }) {
                 <span className={`rounded-full px-3 py-1 text-[12px] font-semibold uppercase tracking-wide ${TONE[q.status]}`}>{q.status}</span>
               </div>
               <p className="mt-3 whitespace-pre-wrap rounded-xl bg-mist p-4 text-[15px] leading-relaxed [overflow-wrap:anywhere]">{q.message}</p>
+              {/\/media\/[a-f0-9]{16}\.(png|jpg|webp|gif)/.test(q.message) && (
+                <div className="mt-3 flex flex-wrap gap-3">
+                  {[...q.message.matchAll(/^(?:(.+?): )?(\/media\/[a-f0-9]{16}\.(?:png|jpg|webp|gif))$/gm)].map(m => (
+                    <a key={m[2]} href={m[2]} target="_blank" rel="noopener noreferrer" title="Open full size (right-click to save)" className="block w-[132px] overflow-hidden rounded-xl border border-line bg-white">
+                      <span className="grid h-[110px] place-items-center bg-[repeating-conic-gradient(#F3F4F6_0_25%,#fff_0_50%)] bg-[length:14px_14px] p-2"><img src={m[2]} alt={m[1] || 'Customer file'} className="max-h-full max-w-full object-contain" /></span>
+                      <span className="block truncate px-2 py-1.5 text-[12px] font-semibold">{m[1] || 'Original file'}</span>
+                    </a>
+                  ))}
+                </div>
+              )}
               <div className="mt-3 flex flex-wrap gap-2">
                 <a className={btnLine} href={`https://wa.me/${wa}?text=${encodeURIComponent(reply)}`} target="_blank" rel="noopener noreferrer" onClick={() => q.status === 'new' && patch(q.id, { status: 'contacted' })}><MessageCircle size={16} /> WhatsApp {q.whatsapp}</a>
                 <a className={btnLine} href={`mailto:${q.email}?subject=${encodeURIComponent('Your inquiry to ALL PACK')}`} onClick={() => q.status === 'new' && patch(q.id, { status: 'contacted' })}><Mail size={16} /> {q.email}</a>

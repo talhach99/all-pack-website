@@ -13,6 +13,10 @@
 export type Seo = { title: string; description: string; absolute?: boolean };
 
 export const PAGE_SEO = {
+  studio: {
+    title: 'Design Your Own Custom Packaging Online',
+    description: 'Design custom boxes, bags, labels and DTF apparel online: upload your logo, add text and colors, preview in 3D and send it to ALL PACK for a free proof.',
+  },
   home: {
     absolute: true,
     title: 'Custom Packaging Boxes & Printing | ALL PACK USA & Pakistan',

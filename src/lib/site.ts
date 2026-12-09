@@ -4,6 +4,7 @@ import { kvGet } from './db';
 import { articles as defArticles, type Article } from '@/data/articles';
 import { PAGE_SEO, ARTICLE_SEO, type Seo } from '@/data/seo';
 import { COPY_DEFAULTS } from '@/data/copy';
+import { STUDIO_PRODUCTS, type StudioProduct } from '@/data/studio';
 import { HERO_SLIDES, CATALOG, NEW_ARRIVALS, INDUSTRIES, STEPS, HOME_FAQ, HOW_FAQ, STRIP, MOSAIC, PRINT_ROWS, BENEFITS, MATERIALS, type HeroSlide, type CatalogSection, type CatalogItem, type Industry, type OrderStep, type StripItem, type Tile, type PrintRow, type Benefit, type Material } from '@/data/home';
 
 export type Faq = { q: string; a: string };
@@ -15,9 +16,9 @@ export type CompanyKey = (typeof COMPANY_KEYS)[number];
 export type Collections = {
   heroSlides: HeroSlide[]; strip: StripItem[]; mosaic: Tile[]; printRows: PrintRow[]; benefits: Benefit[];
   catalog: CatalogSection[]; newArrivals: CatalogItem[]; industries: Industry[]; materials: Material[]; steps: OrderStep[];
-  homeFaqs: Faq[]; howFaqs: Faq[]; clients: Client[]; articles: Article[];
+  homeFaqs: Faq[]; howFaqs: Faq[]; clients: Client[]; articles: Article[]; studioProducts: StudioProduct[];
 };
-export const COLLECTION_KEYS: (keyof Collections)[] = ['heroSlides', 'strip', 'mosaic', 'printRows', 'benefits', 'catalog', 'newArrivals', 'industries', 'materials', 'steps', 'homeFaqs', 'howFaqs', 'clients', 'articles'];
+export const COLLECTION_KEYS: (keyof Collections)[] = ['heroSlides', 'strip', 'mosaic', 'printRows', 'benefits', 'catalog', 'newArrivals', 'industries', 'materials', 'steps', 'homeFaqs', 'howFaqs', 'clients', 'articles', 'studioProducts'];
 export type SeoMap = Record<string, { title: string; description: string }>;
 
 /** What the owner has changed in the admin panel. Anything missing falls back to the built-in default. */
@@ -25,7 +26,7 @@ export type Overrides = { company?: Partial<Record<CompanyKey, string>>; copy?: 
 
 export const defaultCollections = (): Collections => ({
   heroSlides: HERO_SLIDES, strip: STRIP, mosaic: MOSAIC, printRows: PRINT_ROWS, benefits: BENEFITS, materials: MATERIALS, catalog: CATALOG, newArrivals: NEW_ARRIVALS, industries: INDUSTRIES, steps: STEPS,
-  homeFaqs: HOME_FAQ, howFaqs: HOW_FAQ, clients: CLIENTS, articles: defArticles,
+  homeFaqs: HOME_FAQ, howFaqs: HOW_FAQ, clients: CLIENTS, articles: defArticles, studioProducts: STUDIO_PRODUCTS,
 });
 export const defaultSeo = (): SeoMap => {
   const m: SeoMap = {};
@@ -65,7 +66,7 @@ export function buildSite(o: Overrides): Site {
     heroSlides: fixSlides(c.heroSlides ?? d.heroSlides), strip: c.strip ?? d.strip, mosaic: c.mosaic ?? d.mosaic, printRows: c.printRows ?? d.printRows,
     benefits: c.benefits ?? d.benefits, materials: c.materials ?? d.materials, catalog: c.catalog ?? d.catalog, newArrivals: c.newArrivals ?? d.newArrivals,
     industries: c.industries ?? d.industries, steps: c.steps ?? d.steps, homeFaqs: c.homeFaqs ?? d.homeFaqs, howFaqs: c.howFaqs ?? d.howFaqs,
-    clients: c.clients ?? d.clients, articles: c.articles ?? d.articles,
+    clients: c.clients ?? d.clients, articles: c.articles ?? d.articles, studioProducts: c.studioProducts ?? d.studioProducts,
     seoFor: key => {
       const s = seo[key.startsWith('article:') ? key : `page:${key}`] ?? { title: '', description: '' };
       return { title: s.title, description: s.description, ...(absolute.has(key) ? { absolute: true } : {}) };

@@ -23,6 +23,9 @@ const SCHEMA = [
     id TEXT PRIMARY KEY, name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL, data BLOB NOT NULL, created_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS attempts (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS attempts_lookup ON attempts (kind, who, at)`,
+  `CREATE TABLE IF NOT EXISTS studio_drops (id INTEGER PRIMARY KEY AUTOINCREMENT, session TEXT NOT NULL, url TEXT NOT NULL, name TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS studio_drops_session ON studio_drops (session, id)`,
+  `CREATE TABLE IF NOT EXISTS studio_designs (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, data TEXT NOT NULL)`,
 ];
 
 let ready: Promise<void> | null = null;
