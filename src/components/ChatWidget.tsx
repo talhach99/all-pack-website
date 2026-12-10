@@ -7,11 +7,12 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowUp, MessageCircle, RotateCcw, X } from 'lucide-react';
+import { ArrowUp, ChevronRight, MessageCircle, RotateCcw, X } from 'lucide-react';
+import { matchInstant, smallTalk, type Instant } from '@/lib/chat-instant';
 
 type Action = { type: 'quote' | 'studio' | 'whatsapp' | 'page'; href?: string; label?: string };
-type Msg = { role: 'user' | 'assistant'; content: string; actions?: Action[]; suggestions?: string[]; lead?: 'form' | 'sent' };
-type Props = { copy: Record<string, string>; wa: string | null };
+type Msg = { role: 'user' | 'assistant'; content: string; actions?: Action[]; suggestions?: string[]; lead?: 'form' | 'sent'; streaming?: boolean };
+type Props = { copy: Record<string, string>; wa: string | null; instant: Instant[] };
 
 const STORE = 'ap-chat-v1';
 const DAY = 86400_000;
@@ -62,7 +63,7 @@ function Rich({ text }: { text: string }) {
   return <>{blocks}</>;
 }
 
-export function ChatWidget({ copy, wa }: Props) {
+export function ChatWidget({ copy, wa, instant }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -106,25 +107,64 @@ export function ChatWidget({ copy, wa }: Props) {
     if (!q || busy) return;
     if (inputRef.current) inputRef.current.style.height = '44px';
     const next: Msg[] = [...msgs.map(m => ({ ...m, suggestions: undefined })), { role: 'user', content: q }];
-    setMsgs(next); setInput(''); setBusy(true);
+    setInput('');
+    const payload = JSON.stringify({ session, page: pathname, messages: next.map(m => ({ role: m.role, content: m.content })).slice(-7) });
+
+    // Instant path: greetings, start tiles, FAQs and owner Q&As are answered right here, with no wait.
+    const st = smallTalk(q);
+    const hit = st ? null : matchInstant(instant, q);
+    if (st || hit) {
+      setMsgs([...next, { role: 'assistant', content: st ? st.a : hit!.a, actions: st ? [] : hit!.actions, suggestions: st ? instant.slice(4, 7).map(i => i.q) : hit!.suggestions }]);
+      // Still recorded for the admin's conversation log (no AI is used on the server either).
+      fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload, keepalive: true }).catch(() => null);
+      return;
+    }
+
+    setMsgs(next); setBusy(true);
+    const put = (patch: Partial<Msg>) => setMsgs(v => {
+      const copyV = [...v]; const lastM = copyV[copyV.length - 1];
+      if (lastM?.role === 'assistant' && lastM.streaming) copyV[copyV.length - 1] = { ...lastM, ...patch };
+      else copyV.push({ role: 'assistant', content: '', streaming: true, ...patch });
+      return copyV;
+    });
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ session, page: pathname, messages: next.map(m => ({ role: m.role, content: m.content })).slice(-9) }),
-      });
-      const j = (await res.json().catch(() => ({}))) as { reply?: string; actions?: Action[]; suggestions?: string[]; error?: string };
-      const reply = j.reply || j.error || 'Sorry, something went wrong. Please try again, or message us on WhatsApp.';
-      setMsgs(v => [...v, { role: 'assistant', content: reply, actions: j.actions ?? (j.reply ? [] : [{ type: 'whatsapp' }]), suggestions: j.suggestions ?? [] }]);
+      const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload });
+      if ((res.headers.get('content-type') || '').includes('ndjson') && res.body) {
+        // Streamed AI answer: words appear as they are written.
+        const reader = res.body.getReader(); const dec = new TextDecoder();
+        let buf = '', textSoFar = '';
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let i: number;
+          while ((i = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, i); buf = buf.slice(i + 1);
+            if (!line.trim()) continue;
+            let ev: { t: string; v?: string; reply?: string; actions?: Action[]; suggestions?: string[] };
+            try { ev = JSON.parse(line); } catch { continue; }
+            if (ev.t === 'd' && ev.v) { textSoFar += ev.v; const shown = textSoFar.split('[[')[0].trimEnd(); if (shown) { setBusy(false); put({ content: shown }); } }
+            else if (ev.t === 'reset') { textSoFar = ''; }
+            else if (ev.t === 'done') { setBusy(false); put({ content: ev.reply ?? textSoFar, actions: ev.actions ?? [], suggestions: ev.suggestions ?? [], streaming: false }); }
+          }
+        }
+        setMsgs(v => v.map(m => (m.streaming ? { ...m, streaming: false } : m)));
+      } else {
+        const j = (await res.json().catch(() => ({}))) as { reply?: string; actions?: Action[]; suggestions?: string[]; error?: string };
+        const reply = j.reply || j.error || 'Sorry, something went wrong. Please try again, or message us on WhatsApp.';
+        setMsgs(v => [...v, { role: 'assistant', content: reply, actions: j.actions ?? (j.reply ? [] : [{ type: 'whatsapp' }]), suggestions: j.suggestions ?? [] }]);
+      }
     } catch {
-      setMsgs(v => [...v, { role: 'assistant', content: 'I could not connect just now. Please check your internet connection and try again, or message us on WhatsApp.', actions: [{ type: 'whatsapp' }] }]);
+      setMsgs(v => [...v.filter(m => !(m.streaming && !m.content)), { role: 'assistant', content: 'I could not connect just now. Please check your internet connection and try again, or message us on WhatsApp.', actions: [{ type: 'whatsapp' }] }]);
     } finally { setBusy(false); }
-  }, [busy, msgs, pathname, session]);
+  }, [busy, msgs, pathname, session, instant]);
 
   const showForm = (i: number) => setMsgs(v => v.map((m, j): Msg => (j === i ? { ...m, lead: m.lead === 'sent' ? 'sent' : 'form' } : m)));
   const restart = () => { setMsgs([]); setSession(newId()); setInput(''); inputRef.current?.focus(); };
 
   const tiles = [1, 2, 3, 4].map(n => ({ title: copy[`chat.tile${n}.title`], text: copy[`chat.tile${n}.text`], ask: copy[`chat.tile${n}.ask`] })).filter(t => t.title && t.ask);
   const lastBot = msgs.map(m => m.role).lastIndexOf('assistant');
+  const starters = (copy['chat.starters'] ?? '').split('|').map(x => x.trim()).filter(Boolean).slice(0, 3);
 
   return (
     <>
@@ -161,22 +201,19 @@ export function ChatWidget({ copy, wa }: Props) {
                 ))}
               </div>
             )}
+            {msgs.length === 0 && starters.length > 0 && <Chips items={starters} onPick={send} />}
             {msgs.map((m, i) => m.role === 'user'
               ? <p key={i} className="ml-auto max-w-[82%] whitespace-pre-wrap rounded-[14px] rounded-br-[4px] bg-[#0A208C] px-3.5 py-2.5 text-[14px] leading-relaxed text-white [overflow-wrap:anywhere]">{m.content}</p>
               : (
                 <div key={i} className="flex max-w-[90%] flex-col gap-2">
-                  <Bubble><Rich text={m.content} /></Bubble>
-                  {!!m.actions?.length && m.lead !== 'form' && (
+                  <Bubble><Rich text={m.content} />{m.streaming && <span className="chat-caret" aria-hidden="true" />}</Bubble>
+                  {!!m.actions?.length && m.lead !== 'form' && !m.streaming && (
                     <div className="flex flex-wrap gap-2">
                       {m.actions.map((a, k) => <ActionBtn key={k} a={a} primary={k === 0} sent={m.lead === 'sent'} onQuote={() => showForm(i)} wa={wa} />)}
                     </div>
                   )}
                   {m.lead === 'form' && <LeadForm session={session} onDone={() => setMsgs(v => v.map((x, j): Msg => (j === i ? { ...x, lead: 'sent' } : x)).concat({ role: 'assistant', content: 'Thank you. Your request and this conversation are with the ALL PACK team, and they will reply by WhatsApp or email, usually within one business day.' }))} onCancel={() => setMsgs(v => v.map((x, j) => (j === i ? { ...x, lead: undefined } : x)))} />}
-                  {i === lastBot && !busy && !!m.suggestions?.length && (
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {m.suggestions.map(s => <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-[#C7D0F5] bg-white px-3 py-1.5 text-left text-[12.5px] font-semibold text-[#0A208C] hover:border-[#2B43F0] hover:bg-[#F6F8FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0]">{s}</button>)}
-                    </div>
-                  )}
+                  {i === lastBot && !busy && !m.streaming && m.lead !== 'form' && !!m.suggestions?.length && <Chips items={m.suggestions} onPick={send} />}
                 </div>
               ))}
             {busy && <div className="flex items-center gap-1.5 self-start rounded-[14px] rounded-bl-[4px] bg-[#F1F4FA] px-4 py-3.5" aria-label="Typing"><i className="chat-dot" /><i className="chat-dot [animation-delay:.15s]" /><i className="chat-dot [animation-delay:.3s]" /></div>}
@@ -209,20 +246,29 @@ export function ChatWidget({ copy, wa }: Props) {
   );
 }
 
+function Chips({ items, onPick }: { items: string[]; onPick: (s: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1.5 pt-0.5">
+      {items.map(s => <button key={s} type="button" onClick={() => onPick(s)} className="rounded-full border border-[#DDE2EC] bg-white px-3.5 py-2 text-left text-[13px] font-medium leading-snug text-[#10142E] transition-colors hover:border-[#0A208C] hover:text-[#0A208C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0]">{s}</button>)}
+    </div>
+  );
+}
+
 function Bubble({ children }: { children: React.ReactNode }) {
   return <div className="self-start rounded-[14px] rounded-bl-[4px] bg-[#F1F4FA] px-3.5 py-2.5 text-[14px] leading-relaxed [overflow-wrap:anywhere]">{children}</div>;
 }
 
-const btnBase = 'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]';
+const btnBase = 'inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]';
 const btnSolid = `${btnBase} bg-[#0A208C] text-white hover:bg-[#081A73]`;
-const btnOutline = `${btnBase} border border-[#0A208C] bg-white text-[#0A208C] hover:bg-[#F6F8FF]`;
+const btnOutline = `${btnBase} bg-[#E9EDFB] text-[#0A208C] hover:bg-[#DCE3FA]`;
+const Arrow = () => <ChevronRight size={15} strokeWidth={2.4} aria-hidden="true" />;
 
 function ActionBtn({ a, primary, sent, onQuote, wa }: { a: Action; primary: boolean; sent: boolean; onQuote: () => void; wa: string | null }) {
   const cls = primary ? btnSolid : btnOutline;
-  if (a.type === 'quote') return sent ? <span className={`${btnBase} bg-[#EEF1FA] text-[#0A208C]`}>Request sent</span> : <button type="button" className={cls} onClick={onQuote}>Request a quote</button>;
-  if (a.type === 'studio') return <a className={cls} href="/studio">Design online</a>;
-  if (a.type === 'page' && a.href) return <a className={cls} href={a.href}>{a.label}</a>;
-  if (a.type === 'whatsapp') return wa ? <a className={cls} href={wa} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a> : null;
+  if (a.type === 'quote') return sent ? <span className={`${btnBase} bg-[#EEF1FA] text-[#0A208C]`}>Request sent</span> : <button type="button" className={cls} onClick={onQuote}>Request a quote <Arrow /></button>;
+  if (a.type === 'studio') return <a className={cls} href="/studio">Design online <Arrow /></a>;
+  if (a.type === 'page' && a.href) return <a className={cls} href={a.href}>{a.label} <Arrow /></a>;
+  if (a.type === 'whatsapp') return wa ? <a className={cls} href={wa} target="_blank" rel="noopener noreferrer">Chat on WhatsApp <Arrow /></a> : null;
   return null;
 }
 

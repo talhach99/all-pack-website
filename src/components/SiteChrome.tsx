@@ -6,10 +6,12 @@ import { ChatWidget } from './ChatWidget';
 import { Analytics } from './Analytics';
 import { ScrollReveal } from './ScrollReveal';
 import { getSite } from '@/lib/site';
+import { buildInstant } from '@/lib/chatbot';
 
 /** Header, announcement bar, footer and the "Ask ALL PACK" chat assistant (or the WhatsApp button if the chat is switched off) around every public page. */
 export async function SiteChrome({ children }: { children: React.ReactNode }) {
-  const { company, links, copy } = await getSite();
+  const site = await getSite();
+  const { company, links, copy } = site;
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -36,7 +38,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
       <Footer />
       {copy['chat.enabled']?.trim().toLowerCase() === 'no'
         ? <FloatingContact href={links.whatsappLink()} />
-        : <ChatWidget copy={Object.fromEntries(Object.entries(copy).filter(([k]) => k.startsWith('chat.') && k !== 'chat.rules'))} wa={links.whatsappLink('Hello ALL PACK, I have a question about packaging.')} />}
+        : <ChatWidget copy={Object.fromEntries(Object.entries(copy).filter(([k]) => k.startsWith('chat.') && k !== 'chat.rules'))} wa={links.whatsappLink('Hello ALL PACK, I have a question about packaging.')} instant={buildInstant(site)} />}
       <ScrollReveal />
       <Analytics />
     </>

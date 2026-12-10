@@ -29,6 +29,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS chat_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, session TEXT NOT NULL, role TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL, page TEXT NOT NULL DEFAULT '', ip_hash TEXT NOT NULL DEFAULT '')`,
   `CREATE INDEX IF NOT EXISTS chat_messages_session ON chat_messages (session, id)`,
   `CREATE INDEX IF NOT EXISTS chat_messages_at ON chat_messages (at DESC)`,
+  `CREATE TABLE IF NOT EXISTS chat_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS chat_usage (day TEXT PRIMARY KEY, neurons REAL NOT NULL DEFAULT 0, messages INTEGER NOT NULL DEFAULT 0, leads INTEGER NOT NULL DEFAULT 0)`,
 ];
 

@@ -13,6 +13,7 @@
 import type { Site } from './site';
 import { FINISHES, METHODS, FINISH_GUIDE, ARTWORK, ORDERING } from '@/data/home';
 import type { Block } from '@/data/articles';
+import type { Instant, ChatAction } from './chat-instant';
 
 export type Chunk = { id: string; title: string; text: string; url: string; boost?: number };
 
@@ -264,3 +265,45 @@ export function parseReply(raw: string, allowedUrls: Set<string>): Parsed {
 /** Phrases that mean the visitor wants a price or to order, so the quote form is offered even if the model forgot. */
 export const wantsQuote = (s: string) => /\b(price|pricing|cost|quote|quotation|rate|how much|order|buy|purchase|sample|kitna|qeemat|rate kya)\b/i.test(s);
 export const wantsPerson = (s: string) => /\b(human|person|agent|representative|call me|talk to (someone|a person)|whatsapp|phone number|contact number)\b/i.test(s);
+
+/* ---------------- Instant answers (no AI) ---------------- */
+
+const QUOTE_WORDS = /\b(price|pricing|cost|quote|order|minimum|sample|payment)\b/i;
+
+/** Start tiles, FAQs and the owner's Q&As as ready-made replies the browser can show instantly. */
+export function buildInstant(site: Site): Instant[] {
+  const copy = site.copy;
+  const faqs = [...site.botFacts, ...site.homeFaqs, ...site.howFaqs].filter(f => f.q && f.a);
+  const seen = new Set<string>();
+  const unique = faqs.filter(f => { const k = f.q.toLowerCase().replace(/[^a-z]/g, ''); if (seen.has(k)) return false; seen.add(k); return true; });
+  const pool = unique.map(f => f.q);
+  const others = (q: string, i: number) => { const rest = pool.filter(x => x !== q); return [0, 1, 2].map(k => rest[(i * 3 + k) % rest.length]).filter((v, j, a) => v && a.indexOf(v) === j); };
+  const out: Instant[] = [];
+  for (let n = 1; n <= 4; n++) {
+    const q = copy[`chat.tile${n}.ask`], a = copy[`chat.tile${n}.answer`];
+    if (!q || !a) continue;
+    const sug = (copy[`chat.tile${n}.next`] ?? '').split('|').map(x => x.trim()).filter(Boolean).slice(0, 3);
+    const actions: ChatAction[] = n === 1 ? [{ type: 'quote' }, { type: 'studio' }] : n === 2 ? [{ type: 'page', href: '/products', label: 'See all products' }] : n === 4 ? [{ type: 'studio' }, { type: 'quote' }] : [{ type: 'quote' }];
+    out.push({ q, a, actions, suggestions: sug.length ? sug : others(q, n), alt: [copy[`chat.tile${n}.title`] ?? ''].filter(Boolean) });
+  }
+  unique.forEach((f, i) => {
+    const actions: ChatAction[] = QUOTE_WORDS.test(f.q) ? [{ type: 'quote' }] : /design|artwork|file/i.test(f.q) ? [{ type: 'studio' }, { type: 'quote' }] : [{ type: 'quote' }];
+    out.push({ q: f.q, a: f.a, actions, suggestions: others(f.q, i + 1) });
+  });
+  return out;
+}
+
+/** Up to three follow-up questions: the model's own, then FAQs related to what was just found, then general ones. */
+export function fillSuggestions(own: string[], found: Chunk[], instant: Instant[], asked: string[]): string[] {
+  const askedN = new Set(asked.map(a => a.toLowerCase().trim()));
+  const out = own.filter(s => !askedN.has(s.toLowerCase().trim())).slice(0, 3);
+  const related = found.filter(c => c.id.startsWith('faq:') || c.id.startsWith('fact:')).map(c => c.title);
+  for (const q of [...related, ...instant.slice(4).map(i => i.q)]) {
+    if (out.length >= 3) break;
+    if (!askedN.has(q.toLowerCase().trim()) && !out.includes(q)) out.push(q);
+  }
+  return out;
+}
+
+/** Content version, so cached answers are dropped as soon as the owner edits the site. */
+export function contentKey(site: Site): string { getIndex(site); return cached?.key ?? '0'; }
