@@ -7,7 +7,7 @@ import {
 import { STUDIO_FONTS, fontLabel, isBoxStyle, type StudioProduct } from '@/data/studio';
 import { dpiOf, fitText, DEFAULT_ADJUST, type Layer, type TextProps, type Check, type Options, type Finish, type Mask, type Adjust } from './engine';
 import { layerName, QrForm, type EditorApi } from './Panels';
-import { Label, IconBtn, NumField, Slider, Swatches, Seg, Select, cx } from './ui';
+import { Label, IconBtn, NumField, Slider, Swatches, Seg, cx } from './ui';
 
 const Section = ({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) => <div><Label right={right}>{title}</Label>{children}</div>;
 const Chip = ({ on, onClick, children, title }: { on: boolean; onClick: () => void; children: React.ReactNode; title?: string }) => (
@@ -54,7 +54,7 @@ export function FontPicker({ value, onChange, custom }: { value: string; onChang
   );
 }
 
-function ProductOptions({ api, product, opts, setOpts, checks, onFix }: { api: EditorApi; product: StudioProduct; opts: Options; setOpts: (o: Options) => void; checks: Check[]; onFix: (c: Check) => void }) {
+export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: { api: EditorApi; product: StudioProduct; opts: Options; setOpts: (o: Options) => void; checks: Check[]; onFix: (c: Check) => void }) {
   const box = isBoxStyle(product.style || 'flat'), custom = /custom/i.test(opts.size);
   const cu = opts.custom ?? { l: '', w: '', h: '' };
   const setC = (k: 'l' | 'w' | 'h') => (e: React.ChangeEvent<HTMLInputElement>) => setOpts({ ...opts, custom: { ...cu, [k]: e.target.value.replace(/[^\d.]/g, '').slice(0, 6) } });
@@ -62,17 +62,23 @@ function ProductOptions({ api, product, opts, setOpts, checks, onFix }: { api: E
     <div className="grid gap-5">
       <div>
         <div className="text-[17px] font-extrabold tracking-[-.02em]">{product.name}</div>
-        <div className="mt-0.5 text-[12.5px] text-[#6B7280]">{api.side} · print area {+api.w.toFixed(2)} × {+api.h.toFixed(2)} in</div>
+        <FileGuide side={api.side} w={api.w} h={api.h} />
       </div>
-      <Select label="Size" value={opts.size} options={product.sizes} onChange={v => setOpts({ ...opts, size: v })} />
+      <div>
+        <Label>Size</Label>
+        <div className="flex flex-wrap gap-1.5">{product.sizes.map(z => <Chip key={z} on={opts.size === z} onClick={() => setOpts({ ...opts, size: z })}>{z}</Chip>)}</div>
+      </div>
       {custom && (
-        <div className={cx('grid gap-2', box ? 'grid-cols-3' : 'grid-cols-2')}>
+        <div className={cx('-mt-2 grid gap-2', box ? 'grid-cols-3' : 'grid-cols-2')}>
           {(box ? [['l', 'Length'], ['w', 'Width'], ['h', 'Height']] : [['l', 'Width'], ['h', 'Height']]).map(([k, lab]) => (
             <label key={k} className="block"><span className="mb-1 block text-[11.5px] font-semibold text-[#6B7280]">{lab} (in)</span><input inputMode="decimal" value={cu[k as 'l']} onChange={setC(k as 'l')} className="h-10 w-full rounded-lg border border-[#E3E6EE] px-2.5 text-[14px] font-semibold outline-none focus:border-[#2B43F0]" /></label>
           ))}
         </div>
       )}
-      <Select label="Material" value={opts.material} options={product.materials} onChange={v => setOpts({ ...opts, material: v })} />
+      <div>
+        <Label>Material</Label>
+        <div className="flex flex-wrap gap-1.5">{product.materials.map(z => <Chip key={z} on={opts.material === z} onClick={() => setOpts({ ...opts, material: z })}>{z}</Chip>)}</div>
+      </div>
       <div>
         <Label>Printing</Label>
         <div className="grid gap-2">
@@ -268,6 +274,25 @@ function ReplaceImage({ api, l }: { api: EditorApi; l: Extract<Layer, { kind: 'i
             </button>
           ))}
         </div>
+      )}
+    </div>
+  );
+}
+
+/** "File guidelines" link that opens the print rules for this product. */
+export function FileGuide({ side, w, h }: { side: string; w: number; h: number }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-1">
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="text-[13px] font-semibold text-[#2B43F0] hover:underline">{open ? 'Hide file guidelines' : 'File guidelines'}</button>
+      {open && (
+        <ul className="mt-2 grid gap-1.5 rounded-xl bg-[#F6F7FB] p-3.5 text-[12.5px] leading-[1.5] text-[#374151]">
+          <li><b>{side}:</b> print area {+w.toFixed(2)} × {+h.toFixed(2)} in, plus 0.125 in bleed.</li>
+          <li>Keep words and logos inside the blue safe line; colours and pictures can run to the red trim line.</li>
+          <li>Use pictures of at least 150 DPI at their printed size (300 DPI is best). The studio warns you if a picture is too small.</li>
+          <li>PNG, JPG, SVG or WebP. Logos print sharpest as SVG or a large PNG with a transparent background.</li>
+          <li>Colours are converted for print; very bright screen colours may print slightly softer. Our team checks every file and sends a proof.</li>
+        </ul>
       )}
     </div>
   );

@@ -22,10 +22,11 @@ function stock(material: string) {
 }
 
 const TEX = 1024;
+let MATERIAL = '';
 async function faceMaterial(side: StudioSide | undefined, design: Design, base: { color: string; rough: number; metal?: number }, aniso: number): Promise<THREE.MeshStandardMaterial> {
   if (!side || !design[side.name]) return new THREE.MeshStandardMaterial({ color: base.color, roughness: base.rough, metalness: base.metal ?? 0 });
   const sd = design[side.name], { w, h } = sideDims(side), ppi = Math.min(150, TEX / Math.max(w, h));
-  const art = await renderSide(side, sd, ppi);
+  const art = await renderSide(side, sd, ppi, { stock: MATERIAL });
   const map = new THREE.CanvasTexture(art); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso;
   const mat = new THREE.MeshStandardMaterial({ map, roughness: base.rough, metalness: base.metal ?? 0 });
   // Finishes: foil = metallic and shiny, spot UV = glossy, emboss = raised.
@@ -84,6 +85,7 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
     const root = new THREE.Group(); scene.add(root);
     let lid: THREE.Group | null = null, lidTarget = 0;
     const base = stock(material), aniso = renderer.capabilities.getMaxAnisotropy();
+    MATERIAL = material;
     const face = (f: StudioFace) => sides.find(s => s.face === f);
     const named = (re: RegExp) => sides.find(s => re.test(s.name));
     const T = 0.06; // board thickness (inches)

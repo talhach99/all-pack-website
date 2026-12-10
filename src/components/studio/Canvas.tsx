@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 
 /** Prefix for SVG ids so several pictures of the same design on one page never share ids. */
 const NS = createContext('e');
-import { U, layoutText, shapePath, maskPath, safeInset, adjustMatrix, matrixValues, boxOf, unionBox, patternTile, patternSize, shownText, type Layer, type SideDesign, type Pattern, type Box } from './engine';
+import { U, layoutText, shapePath, maskPath, safeInset, adjustMatrix, matrixValues, boxOf, unionBox, patternTile, patternSize, shownText, stockOf, isPrinted, type Layer, type SideDesign, type Pattern, type Box } from './engine';
 
 const FOIL: Record<string, [string, string, string]> = { gold: ['#8C6B1F', '#F3D98B', '#A27C2A'], silver: ['#7D8590', '#F4F6F8', '#9AA1AB'], rosegold: ['#9C5B4E', '#F6C9B9', '#B47566'] };
 
@@ -100,25 +100,27 @@ export function LayerShape({ l, ghost }: { l: Layer; ghost?: boolean }) {
 function usePattern(p?: Pattern) {
   return useMemo(() => (p && p.kind !== 'none' && typeof document !== 'undefined' ? patternTile(p, 160).toDataURL() : ''), [p]);
 }
-function Background({ w, h, sd, id }: { w: number; h: number; sd: SideDesign; id: string }) {
+function Background({ w, h, sd, id, stock }: { w: number; h: number; sd: SideDesign; id: string; stock?: string }) {
   const tile = usePattern(sd.pattern), ts = sd.pattern ? patternSize(sd.pattern) * U : 0;
+  const st = stockOf(stock), printed = isPrinted(sd.bg), grain = usePattern(!printed ? st.grain ?? undefined : undefined), gs = st.grain ? patternSize(st.grain) * U : 0;
   return (
     <>
-      <rect width={w * U} height={h * U} fill={sd.bg} />
+      <rect width={w * U} height={h * U} fill={printed ? sd.bg : st.color} />
+      {grain && <><defs><pattern id={`g-${id}`} width={gs} height={gs} patternUnits="userSpaceOnUse"><image href={grain} width={gs} height={gs} /></pattern></defs><rect width={w * U} height={h * U} fill={`url(#g-${id})`} pointerEvents="none" /></>}
       {tile && <><defs><pattern id={`p-${id}`} width={ts} height={ts} patternUnits="userSpaceOnUse"><image href={tile} width={ts} height={ts} /></pattern></defs><rect width={w * U} height={h * U} fill={`url(#p-${id})`} pointerEvents="none" /></>}
     </>
   );
 }
 
 /** A finished side, for thumbnails and the preview step. */
-export function SideView({ w, h, sd, className, style }: { w: number; h: number; sd: SideDesign; className?: string; style?: React.CSSProperties }) {
+export function SideView({ w, h, sd, className, style, stock }: { w: number; h: number; sd: SideDesign; className?: string; style?: React.CSSProperties; stock?: string }) {
   const id = useRef(`c${Math.random().toString(36).slice(2, 8)}`).current;
   return (
     <NS.Provider value={id}>
       <svg viewBox={`0 0 ${w * U} ${h * U}`} className={className} style={style} preserveAspectRatio="xMidYMid meet">
         <FinishDefs />
         <defs><clipPath id={id}><rect width={w * U} height={h * U} /></clipPath></defs>
-        <g clipPath={`url(#${id})`}><Background w={w} h={h} sd={sd} id={id} />{sd.layers.filter(l => !l.hidden).map(l => <LayerShape key={l.id} l={l} />)}</g>
+        <g clipPath={`url(#${id})`}><Background w={w} h={h} sd={sd} id={id} stock={stock} />{sd.layers.filter(l => !l.hidden).map(l => <LayerShape key={l.id} l={l} />)}</g>
       </svg>
     </NS.Provider>
   );
@@ -133,18 +135,19 @@ type Drag =
 const HANDLES: [string, number, number][] = [['nw', -1, -1], ['ne', 1, -1], ['sw', -1, 1], ['se', 1, 1], ['n', 0, -1], ['s', 0, 1], ['e', 1, 0], ['w', -1, 0]];
 
 export type CanvasProps = {
+  stock?: string; shirt?: boolean; onUploadClick?: () => void; onDropFiles?: (f: FileList) => void; emptyHint?: React.ReactNode;
   w: number; h: number; sd: SideDesign; sel: string[]; zoom: number; setZoom: (z: number) => void; guides: boolean; grid: boolean; rulers: boolean; editing: string | null;
   onSelect: (ids: string[]) => void; onChange: (ls: Layer[]) => void; onCommit: () => void;
   onEdit: (id: string) => void; onEditText: (id: string, text: string) => void; onEditDone: () => void; onContext: (x: number, y: number, id: string | null) => void;
 };
 
 /** The editable panel: click to select (Shift for more), drag to move, corners to resize, top knob to rotate, drag on empty space to select an area. */
-export function Canvas({ w, h, sd, sel, zoom, setZoom, guides, grid, rulers, editing, onSelect, onChange, onCommit, onEdit, onEditText, onEditDone, onContext }: CanvasProps) {
+export function Canvas({ stock, shirt, onUploadClick, onDropFiles, emptyHint, w, h, sd, sel, zoom, setZoom, guides, grid, rulers, editing, onSelect, onChange, onCommit, onEdit, onEditText, onEditDone, onContext }: CanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null), boxRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [snaps, setSnaps] = useState<{ v: number[]; h: number[] }>({ v: [], h: [] });
   const [fit, setFit] = useState({ cw: 600, ch: 450 });
-  const m = Math.max(w, h) * 0.09 * U; // margin around the panel for handles and rulers
+  const m = Math.max(w, h) * (shirt ? 0.55 : 0.09) * U; // margin around the panel for handles, rulers (and the shirt outline)
   const vb = { x: -m, y: -m, w: w * U + 2 * m, h: h * U + 2 * m };
 
   useLayoutEffect(() => {
@@ -304,23 +307,31 @@ export function Canvas({ w, h, sd, sel, zoom, setZoom, guides, grid, rulers, edi
   const ticks = (len: number) => { const out: number[] = []; const step = len > 14 ? 1 : len > 5 ? 0.5 : 0.25; for (let v = 0; v <= len + 1e-6; v += step) out.push(+v.toFixed(2)); return out; };
 
   return (
-    <div ref={boxRef} className="relative h-full w-full overflow-auto overscroll-contain" onContextMenu={e => { e.preventDefault(); onContext(e.clientX, e.clientY, null); }}>
+    <div ref={boxRef} className="relative h-full w-full overflow-auto overscroll-contain" onContextMenu={e => { e.preventDefault(); onContext(e.clientX, e.clientY, null); }}
+      onDragOver={e => { if (onDropFiles && e.dataTransfer.types.includes('Files')) e.preventDefault(); }} onDrop={e => { if (onDropFiles && e.dataTransfer.files.length) { e.preventDefault(); onDropFiles(e.dataTransfer.files); } }}>
       <div className="flex min-h-full min-w-full items-center justify-center" style={{ width: dispW > fit.cw ? dispW : undefined, height: dispH > fit.ch ? dispH : undefined }}>
         <svg ref={svgRef} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} width={dispW} height={dispH} className="touch-none select-none" onPointerDown={onBgDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <FinishDefs />
           <defs>
             <clipPath id="panel"><rect width={w * U} height={h * U} /></clipPath>
-            <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy={3 * px} stdDeviation={10 * px} floodColor="#0B1A5C" floodOpacity=".12" /></filter>
+            <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy={4 * px} stdDeviation={14 * px} floodColor="#1F1A10" floodOpacity=".16" /></filter>
+            <linearGradient id="light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".10" /><stop offset=".55" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".06" /></linearGradient>
           </defs>
-          <rect width={w * U} height={h * U} fill="#fff" filter="url(#shadow)" />
+          {shirt ? (
+            <g pointerEvents="none" transform={`translate(${-75 * (w * U / 110)} ${-50 * (w * U / 110)}) scale(${w * U / 110})`}>
+              <path d="M60 20 L100 8 Q130 30 160 8 L200 20 L250 70 L220 100 L200 85 L200 300 L60 300 L60 85 L40 100 L10 70 Z" fill={stockOf(stock).color} stroke="#0000001f" strokeWidth={0.8} filter="url(#shadow)" />
+              <path d="M100 8 Q130 30 160 8" fill="none" stroke="#0000002a" strokeWidth={2.2} />
+            </g>
+          ) : <rect width={w * U} height={h * U} fill="#fff" filter="url(#shadow)" />}
           <g clipPath="url(#panel)">
-            <Background w={w} h={h} sd={sd} id="ed" />
+            {shirt && !isPrinted(sd.bg) ? null : <Background w={w} h={h} sd={sd} id="ed" stock={stock} />}
             {sd.layers.map(l => (l.hidden ? null : (
               <g key={l.id} onPointerDown={e => startMove(e, l)}
                 onContextMenu={e => { e.preventDefault(); e.stopPropagation(); if (!sel.includes(l.id)) onSelect([l.id]); onContext(e.clientX, e.clientY, l.id); }}
                 style={{ cursor: l.locked ? 'default' : 'move' }}><LayerShape l={l} ghost={l.id === editing} /></g>
             )))}
           </g>
+          {!shirt && <rect width={w * U} height={h * U} fill="url(#light)" pointerEvents="none" />}
           {grid && <g pointerEvents="none" stroke="#2B43F0" strokeWidth={px}>
             {Array.from({ length: Math.floor(w / 0.25) + 1 }, (_, i) => <line key={`gx${i}`} x1={i * 25} y1={0} x2={i * 25} y2={h * U} strokeOpacity={i % 4 ? 0.08 : 0.2} />)}
             {Array.from({ length: Math.floor(h / 0.25) + 1 }, (_, i) => <line key={`gy${i}`} x1={0} y1={i * 25} x2={w * U} y2={i * 25} strokeOpacity={i % 4 ? 0.08 : 0.2} />)}
@@ -375,6 +386,16 @@ export function Canvas({ w, h, sd, sel, zoom, setZoom, guides, grid, rulers, edi
             fontSize: ed.text.size * U * scale, lineHeight: ed.text.lineH ?? 1.2, letterSpacing: (ed.text.spacing / 100) * ed.text.size * U * scale, color: ed.text.color.toUpperCase() === '#FFFFFF' ? '#0B0D12' : ed.text.color,
             textAlign: ed.text.align, textTransform: ed.text.upper ? 'uppercase' : 'none', padding: '4px 6px',
           }} />
+      )}
+      {!sd.layers.length && onUploadClick && (
+        <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          <div className="pointer-events-auto grid justify-items-center gap-3 text-center">
+            <button type="button" onClick={onUploadClick} className="grid h-[190px] w-[190px] place-items-center rounded-full border-[10px] border-[#E3E8F7]/80 bg-[#DCEBFA]/95 text-[#0A3D91] shadow-[0_10px_40px_-12px_rgba(10,32,140,.35)] transition hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0] sm:h-[220px] sm:w-[220px]">
+              <span className="grid justify-items-center gap-1.5 px-6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg><span className="text-[15px] font-bold leading-snug">Upload or drop<br />your design here</span></span>
+            </button>
+            {emptyHint}
+          </div>
+        </div>
       )}
       {(drag?.mode === 'resize' || drag?.mode === 'rotate') && single && (
         <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-md bg-[#0A208C] px-2.5 py-1 text-[12px] font-semibold text-white tabular-nums">

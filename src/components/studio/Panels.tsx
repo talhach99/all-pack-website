@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   UploadCloud, Smartphone, Loader2, Type, Square, Circle, Triangle, Star, Minus, RectangleHorizontal, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown,
-  LayoutTemplate, Shapes, PaintBucket, Layers, Search, QrCode, Group,
+  LayoutTemplate, Shapes, PaintBucket, Layers, Search, QrCode, Group, Package,
 } from 'lucide-react';
 import type { StudioProduct, StudioSide } from '@/data/studio';
 import { fitText, uid, sideDims, type Layer, type SideDesign, type ShapeKind, type TextProps, type Pattern, type Design } from './engine';
@@ -28,11 +28,12 @@ export type EditorApi = {
 };
 
 export const TABS = [
-  { id: 'upload', label: 'Upload', icon: UploadCloud },
-  { id: 'templates', label: 'Templates', icon: LayoutTemplate },
+  { id: 'product', label: 'Product', icon: Package },
+  { id: 'upload', label: 'Uploads', icon: UploadCloud },
   { id: 'text', label: 'Text', icon: Type },
-  { id: 'graphics', label: 'Graphics', icon: Shapes },
-  { id: 'background', label: 'Background', icon: PaintBucket },
+  { id: 'graphics', label: 'Clipart', icon: Shapes },
+  { id: 'templates', label: 'Quick designs', icon: LayoutTemplate },
+  { id: 'background', label: 'Fill', icon: PaintBucket },
   { id: 'layers', label: 'Layers', icon: Layers },
 ] as const;
 export type TabId = (typeof TABS)[number]['id'];
@@ -103,7 +104,7 @@ function TemplatesPanel({ api }: { api: EditorApi }) {
   const inp = 'h-9 w-full rounded-lg border border-[#E3E6EE] px-2.5 text-[13px] outline-none focus:border-[#2B43F0]';
   return (
     <div className="grid gap-5">
-      <H sub="Pick a design and every side is filled with your details. Everything stays editable.">Templates</H>
+      <H sub="Ready-made designs for every side of your product, filled with your details. Everything stays editable.">Quick designs</H>
       <div className="rounded-2xl border border-[#E6E8EF]">
         <button type="button" onClick={() => setOpen(o => !o)} className="flex w-full items-center justify-between px-4 py-3 text-left" aria-expanded={open}>
           <span><span className="block text-[14px] font-bold">Your brand details</span><span className="block text-[12px] text-[#6B7280]">{b.name === 'Your Brand' ? 'Add once — every template uses them' : `${b.name} · ${b.website}`}</span></span>
@@ -214,7 +215,7 @@ function GraphicsPanel({ api }: { api: EditorApi }) {
   };
   return (
     <div className="grid gap-5">
-      <H>Graphics</H>
+      <H sub="Shapes, badges, frames, icons and QR codes. Everything takes your brand colour and stays editable.">Clipart</H>
       <div>
         <Label>QR code</Label>
         <button type="button" className="ap-sbtn w-full justify-center" onClick={() => setQrOpen(o => !o)} aria-expanded={qrOpen}><QrCode size={16} />Add a QR code</button>
@@ -290,8 +291,8 @@ function BackgroundPanel({ api }: { api: EditorApi }) {
   const everywhere = () => api.setDesign(Object.fromEntries(api.sides.map(s => [s.name, { ...(api.design[s.name] ?? { layers: [] }), bg: api.sd.bg, pattern: api.sd.pattern }])));
   return (
     <div className="grid gap-5">
-      <H sub={`For the ${api.side.toLowerCase()}.`}>Background</H>
-      <div><Label>Colour</Label><Swatches value={api.sd.bg} extra={api.brandColors} onChange={c => api.setBg(c)} /></div>
+      <H sub={`Background of the ${api.side.toLowerCase()}. Leave it empty to show the plain material.`}>Fill</H>
+      <div><Label right={api.sd.bg ? <button type="button" className="normal-case tracking-normal text-[#2B43F0]" onClick={() => api.setBg('')}>Show plain material</button> : undefined}>Colour</Label><Swatches value={api.sd.bg || 'none'} extra={api.brandColors} onChange={c => api.setBg(c === 'none' ? '' : c)} allowNone /></div>
       <div>
         <Label>Pattern or texture</Label>
         <div className="grid grid-cols-3 gap-2">
@@ -343,7 +344,8 @@ function LayersPanel({ api }: { api: EditorApi }) {
   );
 }
 
-export function LeftPanel({ tab, api }: { tab: TabId; api: EditorApi }) {
+export function LeftPanel({ tab, api, product }: { tab: TabId; api: EditorApi; product?: React.ReactNode }) {
+  if (tab === 'product') return <>{product}</>;
   if (tab === 'upload') return <UploadPanel api={api} />;
   if (tab === 'templates') return <TemplatesPanel api={api} />;
   if (tab === 'text') return <TextPanel api={api} />;

@@ -164,6 +164,8 @@ export const COLLECTIONS: CollectionDef[] = [
       { k: 'materials', label: 'Material choices (one per line)', t: 'lines' },
       { k: 'methods', label: 'Printing methods offered (one per line, for example Offset printing)', t: 'lines' },
       { k: 'minQty', label: 'Minimum order quantity (shown to customers)', t: 'text' },
+      { k: 'gallery', label: 'More pictures for the product page (one picture address per line)', t: 'lines', hint: 'For example /renders/mailer-boxes.webp. The main picture above is shown first.' },
+      { k: 'details', label: 'Details on the product page (one point per line)', t: 'lines' },
     ],
   },
   {

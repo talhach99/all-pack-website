@@ -11,15 +11,16 @@ import '@fontsource/pacifico/400.css';
 import './fonts';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Undo2, Redo2, ZoomIn, ZoomOut, Scan, CircleCheck, X, Pencil, HelpCircle, Ruler, Grid3x3 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Undo2, Redo2, ZoomIn, ZoomOut, Scan, X, Pencil, HelpCircle, Ruler, Grid3x3, ChevronLeft, Eraser, Crop, Copy, Trash2, Lock, Unlock, BringToFront, SendToBack, Group, Ungroup, AlignCenterVertical, AlignCenterHorizontal, Link2, Loader2, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { resolveSides, type StudioProduct, type StudioSide } from '@/data/studio';
 import { emptyDesign, sideDims, uid, checkDesign, fitText, ensureFonts, loadImage, visibleProducts, boxOf, unionBox, type Design, type Layer, type Options, type SideDesign, type Check as PCheck, type ImageLayer } from './engine';
 import { uploadFile, sendBlob, type Uploaded } from './upload';
 import { Canvas } from './Canvas';
-import { LeftPanel, TABS, type TabId, type EditorApi, type AlignHow } from './Panels';
-import { Properties } from './Props';
+import { LeftPanel, TABS, textLayer, type TabId, type EditorApi, type AlignHow } from './Panels';
+import { Properties, ProductOptions } from './Props';
 import { BgRemover, Cropper, ContextMenu, type MenuItem } from './Modals';
-import { ProductStep, PreviewStep, SendStep } from './Steps';
+import { Catalog, ProductPage, SendStep, Mockup3D, ShirtMockup, payload } from './Steps';
+import { SideView } from './Canvas';
 import { DEFAULT_BRAND, type Brand } from './templates';
 import { IconBtn, cx } from './ui';
 
@@ -49,12 +50,19 @@ function rescale(d: Design, from: StudioSide[], to: StudioSide[]): Design {
 }
 const registerFont = async (f: Font) => { try { const ff = new FontFace(f.name, `url(${f.url})`); await ff.load(); document.fonts.add(ff); } catch { /* skip broken font */ } };
 
+type View = 'catalog' | 'product' | 'editor' | 'send';
+
 export function Studio({ products: all, copy, links, initialProduct, initialDesign }: { products: StudioProduct[]; copy: Record<string, string>; links: StudioLinks; initialProduct?: string; initialDesign?: string }) {
   const products = useMemo(() => visibleProducts(all), [all]);
-  const [step, setStep] = useState(1);
+  const [view, setViewState] = useState<View>('catalog');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [toast, setToast] = useState('');
   const [sent, setSent] = useState<string | null>(null);
+  const setView = (v: View, pid?: string) => {
+    setViewState(v);
+    const id = pid ?? draft?.productId;
+    history.replaceState(null, '', v === 'catalog' ? '/studio' : `/studio?product=${id}${v === 'editor' ? '&design=1' : ''}`);
+  };
 
   useEffect(() => {
     let d: Draft | null = null;
@@ -63,8 +71,7 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
     if (!/^[a-f0-9]{16}$/.test(d.session)) d.session = hex();
     d.fonts?.forEach(registerFont);
     const want = products.find(p => p.id === initialProduct);
-    if (want) { d.productId = want.id; setStep(2); }
-    else if (d.productId && products.some(p => p.id === d!.productId) && Object.values(d.designs[d.productId] ?? {}).some(s => s.layers.length)) setStep(2);
+    if (want) { d.productId = want.id; setViewState(new URLSearchParams(location.search).get('design') ? 'editor' : 'product'); }
     if (initialDesign) { // a shared link: load that design
       const base = d;
       fetch(`/api/studio/design?id=${initialDesign}`).then(r => (r.ok ? r.json() : null)).then((j: { product?: StudioProduct; opts?: Options; design?: Design; fonts?: Font[] } | null) => {
@@ -72,7 +79,7 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
         if (!j || !p || !j.design) { setDraft(base); setToast('That design link could not be opened.'); return; }
         j.fonts?.forEach(registerFont);
         setDraft({ ...base, productId: p.id, designs: { ...base.designs, [p.id]: j.design }, opts: { ...base.opts, [p.id]: j.opts ?? defOpts(p) }, fonts: [...(base.fonts ?? []), ...(j.fonts ?? [])] });
-        setStep(3); history.replaceState(null, '', `/studio?product=${p.id}`);
+        setViewState('editor'); history.replaceState(null, '', `/studio?product=${p.id}&design=1`);
       }).catch(() => setDraft(base));
       return;
     }
@@ -87,13 +94,15 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
     return () => clearTimeout(t);
   }, [draft]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 3400); return () => clearTimeout(t); }, [toast]);
-  useEffect(() => { window.scrollTo(0, 0); }, [step]);
+  useEffect(() => { window.scrollTo(0, 0); }, [view]);
 
   const product = draft ? products.find(p => p.id === draft.productId) : undefined;
   const opts = product && draft ? { ...defOpts(product), ...(draft.opts[product.id] ?? {}) } : undefined;
   const sizeKey = opts ? `${opts.size}|${opts.custom?.l}|${opts.custom?.w}|${opts.custom?.h}` : '';
   const sides = useMemo(() => (product && opts ? resolveSides(product, opts.size, opts.custom) : []), [product, sizeKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const design: Design | undefined = product && draft ? { ...emptyDesign(sides), ...(draft.designs[product.id] ?? {}) } : undefined;
+  const hasDraft = (id?: string) => !!id && !!draft && Object.values(draft.designs[id] ?? {}).some(sd => sd.layers.length);
+  const lastDraft = draft && hasDraft(draft.productId) ? draft.productId : '';
 
   const setDesign = useCallback((d: Design) => setDraft(x => (x && x.productId ? { ...x, designs: { ...x.designs, [x.productId]: d } } : x)), []);
   const setOpts = (o: Options) => setDraft(x => {
@@ -103,42 +112,32 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
     const designs = sizeChanged && x.designs[product.id] ? { ...x.designs, [product.id]: rescale(x.designs[product.id], resolveSides(product, prev.size, prev.custom), resolveSides(product, o.size, o.custom)) } : x.designs;
     return { ...x, designs, opts: { ...x.opts, [product.id]: o } };
   });
-  const choose = (p: StudioProduct) => { setDraft(x => (x ? { ...x, productId: p.id } : x)); setStep(2); history.replaceState(null, '', `/studio?product=${p.id}`); };
-  const steps = [copy['studio.step1'], copy['studio.step2'], copy['studio.step3'], copy['studio.step4']];
+  const open = (p: StudioProduct) => { setDraft(x => (x ? { ...x, productId: p.id } : x)); setView('product', p.id); };
   const checks = product && design ? checkDesign(sides, design) : [];
 
-  if (!draft) return <div className="grid min-h-[100dvh] place-items-center bg-[#F6F7FB]"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#C9D0F5] border-t-[#2B43F0]" /></div>;
+  if (!draft) return <div className="grid min-h-[100dvh] place-items-center bg-[#F6F3EE]"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#DCD5C8] border-t-[#0B0D12]" /></div>;
+  const editing = view === 'editor' && product && design && opts && !sent;
 
   return (
-    <div className={cx('ap flex flex-col bg-[#F6F7FB] text-[#0B0D12]', step === 2 && product && !sent ? 'h-[100dvh] overflow-hidden' : 'min-h-[100dvh]')}>
-      <header className="sticky top-0 z-30 flex h-[60px] shrink-0 items-center gap-3 border-b border-[#E6E8EF] bg-white px-3 sm:px-5 lg:h-16">
-        <Link href="/" aria-label="ALL PACK home" className="shrink-0"><img src={links.logo} alt="ALL PACK" className="h-8 w-auto lg:h-9" /></Link>
-        <span className="hidden h-7 w-px bg-[#E6E8EF] md:block" />
-        <span className="hidden text-[13px] font-bold uppercase tracking-[.08em] text-[#6B7280] md:block">Design Studio</span>
-        <nav aria-label="Steps" className="mx-auto flex items-center gap-1 sm:gap-2">
-          {steps.map((s, i) => {
-            const n = i + 1, done = step > n || (sent && n === 4), on = step === n;
-            return (
-              <div key={s} className="flex items-center gap-1 sm:gap-2">
-                {i > 0 && <span className={cx('h-[1.5px] w-4 sm:w-8 lg:w-10', step > i ? 'bg-[#86EFAC]' : 'bg-[#D6DAE3]')} />}
-                <button type="button" disabled={(n > 1 && !product) || !!sent} onClick={() => setStep(n)} className={cx('flex items-center gap-2 rounded-full py-1 pr-1 text-[13px] font-semibold disabled:cursor-default sm:pr-2', on ? 'text-[#0A208C]' : done ? 'text-[#374151]' : 'text-[#9CA3AF]')}>
-                  <span className={cx('grid h-6 w-6 place-items-center rounded-full border-[1.5px] text-[12px] font-bold', on ? 'border-[#0A208C] bg-[#0A208C] text-white' : done ? 'border-[#86EFAC] bg-[#DCFCE7] text-[#166534]' : 'border-[#D6DAE3]')}>{done && !on ? <Check size={13} strokeWidth={3} /> : n}</span>
-                  <span className={cx(on ? 'inline' : 'hidden md:inline')}>{s}</span>
-                </button>
-              </div>
-            );
-          })}
-        </nav>
-        <span className={cx('hidden items-center gap-1.5 text-[12px] font-semibold text-[#6B7280] xl:flex', !product && 'invisible')}><CircleCheck size={16} className={saved ? 'text-[#16A34A]' : 'text-[#9CA3AF]'} />{saved ? 'Saved on this device' : 'Saving…'}</span>
-        <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="hidden h-10 items-center gap-2 rounded-lg border border-[#E3E6EE] px-3.5 text-[13px] font-semibold hover:bg-[#F6F7FB] sm:flex"><HelpCircle size={16} />Help</a>
-      </header>
+    <div className={cx('ap flex flex-col text-[#0B0D12]', editing ? 'h-[100dvh] overflow-hidden bg-[#F2F0EC]' : 'min-h-[100dvh] bg-[#FBFAF7]')}>
+      {!editing && (
+        <header className="sticky top-0 z-30 flex h-[64px] shrink-0 items-center gap-3 border-b border-[#E7E2D8] bg-white/95 px-4 backdrop-blur sm:px-6">
+          <Link href="/" aria-label="ALL PACK home" className="shrink-0"><img src={links.logo} alt="ALL PACK" className="h-8 w-auto lg:h-9" /></Link>
+          <span className="h-7 w-px bg-[#E7E2D8]" />
+          <button type="button" onClick={() => { setSent(null); setView('catalog'); }} className="text-[14px] font-bold">Design Studio</button>
+          <div className="ml-auto flex items-center gap-2">
+            {view !== 'catalog' && !sent && <button type="button" onClick={() => setView('catalog')} className="hidden h-10 items-center rounded-full px-4 text-[13.5px] font-semibold hover:bg-[#F4F1EB] sm:flex">All products</button>}
+            <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center gap-2 rounded-full border border-[#E7E2D8] px-4 text-[13.5px] font-semibold hover:bg-[#F4F1EB]"><HelpCircle size={16} />Help</a>
+          </div>
+        </header>
+      )}
 
-      {sent ? <Done copy={copy} refId={sent} links={links} onNew={() => { setDraft(x => x && product ? { ...x, designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); setSent(null); setStep(1); }} />
-        : step === 1 || !product || !design || !opts ? <ProductStep products={products} copy={copy} current={draft.productId} onChoose={choose} />
-        : step === 2 ? <Editor key={product.id} product={product} sides={sides} design={design} setDesign={setDesign} opts={opts} setOpts={setOpts} draft={draft} setDraft={setDraft} copy={copy} checks={checks} toast={setToast}
-            onBack={() => setStep(1)} onNext={() => setStep(3)} />
-        : step === 3 ? <PreviewStep product={product} sides={sides} design={design} opts={opts} copy={copy} checks={checks} onBack={() => setStep(2)} onNext={() => setStep(4)} onEdit={() => setStep(2)} />
-        : <SendStep product={product} sides={sides} design={design} opts={opts} setOpts={setOpts} uploads={draft.uploads} copy={copy} links={links} onBack={() => setStep(3)} onSent={setSent} />}
+      {sent ? <Done copy={copy} refId={sent} links={links} onNew={() => { setDraft(x => x && product ? { ...x, designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); setSent(null); setView('catalog'); }} />
+        : view === 'catalog' || !product || !design || !opts ? <Catalog products={products} copy={copy} draftId={lastDraft} onOpen={open} onContinue={() => setView('editor')} />
+        : view === 'product' ? <ProductPage product={product} opts={opts} setOpts={setOpts} copy={copy} hasDraft={hasDraft(product.id)} onBack={() => setView('catalog')} onDesign={() => setView('editor')} onQuote={() => setView('send')} />
+        : view === 'editor' ? <Editor key={product.id} product={product} sides={sides} design={design} setDesign={setDesign} opts={opts} setOpts={setOpts} draft={draft} setDraft={setDraft} copy={copy} checks={checks} toast={setToast} saved={saved} logo={links.logo}
+            onChangeProduct={() => setView('catalog')} onClose={() => setView('product')} onNext={() => setView('send')} />
+        : <SendStep product={product} sides={sides} design={design} opts={opts} setOpts={setOpts} uploads={draft.uploads} copy={copy} links={links} onBack={() => setView(hasDraft(product.id) ? 'editor' : 'product')} onSent={setSent} />}
 
       {toast && <div role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-[#0B0D12] px-4 py-3 text-[13.5px] font-semibold text-white shadow-2xl lg:bottom-8">{toast}</div>}
     </div>
@@ -146,13 +145,16 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
 }
 
 /* ---------------- Step 2: the editor ---------------- */
-function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDraft, copy, checks, toast, onBack, onNext }: {
+function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDraft, copy, checks, toast, saved, logo, onChangeProduct, onClose, onNext }: {
   product: StudioProduct; sides: StudioSide[]; design: Design; setDesign: (d: Design) => void; opts: Options; setOpts: (o: Options) => void; draft: Draft; setDraft: React.Dispatch<React.SetStateAction<Draft | null>>;
-  copy: Record<string, string>; checks: PCheck[]; toast: (s: string) => void; onBack: () => void; onNext: () => void;
+  copy: Record<string, string>; checks: PCheck[]; toast: (s: string) => void; saved: boolean; logo: string; onChangeProduct: () => void; onClose: () => void; onNext: () => void;
 }) {
+  const [mode, setMode] = useState<'design' | 'mockups'>('design');
+  const [panelOpen, setPanelOpen] = useState(true);
+  const fileIn = useRef<HTMLInputElement>(null);
   const [side, setSide] = useState(sides[0].name);
   const [sel, setSel] = useState<string[]>([]);
-  const [tab, setTab] = useState<TabId>('upload');
+  const [tab, setTab] = useState<TabId>('product');
   const [sheet, setSheet] = useState<'tools' | 'edit' | null>(null);
   const [zoom, setZoom] = useState(1);
   const [guides, setGuides] = useState(true), [rulers, setRulers] = useState(false), [grid, setGrid] = useState(false);
@@ -192,7 +194,15 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   const updateMany = (ls: Layer[], mode: 'now' | 'later' | 'live' = 'now') => { const s = curSd(), m = new Map(ls.map(l => [l.id, l])); setSideDesign({ ...s, layers: s.layers.map(x => m.get(x.id) ?? x) }, mode); };
   const expand = (ids: string[]) => { const ls = curSd().layers, groups = new Set(ls.filter(l => ids.includes(l.id) && l.group).map(l => l.group)); return ls.filter(l => ids.includes(l.id) || (l.group && groups.has(l.group))).map(l => l.id); };
   const select = (ids: string[]) => { setSel(expand(ids)); setEditing(null); };
-  const add = (l: Layer | Layer[]) => { const arr = Array.isArray(l) ? l : [l], s = curSd(); setSideDesign({ ...s, layers: [...s.layers, ...arr] }); setSel(arr.map(x => x.id)); setSheet(null); };
+  const add = (l: Layer | Layer[]) => {
+    let arr = Array.isArray(l) ? l : [l]; const s = curSd();
+    // A single new item that would land on top of something: place it in the free space below instead.
+    if (arr.length === 1 && Math.abs(arr[0].x - w / 2) < 1e-6 && Math.abs(arr[0].y - h / 2) < 1e-6) {
+      const n = arr[0], hit = s.layers.filter(x => !x.hidden && (() => { const b = boxOf(x); return b.l < n.x + n.w / 2 && b.r > n.x - n.w / 2 && b.t < n.y + n.h / 2 && b.b > n.y - n.h / 2; })());
+      if (hit.length) { const bottom = Math.max(...hit.map(x => boxOf(x).b)), y = bottom + n.h / 2 + Math.min(w, h) * 0.04; if (y + n.h / 2 < h - Math.min(0.25, Math.min(w, h) * 0.06)) arr = [{ ...n, y }]; }
+    }
+    setSideDesign({ ...s, layers: [...s.layers, ...arr] }); setSel(arr.map(x => x.id)); setSheet(null);
+  };
   const remove = (ids: string[]) => { const s = curSd(); setSideDesign({ ...s, layers: s.layers.filter(x => !ids.includes(x.id)) }); setSel([]); };
   const duplicate = (ids: string[]) => {
     const s = curSd(), g = new Map<string, string>();
@@ -331,6 +341,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
     onFiles, addImage, commit: () => commit(), armPhone: () => setPhoneArmed(true),
     openBg: l => { if (l.kind === 'image') setBgFor(l); }, openCrop: l => { if (l.kind === 'image') setCropFor(l); }, editText, fonts: draft.fonts ?? [], addFont, copyToSides,
   };
+  const textLayerFor = () => textLayer({ w, h, sd }, { text: 'Your text', bold: true }, 0.12);
   const fix = (c: PCheck) => { if (c.side) setSide(c.side); if (c.layer) setSel([c.layer]); };
   const H = hist.current, used = (n: string) => (design[n]?.layers.length ?? 0) > 0;
   const SEP: MenuItem = { sep: true, label: '', onClick: () => {} };
@@ -360,92 +371,176 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
     ];
   };
 
+  const one = selected.length === 1 ? selected[0] : null, ids = selected.map(l => l.id);
+  const grouped = selected.length > 1 && selected.every(l => l.group && l.group === selected[0].group);
+  const stock = opts.material;
+  const shirt = product.style === 'apparel' && /front|back/i.test(sideDef.name);
+  const props = <Properties api={api} product={product} opts={opts} setOpts={setOpts} checks={checks} onFix={fix} textRef={textRef} />;
+  const productPanel = <ProductOptions api={api} product={product} opts={opts} setOpts={setOpts} checks={checks} onFix={fix} />;
+  const TB = ({ icon: I, label, onClick, active, danger }: { icon: typeof Copy; label: string; onClick: () => void; active?: boolean; danger?: boolean }) => (
+    <button type="button" onClick={onClick} title={label} className={cx('flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[12.5px] font-semibold transition hover:bg-[#F1EFEA]', active && 'bg-[#EEF1FF] text-[#0A208C]', danger && 'hover:!bg-[#FEF2F2] hover:text-[#B91C1C]')}><I size={16} /><span className="hidden md:inline">{label}</span></button>
+  );
+  const [sharing, setSharing] = useState<'' | 'busy' | 'done'>('');
+  const share = async () => {
+    setSharing('busy');
+    try {
+      const r = await fetch('/api/studio/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload(product, sides, cur.current, opts)) });
+      const j = await r.json(); if (!r.ok || !j.id) throw new Error();
+      const url = `${location.origin}/studio?d=${j.id}`; try { await navigator.clipboard.writeText(url); } catch { /* clipboard blocked */ }
+      setSharing('done'); toast('Link copied — send it to anyone to view or keep editing'); setTimeout(() => setSharing(''), 4000);
+    } catch { setSharing(''); toast('Could not save the link. Please try again.'); }
+  };
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-0 flex-1 gap-4 p-3 sm:p-4">
-        <aside className="hidden w-[350px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[#E6E8EF] bg-white lg:flex">
-          <div role="tablist" className="grid grid-cols-6 border-b border-[#EEF0F4]">
-            {TABS.map(t => (
-              <button key={t.id} role="tab" aria-selected={tab === t.id} type="button" onClick={() => setTab(t.id)}
-                className={cx('flex flex-col items-center gap-1 border-b-2 pb-2.5 pt-3 text-[10.5px] font-semibold transition', tab === t.id ? 'border-[#0A208C] text-[#0A208C]' : 'border-transparent text-[#4B5563] hover:text-[#0B0D12]')}>
-                <t.icon size={19} strokeWidth={1.8} />{t.label}
-              </button>
-            ))}
+      {/* Top bar */}
+      <header className="flex h-[58px] shrink-0 items-center gap-2 border-b border-[#E7E2D8] bg-white px-2 sm:px-4">
+        <Link href="/" aria-label="ALL PACK home" className="hidden shrink-0 sm:block"><img src={logo} alt="ALL PACK" className="h-7 w-auto" /></Link>
+        <span className="mx-1 hidden h-6 w-px bg-[#E7E2D8] sm:block" />
+        <span className="hidden max-w-[200px] truncate text-[14px] font-semibold text-[#6B6860] md:block">{product.name}</span>
+        <button type="button" onClick={onChangeProduct} className="whitespace-nowrap rounded-lg px-2 py-1.5 text-[13.5px] font-semibold text-[#2B43F0] hover:bg-[#F4F1EB]">Change product</button>
+        <div className="ml-auto flex items-center gap-1">
+          <span className={cx('mr-2 hidden text-[12px] font-semibold xl:block', saved ? 'text-[#8A8578]' : 'text-[#B9B2A3]')}>{saved ? 'Saved' : 'Saving…'}</span>
+          <IconBtn title="Undo (Ctrl+Z)" disabled={!H.past.length && H.base === design} onClick={undo}><Undo2 size={18} /></IconBtn>
+          <IconBtn title="Redo (Ctrl+Shift+Z)" disabled={!H.future.length} onClick={redo}><Redo2 size={18} /></IconBtn>
+          <div className="mx-1 grid grid-cols-2 rounded-lg bg-[#F1EFEA] p-1" role="tablist" aria-label="View">
+            {(['design', 'mockups'] as const).map(m => <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setSel([]); setEditing(null); }} className={cx('h-8 rounded-md px-3 text-[13px] font-semibold capitalize transition sm:px-4', mode === m ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{m}</button>)}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-5"><LeftPanel tab={tab} api={api} /></div>
-        </aside>
+          <IconBtn title="Close the studio" onClick={onClose} className="hidden sm:grid"><X size={19} /></IconBtn>
+        </div>
+      </header>
 
-        <section className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
-              {sides.map(s => (
-                <button key={s.name} type="button" onClick={() => { setSide(s.name); setSel([]); setEditing(null); }}
-                  className={cx('relative h-9 shrink-0 rounded-full border px-4 text-[13px] font-semibold transition', side === s.name ? 'border-[#C7CFFC] bg-[#EEF1FF] text-[#0A208C]' : 'border-[#E3E6EE] bg-white text-[#374151] hover:border-[#C3C9DA]')}>
-                  {s.name}{used(s.name) && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#2B43F0]" />}
+      <div className="flex min-h-0 flex-1">
+        {/* Left: icon rail + panel */}
+        {mode === 'design' && <>
+          <nav aria-label="Tools" className="hidden w-[78px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-[#E7E2D8] bg-white py-3 lg:flex">
+            {TABS.map(t => {
+              const on = tab === t.id && !selected.length && panelOpen;
+              return (
+                <button key={t.id} type="button" onClick={() => { setSel([]); setEditing(null); setTab(t.id); setPanelOpen(true); }} aria-pressed={on}
+                  className={cx('flex w-[66px] flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-center text-[10.5px] font-semibold leading-tight transition', on ? 'bg-[#2B2B2B] text-white' : 'text-[#3A3934] hover:bg-[#F4F1EB]')}>
+                  <t.icon size={20} strokeWidth={1.8} />{t.label}
                 </button>
-              ))}
-            </div>
-            <div className="flex shrink-0 items-center rounded-xl border border-[#E6E8EF] bg-white p-0.5">
-              <IconBtn title="Undo (Ctrl+Z)" disabled={!H.past.length && H.base === design} onClick={undo}><Undo2 size={17} /></IconBtn>
-              <IconBtn title="Redo (Ctrl+Shift+Z)" disabled={!H.future.length} onClick={redo}><Redo2 size={17} /></IconBtn>
-            </div>
-          </div>
-          <div className="relative min-h-[340px] flex-1 overflow-hidden rounded-2xl border border-[#E6E8EF] bg-white">
-            <Canvas w={w} h={h} sd={sd} sel={sel} zoom={zoom} setZoom={setZoom} guides={guides} grid={grid} rulers={rulers} editing={editing}
-              onSelect={ids => select(ids)} onChange={ls => updateMany(ls, 'live')} onCommit={() => commit()}
-              onEdit={editText} onEditText={(id, text) => { const l = curSd().layers.find(x => x.id === id); if (l?.kind === 'text') updateMany([fitText({ ...l, text: { ...l.text, text } })], 'live'); }}
-              onEditDone={() => { setEditing(null); commit(); }} onContext={(x, y) => setMenu({ x, y })} />
-            {selected.length === 1 && selected[0].kind === 'text' && <button type="button" onClick={() => editText(selected[0].id)} className="absolute left-3 top-3 flex h-9 items-center gap-1.5 rounded-lg bg-[#0B0D12] px-3 text-[12.5px] font-semibold text-white shadow-lg lg:hidden"><Pencil size={14} />Edit text</button>}
-            <div className="absolute bottom-3 left-3 hidden items-center gap-4 text-[11.5px] font-semibold text-[#6B7280] md:flex">
-              <span className="flex items-center gap-1.5"><i className="w-4 border-t-2 border-dashed border-[#2B43F0]" />Safe area</span>
-              <span className="flex items-center gap-1.5"><i className="w-4 border-t-2 border-dashed border-[#E5484D]" />Trim line</span>
-              <span className="text-[#9CA3AF]">{+w.toFixed(2)} × {+h.toFixed(2)} in</span>
-            </div>
-            <div className="absolute bottom-3 right-3 flex items-center rounded-xl border border-[#E6E8EF] bg-white p-0.5 shadow-sm">
-              <IconBtn title="Trim and safe-area guides" active={guides} onClick={() => setGuides(g => !g)}><Scan size={16} /></IconBtn>
-              <IconBtn title="Rulers" active={rulers} onClick={() => setRulers(g => !g)} className="hidden sm:grid"><Ruler size={16} /></IconBtn>
-              <IconBtn title="Grid" active={grid} onClick={() => setGrid(g => !g)} className="hidden sm:grid"><Grid3x3 size={16} /></IconBtn>
-              <IconBtn title="Zoom out" disabled={zoom <= 0.4} onClick={() => setZoom(z => Math.max(0.4, +(z - 0.25).toFixed(2)))}><ZoomOut size={16} /></IconBtn>
-              <button type="button" onClick={() => setZoom(1)} className="w-12 text-center text-[12px] font-bold tabular-nums text-[#374151]" title="Fit to screen">{Math.round(zoom * 100)}%</button>
-              <IconBtn title="Zoom in" disabled={zoom >= 4} onClick={() => setZoom(z => Math.min(4, +(z + 0.25).toFixed(2)))}><ZoomIn size={16} /></IconBtn>
-            </div>
-          </div>
-        </section>
+              );
+            })}
+          </nav>
+          {panelOpen && (
+            <aside className="relative hidden w-[330px] shrink-0 flex-col border-r border-[#E7E2D8] bg-white lg:flex">
+              {selected.length > 0 && (
+                <button type="button" onClick={() => { setSel([]); setEditing(null); }} className="flex items-center gap-1 border-b border-[#EFEBE3] px-5 py-3 text-left text-[13px] font-semibold text-[#2B43F0] hover:bg-[#FBFAF7]"><ChevronLeft size={16} />Back to {TABS.find(t => t.id === tab)?.label.toLowerCase()}</button>
+              )}
+              <div className="min-h-0 flex-1 overflow-y-auto p-5">{selected.length ? props : <LeftPanel tab={tab} api={api} product={productPanel} />}</div>
+              <button type="button" onClick={() => setPanelOpen(false)} title="Hide panel" className="absolute -right-3.5 top-1/2 z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full border border-[#E7E2D8] bg-white text-[#6B6860] shadow-sm hover:text-[#0B0D12]"><PanelLeftClose size={14} /></button>
+            </aside>
+          )}
+          {!panelOpen && <button type="button" onClick={() => setPanelOpen(true)} title="Show panel" className="absolute left-[86px] top-[74px] z-10 hidden h-8 w-8 place-items-center rounded-full border border-[#E7E2D8] bg-white shadow-sm lg:grid"><PanelLeftOpen size={15} /></button>}
+        </>}
 
-        <aside className="hidden w-[320px] shrink-0 overflow-y-auto rounded-2xl border border-[#E6E8EF] bg-white p-5 xl:block">
-          <Properties api={api} product={product} opts={opts} setOpts={setOpts} checks={checks} onFix={fix} textRef={textRef} />
-        </aside>
+        {/* Centre */}
+        <section className="relative flex min-w-0 flex-1 flex-col">
+          {mode === 'design' ? <>
+            <div className="flex items-center gap-1 px-3 pt-3 sm:px-5">
+              <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
+                {sides.map(s => (
+                  <button key={s.name} type="button" onClick={() => { setSide(s.name); setSel([]); setEditing(null); }}
+                    className={cx('relative h-9 shrink-0 rounded-full px-4 text-[13.5px] font-semibold transition', side === s.name ? 'bg-[#DCE4FB] text-[#0A208C]' : 'text-[#3A3934] hover:bg-white')}>
+                    {s.name}{used(s.name) && side !== s.name && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#2B43F0]" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {/* Context toolbar (only when something is selected), like Printful */}
+            <div className={cx('mx-3 mt-2 flex h-11 items-center gap-0.5 overflow-x-auto rounded-xl border border-[#E7E2D8] bg-white px-1.5 shadow-[0_1px_2px_rgba(0,0,0,.04)] transition [scrollbar-width:none] sm:mx-5', selected.length ? 'opacity-100' : 'pointer-events-none opacity-0')} aria-hidden={!selected.length}>
+              {one?.kind === 'text' && <TB icon={Pencil} label="Edit text" onClick={() => editText(one.id)} />}
+              {one?.kind === 'image' && <><TB icon={Eraser} label="Remove background" onClick={() => setBgFor(one)} /><TB icon={Crop} label="Crop" onClick={() => setCropFor(one)} /></>}
+              <TB icon={AlignCenterVertical} label="Centre" onClick={() => align(ids, 'hcenter')} />
+              <TB icon={AlignCenterHorizontal} label="Middle" onClick={() => align(ids, 'vcenter')} />
+              <TB icon={BringToFront} label="Forward" onClick={() => arrange(ids, 'front')} />
+              <TB icon={SendToBack} label="Backward" onClick={() => arrange(ids, 'back')} />
+              {selected.length > 1 && <TB icon={grouped ? Ungroup : Group} label={grouped ? 'Ungroup' : 'Group'} onClick={() => (grouped ? ungroup(ids) : group(ids))} />}
+              <TB icon={Copy} label="Duplicate" onClick={() => duplicate(ids)} />
+              <TB icon={selected.every(l => l.locked) ? Unlock : Lock} label={selected.every(l => l.locked) ? 'Unlock' : 'Lock'} onClick={() => updateMany(selected.map(l => ({ ...l, locked: !selected.every(x => x.locked) })))} />
+              <div className="flex-1" />
+              <TB icon={Trash2} label="Delete" danger onClick={() => remove(ids)} />
+            </div>
+            <div className="relative mx-3 mb-3 mt-2 min-h-[320px] flex-1 overflow-hidden rounded-2xl sm:mx-5">
+              <Canvas w={w} h={h} sd={sd} sel={sel} zoom={zoom} setZoom={setZoom} guides={guides} grid={grid} rulers={rulers} editing={editing} stock={stock} shirt={shirt}
+                onUploadClick={() => fileIn.current?.click()} onDropFiles={f => onFiles(f)}
+                emptyHint={<div className="flex flex-wrap justify-center gap-2 text-[13px] font-semibold">
+                  <button type="button" onClick={() => { setTab('templates'); setPanelOpen(true); setSheet('tools'); }} className="rounded-full bg-white px-4 py-2 shadow-sm hover:bg-[#F4F1EB]">Use a quick design</button>
+                  <button type="button" onClick={() => api.add(textLayerFor())} className="rounded-full bg-white px-4 py-2 shadow-sm hover:bg-[#F4F1EB]">Add text</button>
+                </div>}
+                onSelect={ids2 => { select(ids2); if (ids2.length && window.innerWidth < 1024) setSheet(null); }} onChange={ls => updateMany(ls, 'live')} onCommit={() => commit()}
+                onEdit={editText} onEditText={(id, text) => { const l = curSd().layers.find(x => x.id === id); if (l?.kind === 'text') updateMany([fitText({ ...l, text: { ...l.text, text } })], 'live'); }}
+                onEditDone={() => { setEditing(null); commit(); }} onContext={(x, y) => setMenu({ x, y })} />
+              <input ref={fileIn} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" multiple hidden onChange={e => { if (e.target.files?.length) onFiles(e.target.files); e.target.value = ''; }} />
+              <div className="absolute bottom-3 left-3 hidden items-center gap-4 rounded-lg bg-white/90 px-3 py-1.5 text-[11.5px] font-semibold text-[#6B6860] backdrop-blur md:flex">
+                <span className="flex items-center gap-1.5"><i className="w-4 border-t-2 border-dashed border-[#2B43F0]" />Safe area</span>
+                <span className="flex items-center gap-1.5"><i className="w-4 border-t-2 border-dashed border-[#E5484D]" />Trim</span>
+                <span>{+w.toFixed(2)} × {+h.toFixed(2)} in</span>
+              </div>
+              <div className="absolute bottom-3 right-3 flex items-center rounded-xl border border-[#E7E2D8] bg-white p-0.5 shadow-sm">
+                <IconBtn title="Trim and safe-area guides" active={guides} onClick={() => setGuides(g => !g)}><Scan size={16} /></IconBtn>
+                <IconBtn title="Rulers" active={rulers} onClick={() => setRulers(g => !g)} className="hidden sm:grid"><Ruler size={16} /></IconBtn>
+                <IconBtn title="Grid" active={grid} onClick={() => setGrid(g => !g)} className="hidden sm:grid"><Grid3x3 size={16} /></IconBtn>
+                <IconBtn title="Zoom out" disabled={zoom <= 0.4} onClick={() => setZoom(z => Math.max(0.4, +(z - 0.25).toFixed(2)))}><ZoomOut size={16} /></IconBtn>
+                <button type="button" onClick={() => setZoom(1)} className="w-12 text-center text-[12px] font-bold tabular-nums text-[#3A3934]" title="Fit to screen">{Math.round(zoom * 100)}%</button>
+                <IconBtn title="Zoom in" disabled={zoom >= 4} onClick={() => setZoom(z => Math.min(4, +(z + 0.25).toFixed(2)))}><ZoomIn size={16} /></IconBtn>
+              </div>
+            </div>
+          </> : (
+            <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 sm:p-5 lg:grid-cols-[1fr_260px]">
+              <div className="overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_35%,#fff_0,#ECE8E1_78%)]">
+                {product.style === 'apparel' ? <ShirtMockup sides={sides} design={design} material={opts.material} /> : <Mockup3D product={product} sides={sides} design={design} material={opts.material} height={typeof window !== 'undefined' && window.innerWidth < 640 ? 380 : Math.max(420, (typeof window !== 'undefined' ? window.innerHeight : 800) - 230)} />}
+              </div>
+              <div className="grid content-start gap-3">
+                <div className="text-[12px] font-bold uppercase tracking-[.08em] text-[#8A8578]">Every side</div>
+                <div className="grid grid-cols-3 gap-2.5 lg:grid-cols-2">
+                  {sides.map(s => { const d = sideDims(s); return (
+                    <button key={s.name} type="button" onClick={() => { setSide(s.name); setMode('design'); }} className="text-center">
+                      <div className="grid aspect-square place-items-center rounded-xl bg-white p-2 ring-[#2B43F0] transition hover:ring-2"><SideView w={d.w} h={d.h} sd={design[s.name]} stock={stock} className="max-h-full max-w-full shadow-sm" /></div>
+                      <div className="mt-1 truncate text-[11.5px] font-semibold text-[#6B6860]">{s.name}</div>
+                    </button>
+                  ); })}
+                </div>
+                <ul className="grid gap-1.5">{checks.map((c, i) => <li key={i} className={cx('rounded-xl px-3 py-2 text-[12.5px] font-semibold leading-[1.45]', c.level === 'ok' ? 'bg-[#F0FDF4] text-[#166534]' : 'bg-[#FFFBEB] text-[#92400E]')}>{c.text}</li>)}</ul>
+              </div>
+            </div>
+          )}
+        </section>
       </div>
 
-      <footer className="sticky bottom-0 z-20 border-t border-[#E6E8EF] bg-white">
-        <div className="flex items-center gap-3 px-3 py-2.5 sm:px-5 sm:py-3">
-          <button type="button" onClick={onBack} className="flex min-w-0 items-center gap-3 text-left">
-            <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#F6F7FB]"><img src={product.image} alt="" className="h-full w-full object-cover" /></span>
-            <span className="hidden min-w-0 sm:block"><span className="block truncate text-[14px] font-bold">{product.name}</span><span className="block truncate text-[12px] text-[#6B7280]">{[/custom/i.test(opts.size) ? `Custom ${[opts.custom?.l, opts.custom?.w, opts.custom?.h].filter(Boolean).join(' × ')} in` : opts.size, opts.method].filter(Boolean).join(' · ')} · <u>Change product</u></span></span>
+      {/* Bottom bar */}
+      <footer className="z-20 shrink-0 border-t border-[#E7E2D8] bg-white">
+        <div className="flex items-center gap-3 px-3 py-2.5 sm:px-5">
+          <button type="button" onClick={() => { setSel([]); setTab('product'); setPanelOpen(true); setMode('design'); if (window.innerWidth < 1024) setSheet('tools'); }} className="flex min-w-0 items-center gap-3 text-left" title="Product options">
+            <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#F4F1EB]"><img src={product.image} alt="" className="h-full w-full object-cover" /></span>
+            <span className="hidden min-w-0 sm:block"><span className="block truncate text-[14px] font-bold">{product.name}</span><span className="block truncate text-[12.5px] text-[#6B6860]">{[/custom/i.test(opts.size) ? `Custom ${[opts.custom?.l, opts.custom?.w, opts.custom?.h].filter(Boolean).join(' × ')} in` : opts.size, opts.material, opts.method].filter(Boolean).join(' · ')}</span></span>
           </button>
           <div className="ml-auto flex items-center gap-2">
-            <button type="button" onClick={() => setSheet('edit')} className="flex h-11 items-center gap-2 rounded-xl border border-[#E3E6EE] px-3.5 text-[13.5px] font-semibold xl:hidden">{selected.length ? 'Edit' : 'Options'}</button>
-            <button type="button" onClick={() => { commit(); onNext(); }} className="ap-sbtn ap-sbtn-dark h-11 px-5 text-[14px]">Preview<ArrowRight size={17} /></button>
+            <button type="button" onClick={share} disabled={sharing === 'busy'} className="ap-sbtn hidden h-11 rounded-full px-4 sm:flex">{sharing === 'busy' ? <Loader2 size={16} className="animate-spin" /> : sharing === 'done' ? <Check size={16} /> : <Link2 size={16} />}{sharing === 'done' ? 'Link copied' : 'Save and share'}</button>
+            <button type="button" onClick={() => setSheet('edit')} className={cx('h-11 items-center rounded-full border border-[#E7E2D8] px-4 text-[13.5px] font-semibold lg:hidden', selected.length ? 'flex' : 'hidden')}>Edit</button>
+            <button type="button" onClick={() => { commit(); onNext(); }} className="ap-sbtn ap-sbtn-black h-11 rounded-full px-5 text-[14px]">Request a quote<ArrowRight size={17} /></button>
           </div>
         </div>
-        <div className="grid grid-cols-6 border-t border-[#EEF0F4] lg:hidden">
+        {mode === 'design' && <div className="grid grid-cols-7 border-t border-[#EFEBE3] lg:hidden">
           {TABS.map(t => (
-            <button key={t.id} type="button" onClick={() => { setTab(t.id); setSheet('tools'); }} className={cx('flex flex-col items-center gap-1 py-2 text-[10.5px] font-semibold', sheet === 'tools' && tab === t.id ? 'text-[#0A208C]' : 'text-[#4B5563]')}>
-              <t.icon size={20} strokeWidth={1.8} />{t.label}
+            <button key={t.id} type="button" onClick={() => { setSel([]); setTab(t.id); setSheet('tools'); }} className={cx('flex flex-col items-center gap-1 py-2 text-[10px] font-semibold leading-tight', sheet === 'tools' && tab === t.id ? 'text-[#0A208C]' : 'text-[#4B4A45]')}>
+              <t.icon size={19} strokeWidth={1.8} /><span className="max-w-[54px] truncate">{t.label}</span>
             </button>
           ))}
-        </div>
+        </div>}
       </footer>
 
       {sheet && (
-        <div className="fixed inset-0 z-40 xl:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
           <button type="button" aria-label="Close" className="absolute inset-0 bg-[#0B0D12]/30" onClick={() => setSheet(null)} />
-          <div className="absolute inset-x-0 bottom-0 max-h-[74dvh] overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-2xl lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-[380px] lg:rounded-none">
+          <div className="absolute inset-x-0 bottom-0 max-h-[74dvh] overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-2xl">
             <div className="mb-3 flex justify-between">
-              <span className="mx-auto h-1.5 w-10 rounded-full bg-[#E3E6EE] lg:hidden" />
+              <span className="mx-auto h-1.5 w-10 rounded-full bg-[#E7E2D8]" />
               <IconBtn title="Close" onClick={() => setSheet(null)} className="absolute right-3 top-3"><X size={18} /></IconBtn>
             </div>
-            {sheet === 'tools' ? <LeftPanel tab={tab} api={api} /> : <Properties api={api} product={product} opts={opts} setOpts={setOpts} checks={checks} onFix={fix} textRef={textRef} />}
+            {sheet === 'tools' && !selected.length ? <LeftPanel tab={tab} api={api} product={productPanel} /> : props}
           </div>
         </div>
       )}

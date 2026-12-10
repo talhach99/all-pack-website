@@ -32,7 +32,23 @@ export const uid = () => Math.random().toString(36).slice(2, 10);
 export const num = (v: string | number, d = 1) => { const n = parseFloat(String(v)); return Number.isFinite(n) && n > 0 ? n : d; };
 export const sideDims = (s: StudioSide) => ({ w: num(s.w, 4), h: num(s.h, 4) });
 export const safeInset = (w: number, h: number) => Math.min(0.25, Math.min(w, h) * 0.06);
-export const emptyDesign = (sides: StudioSide[]): Design => Object.fromEntries(sides.map(s => [s.name, { bg: '#FFFFFF', layers: [] }]));
+export const emptyDesign = (sides: StudioSide[]): Design => Object.fromEntries(sides.map(s => [s.name, { bg: '', layers: [] }]));
+
+/** The unprinted board or fabric for a material: shown wherever the design has no background colour. */
+export function stockOf(material = ''): { color: string; grain: Pattern | null; rough: number; metal?: number } {
+  const m = material.toLowerCase();
+  if (m.includes('kraft') || m.includes('brown')) return { color: '#C9A574', grain: { kind: 'kraft', color: '#5A3B1A', scale: 60, opacity: 0.45 }, rough: 0.92 };
+  if (m.includes('black')) return { color: '#1C1C1E', grain: null, rough: 0.8 };
+  if (m.includes('heather') || m.includes('grey')) return { color: '#B9BCC2', grain: { kind: 'linen', color: '#6B7280', scale: 40, opacity: 0.35 }, rough: 0.98 };
+  if (m.includes('natural') || m.includes('canvas')) return { color: '#EFE7D6', grain: { kind: 'linen', color: '#8A7A5A', scale: 40, opacity: 0.4 }, rough: 0.98 };
+  if (m.includes('metallic')) return { color: '#D8DCE2', grain: null, rough: 0.35, metal: 0.6 };
+  if (m.includes('clear')) return { color: '#F3F6F9', grain: null, rough: 0.2 };
+  if (m.includes('gloss') || m.includes('laminated') || m.includes('vinyl')) return { color: '#FFFFFF', grain: null, rough: 0.28 };
+  if (m.includes('soft-touch') || m.includes('matte')) return { color: '#FFFFFF', grain: null, rough: 0.85 };
+  if (m.includes('cotton')) return { color: '#FAFAFA', grain: { kind: 'linen', color: '#9CA3AF', scale: 40, opacity: 0.25 }, rough: 0.98 };
+  return { color: '#FFFFFF', grain: null, rough: 0.62 };
+}
+export const isPrinted = (bg?: string) => !!bg && bg !== 'none' && bg !== 'transparent';
 export const visibleProducts = (list: StudioProduct[]) => list.filter(p => !p.hidden && p.sides?.length);
 export const DEFAULT_ADJUST: Adjust = { brightness: 0, contrast: 0, saturation: 0, gray: false, tint: '' };
 
@@ -297,13 +313,17 @@ async function drawLayer(c: Ctx, l: Layer, ppi: number, opts: { mono?: string } 
 }
 
 /** Draws one side (background, pattern, layers) onto a canvas at `ppi` pixels per inch. `bleed` adds extra inches around. */
-export async function renderSide(side: StudioSide, sd: SideDesign, ppi: number, opts: { bleed?: number; transparent?: boolean } = {}): Promise<HTMLCanvasElement> {
+export async function renderSide(side: StudioSide, sd: SideDesign, ppi: number, opts: { bleed?: number; transparent?: boolean; stock?: string } = {}): Promise<HTMLCanvasElement> {
   const { w, h } = sideDims(side), b = opts.bleed ?? 0;
   const cv = document.createElement('canvas');
   cv.width = Math.round((w + 2 * b) * ppi); cv.height = Math.round((h + 2 * b) * ppi);
   const c = cv.getContext('2d')!;
   c.scale(ppi, ppi); c.translate(b, b);
-  if (!opts.transparent) { c.fillStyle = sd.bg || '#FFFFFF'; c.fillRect(-b, -b, w + 2 * b, h + 2 * b); }
+  if (!opts.transparent) {
+    const st = stockOf(opts.stock);
+    c.fillStyle = isPrinted(sd.bg) ? sd.bg : st.color; c.fillRect(-b, -b, w + 2 * b, h + 2 * b);
+    if (!isPrinted(sd.bg) && st.grain && opts.stock) { const pt = c.createPattern(patternTile(st.grain, patternSize(st.grain) * ppi), 'repeat'); if (pt) { pt.setTransform(new DOMMatrix().scale(1 / ppi)); c.fillStyle = pt; c.fillRect(-b, -b, w + 2 * b, h + 2 * b); } }
+  }
   if (sd.pattern && sd.pattern.kind !== 'none' && !opts.transparent) {
     const tile = patternTile(sd.pattern, patternSize(sd.pattern) * ppi), pat = c.createPattern(tile, 'repeat');
     if (pat) { pat.setTransform(new DOMMatrix().scale(1 / ppi)); c.fillStyle = pat; c.fillRect(-b, -b, w + 2 * b, h + 2 * b); }

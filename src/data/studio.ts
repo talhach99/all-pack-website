@@ -21,6 +21,10 @@ export type StudioProduct = {
   materials: string[];
   methods: string[];
   minQty: string;
+  /** Extra pictures for the product page (the main image comes first). */
+  gallery?: string[];
+  /** Bullet points shown under Details on the product page. */
+  details?: string[];
 };
 
 const s = (name: string, w: number, h: number, face: StudioFace = 'none'): StudioSide => ({ name, w: String(w), h: String(h), face });
@@ -32,7 +36,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Top lid', 10, 8, 'top'), s('Front', 10, 4, 'front'), s('Back', 10, 4, 'back'), s('Left side', 8, 4, 'left'), s('Right side', 8, 4, 'right'), s('Inside lid', 10, 8)],
     sizes: ['10 × 8 × 4 in', '12 × 9 × 4 in', '14 × 10 × 4 in', 'Custom size'],
     materials: ['White corrugated (E-flute)', 'Brown kraft corrugated', 'White kraft'],
-    methods: ['Digital printing', 'Offset printing'], minQty: '100',
+    methods: ['Digital printing', 'Offset printing'], minQty: '100', gallery: ['/renders/mailer-boxes.webp', '/renders/packaging-range-800.webp'], details: ['Roll-end front tuck mailer that ships without extra outer box', 'Print outside and inside, on every panel', 'Strong corrugated board that protects products in the post', 'Arrives flat, folds in seconds without glue or tape'],
   },
   {
     id: 'folding-carton', style: 'tuck', name: 'Folding carton', category: 'Boxes', image: '/renders/folding-cartons-v2-sm.webp',
@@ -40,7 +44,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 3, 6, 'front'), s('Back', 3, 6, 'back'), s('Left side', 2, 6, 'left'), s('Right side', 2, 6, 'right'), s('Top flap', 3, 2, 'top')],
     sizes: ['3 × 2 × 6 in', '4 × 2 × 7 in', '2 × 2 × 5 in', 'Custom size'],
     materials: ['SBS paperboard (white)', 'Kraft paperboard', 'Metallic board'],
-    methods: ['Offset printing', 'Digital printing'], minQty: '500',
+    methods: ['Offset printing', 'Digital printing'], minQty: '500', gallery: ['/renders/folding-cartons-v2.webp', '/renders/packaging-range-800.webp'], details: ['Tuck-end carton for retail shelves', 'Full-colour print on every panel', 'Optional window, foil, spot UV or embossing', 'Supplied flat and pre-glued'],
   },
   {
     id: 'pharma-carton', style: 'tuck', name: 'Pharmaceutical carton', category: 'Boxes', image: '/renders/pharmaceutical-cartons-v2-sm.webp',
@@ -48,7 +52,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 3, 5, 'front'), s('Back', 3, 5, 'back'), s('Left side', 1.5, 5, 'left'), s('Right side', 1.5, 5, 'right'), s('Top flap', 3, 1.5, 'top')],
     sizes: ['3 × 1.5 × 5 in', '4 × 1.5 × 6 in', 'Custom size'],
     materials: ['SBS paperboard (white)', 'Duplex board'],
-    methods: ['Offset printing'], minQty: '1000',
+    methods: ['Offset printing'], minQty: '1000', gallery: ['/renders/pharmaceutical-cartons-v2.webp'], details: ['Clean layout space for dosage and regulatory text', 'Batch and expiry areas left unprinted on request', 'Sharp small text with offset printing', 'Supplied flat and pre-glued'],
   },
   {
     id: 'shipping-box', style: 'rsc', name: 'Corrugated shipping box', category: 'Boxes', image: '/renders/corrugated-shipping-boxes-sm.webp',
@@ -56,7 +60,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Top', 16, 12, 'top'), s('Front', 16, 10, 'front'), s('Back', 16, 10, 'back'), s('Left side', 12, 10, 'left'), s('Right side', 12, 10, 'right')],
     sizes: ['12 × 10 × 8 in', '16 × 12 × 10 in', '18 × 18 × 16 in', 'Custom size'],
     materials: ['Brown kraft corrugated', 'White corrugated'],
-    methods: ['Digital printing', 'Offset printing', 'Screen printing'], minQty: '250',
+    methods: ['Digital printing', 'Offset printing', 'Screen printing'], minQty: '250', gallery: ['/renders/corrugated-shipping-boxes.webp'], details: ['Regular slotted carton for shipping and storage', 'Logo and handling marks on any side', 'Single or double wall board', 'Supplied flat'],
   },
   {
     id: 'rigid-box', style: 'rigid', name: 'Rigid gift box', category: 'Boxes', image: '/renders/rigid-gift-boxes-sm.webp',
@@ -64,7 +68,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Lid top', 8, 8, 'top'), s('Lid front', 8, 2, 'front'), s('Lid back', 8, 2, 'back'), s('Lid left', 8, 2, 'left'), s('Lid right', 8, 2, 'right')],
     sizes: ['8 × 8 × 3 in', '10 × 7 × 3 in', '12 × 12 × 4 in', 'Custom size'],
     materials: ['Wrapped greyboard, matte paper', 'Wrapped greyboard, textured paper', 'Wrapped greyboard, soft-touch paper'],
-    methods: ['Offset printing', 'Digital printing'], minQty: '100',
+    methods: ['Offset printing', 'Digital printing'], minQty: '100', gallery: ['/renders/rigid-gift-boxes.webp'], details: ['Premium lift-off lid box for launches and gifting', 'Wrapped greyboard with a printed or textured paper', 'Foil, embossing and soft-touch finishes available', 'Optional insert to hold your product'],
   },
   {
     id: 'food-box', style: 'tray', name: 'Food box', category: 'Boxes', image: '/renders/food-boxes-v2-sm.webp',
@@ -72,7 +76,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Top', 8, 8, 'top'), s('Front', 8, 3, 'front'), s('Back', 8, 3, 'back'), s('Left side', 8, 3, 'left'), s('Right side', 8, 3, 'right')],
     sizes: ['6 × 6 × 3 in', '8 × 8 × 3 in', '10 × 10 × 4 in', 'Custom size'],
     materials: ['Food-grade white board', 'Food-grade kraft board'],
-    methods: ['Offset printing', 'Digital printing'], minQty: '500',
+    methods: ['Offset printing', 'Digital printing'], minQty: '500', gallery: ['/renders/food-boxes-v2.webp'], details: ['Food-grade board for bakeries, burgers and takeaway', 'Grease-resistant options available', 'Full-colour print outside', 'Supplied flat'],
   },
   {
     id: 'paper-bag', style: 'bag', name: 'Paper bag', category: 'Bags', image: '/renders/paper-bags-sm.webp',
@@ -80,7 +84,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 8, 10, 'front'), s('Back', 8, 10, 'back'), s('Left gusset', 4, 10, 'left'), s('Right gusset', 4, 10, 'right')],
     sizes: ['8 × 4 × 10 in', '10 × 5 × 13 in', '16 × 6 × 12 in', 'Custom size'],
     materials: ['White kraft paper', 'Brown kraft paper', 'Art card (laminated)'],
-    methods: ['Offset printing', 'Screen printing'], minQty: '500',
+    methods: ['Offset printing', 'Screen printing'], minQty: '500', gallery: ['/renders/paper-bags.webp'], details: ['Retail shopping bag with rope or twisted handles', 'Print on front, back and gussets', 'Reinforced top turn-over and base', 'Kraft, white or laminated finishes'],
   },
   {
     id: 'labels', style: 'flat', name: 'Labels and stickers', category: 'Labels and print', image: '/renders/labels-stickers-v2-sm.webp',
@@ -88,7 +92,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Label', 3, 3)],
     sizes: ['2 × 2 in', '3 × 3 in', '4 × 6 in', 'Custom size'],
     materials: ['White gloss paper', 'White matte paper', 'Clear vinyl', 'Kraft paper'],
-    methods: ['Digital printing', 'Offset printing'], minQty: '500',
+    methods: ['Digital printing', 'Offset printing'], minQty: '500', gallery: ['/renders/labels-stickers-v2.webp'], details: ['Roll or sheet labels in any shape and size', 'Paper, clear or kraft materials', 'Gloss, matte or soft finish', 'Cut to shape on request'],
   },
   {
     id: 'business-cards', style: 'flat', name: 'Business cards', category: 'Labels and print', image: '/photos/bizcards-sm.webp',
@@ -96,7 +100,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 3.5, 2), s('Back', 3.5, 2)],
     sizes: ['3.5 × 2 in', '3.4 × 2.1 in', 'Custom size'],
     materials: ['350 gsm matte', '350 gsm soft-touch', '400 gsm textured'],
-    methods: ['Offset printing', 'Digital printing'], minQty: '250',
+    methods: ['Offset printing', 'Digital printing'], minQty: '250', gallery: ['/photos/bizcards.webp'], details: ['Double-sided cards on premium board', 'Matte, soft-touch or textured stock', 'Foil, spot UV and rounded corners available', 'Add a QR code that opens your website or WhatsApp'],
   },
   {
     id: 'poster', style: 'flat', name: 'Poster or flyer', category: 'Labels and print', image: '/photos/poster-sm.webp',
@@ -104,7 +108,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 18, 24), s('Back', 18, 24)],
     sizes: ['A5 (5.8 × 8.3 in)', 'A4 (8.3 × 11.7 in)', '18 × 24 in', 'Custom size'],
     materials: ['Gloss art paper', 'Matte art paper'],
-    methods: ['Offset printing', 'Digital printing'], minQty: '100',
+    methods: ['Offset printing', 'Digital printing'], minQty: '100', gallery: ['/photos/poster.webp'], details: ['Posters, flyers and leaflets in any size', 'Gloss or matte art paper', 'Sharp text and rich colour', 'Folded or flat'],
   },
   {
     id: 't-shirt', style: 'apparel', name: 'T-shirt', category: 'Apparel', image: '/photos/tshirt-sm.webp',
@@ -112,7 +116,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 12, 14), s('Back', 12, 14), s('Left sleeve', 3.5, 3.5), s('Right sleeve', 3.5, 3.5)],
     sizes: ['S–XL', 'S–3XL', 'Kids sizes'],
     materials: ['White cotton', 'Black cotton', 'Heather grey cotton'],
-    methods: ['DTF printing', 'Screen printing'], minQty: '25',
+    methods: ['DTF printing', 'Screen printing'], minQty: '25', gallery: ['/photos/tshirt.webp', '/photos/tees.webp'], details: ['Soft cotton tees', 'DTF transfers for full colour, screen printing for bold spot colours', 'Front, back and sleeve prints', 'Sizes for adults and kids'],
   },
   {
     id: 'tote-bag', style: 'flat', name: 'Tote bag', category: 'Apparel', image: '/photos/tote-sm.webp',
@@ -120,7 +124,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 12, 12), s('Back', 12, 12)],
     sizes: ['15 × 16 in (print 12 × 12 in)', '14 × 14 in (print 11 × 11 in)'],
     materials: ['Natural canvas', 'Black canvas'],
-    methods: ['DTF printing', 'Screen printing'], minQty: '50',
+    methods: ['DTF printing', 'Screen printing'], minQty: '50', gallery: ['/photos/tote.webp'], details: ['Canvas tote bags for retail and events', 'DTF or screen printing', 'Front and back prints', 'Natural or black canvas'],
   },
 ];
 
