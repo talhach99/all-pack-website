@@ -229,7 +229,7 @@ ACTION TAGS (always end your reply with one to three of these, each on its own l
 [[studio]]  show a "Design online" button
 [[whatsapp]]  show WhatsApp buttons (use when they ask for a person, a call or urgent help)
 [[page:/path|Short label]]  link to a page listed above, e.g. [[page:/finishes|See finishes]] (only use paths shown above)
-[[suggest:short follow-up question]]  up to 3 short questions the customer might ask next, written as the customer
+[[suggest:short follow-up question]]  up to 3 short questions the CUSTOMER might tap next, in the customer's voice, e.g. [[suggest:Do you offer foil stamping?]] or [[suggest:Can I get a sample first?]] (never ask the customer for details here)
 
 The visitor is currently on page: ${page || '/'}.`;
 }
@@ -298,7 +298,8 @@ export function buildInstant(site: Site): Instant[] {
 export function fillSuggestions(own: string[], found: Chunk[], instant: Instant[], asked: string[]): string[] {
   const askedN = new Set(asked.map(a => a.toLowerCase().trim()).filter(Boolean));
   const ok = (q: string) => q.length <= 70 && q.endsWith('?') && !askedN.has(q.toLowerCase().trim());
-  const out = own.filter(s => !askedN.has(s.toLowerCase().trim())).slice(0, 3);
+  // Keep only questions a customer would tap ("Do you…", "Can I…"), not the assistant's own questions ("What is your size?").
+  const out = own.filter(s => !askedN.has(s.toLowerCase().trim()) && !/\byour\b|\byou need\b|\byou have\b|\bdo you prefer\b/i.test(s)).slice(0, 3);
   const related = found.filter(c => /^(faq|fact|artfaq):/.test(c.id)).map(c => c.title);
   const general = instant.slice(4).map(i => i.q).sort(() => Math.random() - 0.5);
   for (const q of [...related, ...general]) {
