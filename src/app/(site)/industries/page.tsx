@@ -17,15 +17,15 @@ export default async function IndustriesPage() {
       <section className="px-5 pb-10 pt-16 sm:pt-24">
         <div className="mx-auto max-w-[1200px]">
           <div className="mb-11 flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-[600px]"><span className="ap-kicker">Industries</span><h2 className="mt-3 text-[32px] leading-[1.05] sm:text-[42px]">Built for the industry you&apos;re in</h2></div>
+            <div className="max-w-[600px]"><span className="ap-kicker">Industries</span><h2 className="mt-3 text-[32px] leading-[1.05] sm:text-[38px]">Built for the industry you&apos;re in</h2></div>
             <p className="max-w-[380px] text-[16px] leading-[1.65] text-[#5C6272]">Every category has its own requirements. We design them into your packaging from the first sample.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {INDUSTRIES.map(i => (
-              <a key={i.id} href={`#${i.id}`} className="ap-card ap-lift ap-rv flex flex-col overflow-hidden rounded-[20px] border border-[#E7E2D8] bg-white">
+              <a key={i.id} href={`#${i.id}`} className="ap-card ap-lift ap-rv flex flex-col overflow-hidden rounded-[20px] border border-[#E8E6E1] bg-white">
                 <div className="h-[230px] overflow-hidden" style={{ background: i.bg }}><img src={i.src} alt={`${i.name} packaging by ALL PACK`} width={600} height={460} loading="lazy" className={`ap-img h-full w-full ${i.fit === 'contain' ? 'object-contain p-6' : 'object-cover'}`} /></div>
                 <div className="flex flex-col gap-2 p-6">
-                  <div className="flex items-center justify-between gap-3"><h3 className="text-[20px]">{i.name}</h3><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#F4F1EB] text-[#2B43F0]">→</span></div>
+                  <div className="flex items-center justify-between gap-3"><h3 className="text-[20px]">{i.name}</h3><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#F7F7F5] text-[#2B43F0]">→</span></div>
                   <p className="text-[14px] leading-[1.6] text-[#5C6272]">{i.desc}</p>
                 </div>
               </a>
@@ -37,7 +37,7 @@ export default async function IndustriesPage() {
       <section className="px-5 pb-20 sm:pb-24 pt-10">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
           {INDUSTRIES.map((i, k) => (
-            <div key={i.id} id={i.id} className={`ap-rv flex scroll-mt-28 flex-wrap overflow-hidden rounded-[28px] bg-[#F4F1EB] ${k % 2 ? 'flex-row-reverse' : ''}`}>
+            <div key={i.id} id={i.id} className={`ap-rv flex scroll-mt-28 flex-wrap overflow-hidden rounded-[28px] bg-[#F7F7F5] ${k % 2 ? 'flex-row-reverse' : ''}`}>
               <div className="flex min-h-[340px] flex-[1_1_420px] items-center justify-center overflow-hidden" style={{ background: i.bg }}><img src={i.src} alt={`${i.name} packaging by ALL PACK`} width={700} height={520} loading="lazy" className={`h-full max-h-[460px] w-full ${i.fit === 'contain' ? 'object-contain p-8' : 'object-cover'}`} /></div>
               <div className="flex flex-[1_1_420px] flex-col justify-center gap-4 p-8 sm:p-14">
                 <span className="ap-kicker">{i.kicker}</span>

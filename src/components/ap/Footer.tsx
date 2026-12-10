@@ -13,20 +13,20 @@ export async function Footer() {
   const { company, links, copy } = await getSite();
   const wa = links.whatsappLink();
   return (
-    <footer className="ap border-t border-[#E3DED3] bg-[#F4F1EB] pb-8 pt-16">
+    <footer className="ap border-t border-[#E6E3DD] bg-[#F7F7F5] pb-8 pt-16">
       <div className="ap-wrap grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
         <div className="flex flex-col gap-3">
           <img src={copy['site.logoDark']} alt={company.name} width={160} height={48} className="h-10 w-auto self-start" />
-          <p className="max-w-[270px] text-[14px] leading-[1.7] text-[#5C574C]">{company.tagline}. Custom packaging, offset and DTF printing, from sample to full production.</p>
-          <div className="mt-1 flex flex-col items-start gap-1.5 text-[14px] text-[#5C574C]">
+          <p className="max-w-[270px] text-[14px] leading-[1.7] text-[#4A4D55]">{company.tagline}. Custom packaging, offset and DTF printing, from sample to full production.</p>
+          <div className="mt-1 flex flex-col items-start gap-1.5 text-[14px] text-[#4A4D55]">
             <a href={links.emailLink()} className="ap-ul">{company.email}</a>
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-ul">Chat on WhatsApp</a>}
           </div>
         </div>
         {COLS.map(c => (
           <div key={c.h} className="flex flex-col gap-2.5">
-            <span className="text-[14px] font-extrabold">{c.h}</span>
-            {c.links.map(([t, h]) => <Link key={t} href={h} className="ap-ul self-start text-[14px] text-[#5C574C] hover:text-[#0B0D12]">{t}</Link>)}
+            <span className="text-[14px] font-bold">{c.h}</span>
+            {c.links.map(([t, h]) => <Link key={t} href={h} className="ap-ul self-start text-[14px] text-[#4A4D55] hover:text-[#0B0D12]">{t}</Link>)}
           </div>
         ))}
       </div>
@@ -43,7 +43,7 @@ export async function Footer() {
           <span>Powered by <strong>GetServices.ai</strong></span>
         </a>
       </div>
-      <div className="ap-wrap mt-6 flex flex-wrap justify-between gap-3 border-t border-[#E3DED3] pt-6 text-[13px] text-[#5C574C]">
+      <div className="ap-wrap mt-6 flex flex-wrap justify-between gap-3 border-t border-[#E6E3DD] pt-6 text-[13px] text-[#4A4D55]">
         <span>© {new Date().getFullYear()} {company.name}. All rights reserved.</span>
         <span className="flex gap-4"><Link href="/privacy" className="ap-ul">Privacy</Link><Link href="/terms" className="ap-ul">Terms</Link><Link href="/shipping" className="ap-ul">Shipping</Link></span>
       </div>

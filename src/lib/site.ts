@@ -72,6 +72,8 @@ export function buildSite(o: Overrides): Site {
   if (c.heroSlides && c.heroSlides.some(sl => OLD_SLIDE.test(sl.image))) delete c.heroSlides;
   // Dec 2026 homepage redesign: the old Pouches / DTF / Offset rows ("01 · …") were replaced by the four tabs.
   if (c.printRows && c.printRows.some(r => /^\d\d\s·/.test(r.kicker))) delete c.printRows;
+  // Dec 2026: Why choose us became picture rows; old saved items without pictures fall back to the new defaults.
+  if (c.benefits && !c.benefits.some(b => b.image)) delete c.benefits;
   for (const k of ['homeFaqs', 'howFaqs', 'steps', 'benefits'] as const) if (c[k] && !keepSaved(c[k])) delete c[k];
   const copy: Record<string, string> = { ...COPY_DEFAULTS };
   for (const [k, v] of Object.entries(o.copy ?? {})) if (k in copy && typeof v === 'string' && v.trim() !== '' && keepSaved(v)) copy[k] = v;

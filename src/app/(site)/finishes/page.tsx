@@ -23,16 +23,16 @@ export default async function FinishesPage() {
           <div className="mb-10 max-w-[720px]"><span className="ap-kicker">All finishes</span><h2 className="mt-3 text-[32px] leading-[1.05] sm:text-[40px]">Coatings and effects</h2><p className="mt-3.5 text-[17px] leading-[1.6] text-[#5C6272]">Every finish is applied in-house and checked against your approved proof.</p></div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FINISHES.map(f => (
-              <div key={f.name} className="ap-lift flex flex-col overflow-hidden rounded-[20px] border border-[#E7E2D8] bg-white">
-                <div className="flex h-[150px] items-center justify-center" style={{ background: f.face }}><span className="text-[20px] font-extrabold" style={{ color: f.ink, textShadow: f.shadow }}>ALL PACK</span></div>
-                <div className="flex flex-col gap-2 p-5"><div className="flex items-baseline justify-between"><h3 className="text-[18px]">{f.name}</h3><span className="text-[14px] font-extrabold text-[#2B43F0]">{f.cost}</span></div><p className="text-[14px] leading-[1.55] text-[#5C6272]">{f.desc}</p><p className="text-[13px] text-[#8A93A8]">Best for: {f.best}</p></div>
+              <div key={f.name} className="ap-lift flex flex-col overflow-hidden rounded-[20px] border border-[#E8E6E1] bg-white">
+                <div className="flex h-[150px] items-center justify-center" style={{ background: f.face }}><span className="text-[20px] font-bold" style={{ color: f.ink, textShadow: f.shadow }}>ALL PACK</span></div>
+                <div className="flex flex-col gap-2 p-5"><div className="flex items-baseline justify-between"><h3 className="text-[18px]">{f.name}</h3><span className="text-[14px] font-bold text-[#2B43F0]">{f.cost}</span></div><p className="text-[14px] leading-[1.55] text-[#5C6272]">{f.desc}</p><p className="text-[13px] text-[#8A93A8]">Best for: {f.best}</p></div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="materials" className="scroll-mt-24 bg-[#F4F1EB] px-5 py-20 sm:py-24">
+      <section id="materials" className="scroll-mt-24 bg-[#F7F7F5] px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto max-w-[1200px]">
           <div className="mb-10 max-w-[720px]"><span className="ap-kicker">Materials</span><h2 className="mt-3 text-[32px] leading-[1.05] sm:text-[40px]">Choose your board and film</h2><p className="mt-3.5 text-[17px] leading-[1.6] text-[#5C6272]">The right material protects your product and sets the tone for your brand.</p></div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -50,13 +50,13 @@ export default async function FinishesPage() {
         <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap gap-12">
           <div className="flex-[1_1_440px]">
             <span className="ap-kicker">Print methods</span><h2 className="mb-8 mt-3 text-[32px] leading-[1.05] sm:text-[40px]">How we print</h2>
-            <div className="border-t border-[#E7E2D8]">
-              {METHODS.map((m, k) => <div key={m.name} className="flex gap-5 border-b border-[#E7E2D8] py-5"><span className="pt-1 text-[13px] font-extrabold text-[#2B43F0]">0{k + 1}</span><div><h3 className="text-[19px]">{m.name}</h3><p className="mt-1 text-[15px] leading-[1.6] text-[#5C6272]">{m.text}</p></div></div>)}
+            <div className="border-t border-[#E8E6E1]">
+              {METHODS.map((m, k) => <div key={m.name} className="flex gap-5 border-b border-[#E8E6E1] py-5"><span className="pt-1 text-[13px] font-bold text-[#2B43F0]">0{k + 1}</span><div><h3 className="text-[19px]">{m.name}</h3><p className="mt-1 text-[15px] leading-[1.6] text-[#5C6272]">{m.text}</p></div></div>)}
             </div>
           </div>
-          <div className="flex-[1_1_440px] rounded-3xl bg-[#EEE9DF] p-8 sm:p-10">
+          <div className="flex-[1_1_440px] rounded-3xl bg-[#F1EFEB] p-8 sm:p-10">
             <span className="ap-kicker">Quick guide</span><h3 className="mb-6 mt-3 text-[30px]">Which finish should I choose?</h3>
-            <div className="flex flex-col gap-3.5">{FINISH_GUIDE.map(([q, a]) => <div key={q} className="flex flex-wrap justify-between gap-4 rounded-[14px] bg-white px-4 py-4"><span className="text-[15px] font-semibold text-[#4A5060]">{q}</span><span className="text-[15px] font-extrabold">{a}</span></div>)}</div>
+            <div className="flex flex-col gap-3.5">{FINISH_GUIDE.map(([q, a]) => <div key={q} className="flex flex-wrap justify-between gap-4 rounded-[14px] bg-white px-4 py-4"><span className="text-[15px] font-semibold text-[#4A5060]">{q}</span><span className="text-[15px] font-bold">{a}</span></div>)}</div>
           </div>
         </div>
       </section>

@@ -68,7 +68,7 @@ function BlockView({ b }: { b: Block }) {
     </div>
   );
   return (
-    <figure className="my-10 overflow-hidden rounded-3xl border border-line bg-[#F4F1EB]">
+    <figure className="my-10 overflow-hidden rounded-3xl border border-line bg-[#F7F7F5]">
       <div className="relative aspect-[16/10]"><img src={b.img.src} alt={b.img.alt} width={b.img.width} height={b.img.height} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-6 sm:p-10" /></div>
       <figcaption className="border-t border-line bg-white px-5 py-3 text-[14px] leading-snug text-muted">{b.img.caption}</figcaption>
     </figure>
@@ -127,16 +127,16 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   return (
     <main className="ap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
-      <header className="bg-[#F4F1EB] px-5 pb-14 pt-10 sm:pb-20 sm:pt-16">
+      <header className="bg-[#F7F7F5] px-5 pb-14 pt-10 sm:pb-20 sm:pt-16">
         <div className="mx-auto max-w-[880px] text-center">
           <nav aria-label="Breadcrumb" className="ap-rise flex flex-wrap items-center justify-center gap-1.5 text-[14px] text-[#6E685C]">
             <Link href="/" className="ap-ul">Home</Link><span aria-hidden="true">/</span>
             <Link href="/blog" className="ap-ul">Blog</Link><span aria-hidden="true">/</span>
             <span aria-current="page" className="text-[#0B0D12]">{a.category}</span>
           </nav>
-          <span className="ap-rise mt-7 inline-flex items-center gap-2 rounded-full border border-[#D9D3C5] bg-white px-4 py-1.5 text-[12px] font-extrabold uppercase tracking-[.14em] text-[#0A208C]">{a.category}</span>
-          <h1 className="ap-rise ap-d1 mx-auto mt-5 max-w-[860px] text-[34px] leading-[1.08] tracking-[-.035em] sm:text-[42px] lg:text-[56px]">{a.title}</h1>
-          <p className="ap-rise ap-d2 mx-auto mt-5 max-w-[680px] text-[17px] leading-[1.6] text-[#4F4A40] sm:text-[17px]">{a.excerpt}</p>
+          <span className="ap-rise mt-7 inline-flex items-center gap-2 rounded-full border border-[#D9D3C5] bg-white px-4 py-1.5 text-[12px] font-bold uppercase tracking-[.14em] text-[#0A208C]">{a.category}</span>
+          <h1 className="ap-rise ap-d1 mx-auto mt-5 max-w-[860px] text-[34px] leading-[1.08] tracking-[-.035em] sm:text-[38px] lg:text-[56px]">{a.title}</h1>
+          <p className="ap-rise ap-d2 mx-auto mt-5 max-w-[680px] text-[17px] leading-[1.6] text-[#4A4D55] sm:text-[17px]">{a.excerpt}</p>
           <div className="ap-rise ap-d3 mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[14px] text-[#6E685C]">
             <span className="font-semibold text-[#0B0D12]">By the {COMPANY.name} Packaging Team</span>
             <span className="inline-flex items-center gap-1.5"><Clock size={15} strokeWidth={1.8} /> {mins} min read</span>
@@ -153,7 +153,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <div className="mx-auto mt-12 grid max-w-[1120px] gap-12 pb-24 lg:mt-16 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-16">
           <aside className="hidden lg:block">
             <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1 [scrollbar-width:thin]">
-              <p className="mb-4 text-[12px] font-extrabold uppercase tracking-[.14em] text-[#0A208C]">On this page</p>
+              <p className="mb-4 text-[12px] font-bold uppercase tracking-[.14em] text-[#0A208C]">On this page</p>
               <ArticleToc items={toc} />
               <div className="mt-8 rounded-2xl bg-[#0E1440] p-5 text-white">
                 <p className="text-[15px] font-bold leading-snug">Need a quotation?</p>
@@ -165,7 +165,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
           <article className="min-w-0 max-w-[740px]">
             <aside id="short-answer" aria-label="Short answer" className="rounded-2xl border-l-4 border-[#2B43F0] bg-[#F5F7FA] p-6 sm:p-7">
-              <p className="text-[12px] font-extrabold uppercase tracking-[.14em] text-[#2B43F0]">Short answer</p>
+              <p className="text-[12px] font-bold uppercase tracking-[.14em] text-[#2B43F0]">Short answer</p>
               <p className="mt-2 text-[18px] font-medium leading-[1.6] text-[#10142E]">{a.summary}</p>
             </aside>
 
@@ -194,8 +194,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                   </section>
                   {si === mid - 1 && (
                     <aside className="not-prose my-12 overflow-hidden rounded-3xl bg-[#0E1440] p-7 text-white sm:p-9">
-                      <p className="text-[12px] font-extrabold uppercase tracking-[.14em] text-[#7FD3F0]">Talk to a packaging specialist</p>
-                      <p className="mt-3 text-[24px] font-extrabold leading-tight tracking-[-.02em] text-white">Get an itemized quotation for your exact box.</p>
+                      <p className="text-[12px] font-bold uppercase tracking-[.14em] text-[#7FD3F0]">Talk to a packaging specialist</p>
+                      <p className="mt-3 text-[24px] font-bold leading-tight tracking-[-.02em] text-white">Get an itemized quotation for your exact box.</p>
                       <p className="mt-2 text-[15px] leading-relaxed text-white/70">Send your product size, quantity and finishes. We reply with a structure, board and finish recommendation, plus price and lead time in writing. {office}.</p>
                       <div className="mt-6 flex flex-wrap gap-3">
                         {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-btn ap-blue"><WhatsAppIcon size={18} /> Request a quote</a>}
@@ -214,10 +214,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               </section>
             )}
 
-            <div className="mt-16 rounded-3xl border border-line bg-[#F4F1EB] p-8 sm:p-10">
-              <p className="text-[12px] font-extrabold uppercase tracking-[.14em] text-[#0A208C]">ALL PACK · The Packaging Experts</p>
+            <div className="mt-16 rounded-3xl border border-line bg-[#F7F7F5] p-8 sm:p-10">
+              <p className="text-[12px] font-bold uppercase tracking-[.14em] text-[#0A208C]">ALL PACK · The Packaging Experts</p>
               <h2 className="mt-3 text-[26px] sm:text-[30px]">Ready to plan your packaging?</h2>
-              <p className="mt-2 max-w-[560px] text-[16px] leading-relaxed text-[#4F4A40]">Tell us about your product and we will recommend a structure, board and finish, then confirm the price and lead time in writing. Every order starts with a free digital proof.</p>
+              <p className="mt-2 max-w-[560px] text-[16px] leading-relaxed text-[#4A4D55]">Tell us about your product and we will recommend a structure, board and finish, then confirm the price and lead time in writing. Every order starts with a free digital proof.</p>
               {ctaButtons}
             </div>
 
@@ -228,7 +228,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                   {related.map(r => (
                     <li key={r.slug}>
                       <Link href={`/blog/${r.slug}`} className="ap-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white">
-                        <div className="relative aspect-[16/9] border-b border-line bg-[#F4F1EB]"><img src={r.hero.src} alt="" width={r.hero.width} height={r.hero.height} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full ${r.hero.cover ? 'object-cover' : 'object-contain p-5'}`} /></div>
+                        <div className="relative aspect-[16/9] border-b border-line bg-[#F7F7F5]"><img src={r.hero.src} alt="" width={r.hero.width} height={r.hero.height} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full ${r.hero.cover ? 'object-cover' : 'object-contain p-5'}`} /></div>
                         <div className="flex flex-1 flex-col p-5">
                           <p className="text-[12px] font-bold uppercase tracking-[.1em] text-[#6E685C]">{r.category} · {readMinutes(r)} min read</p>
                           <p className="mt-2 flex-1 text-[17px] font-bold leading-snug group-hover:text-[#2B43F0]">{r.title}</p>

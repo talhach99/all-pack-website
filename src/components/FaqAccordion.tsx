@@ -8,11 +8,11 @@ export function FaqAccordion({ faqs, limit }: { faqs: Faq[]; limit?: number; dar
   const [open, setOpen] = useState<number | null>(0);
   const list = limit ? faqs.slice(0, limit) : faqs;
   return (
-    <div className="border-t border-[#E7E2D8]">
+    <div className="border-t border-[#E8E6E1]">
       {list.map((item, i) => {
         const on = open === i;
         return (
-          <div key={item.q} className="border-b border-[#E7E2D8]">
+          <div key={item.q} className="border-b border-[#E8E6E1]">
             <h3>
               <button type="button" aria-expanded={on} aria-controls={`faq-${i}`} id={`faq-q-${i}`} onClick={() => setOpen(v => (v === i ? null : i))} className="flex min-h-[68px] w-full items-center justify-between gap-4 py-4 text-left">
                 <span className="text-[17px] font-bold leading-snug sm:text-[16px]">{item.q}</span>

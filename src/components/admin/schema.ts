@@ -43,11 +43,13 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
   },
   {
-    key: 'benefits', title: 'Homepage: why brands choose us', itemName: 'reason', titleOf: 'title',
-    intro: 'The four columns under “Why brands choose ALL PACK” on the homepage.',
+    key: 'benefits', title: 'Homepage: why brands choose us', itemName: 'row', titleOf: 'title',
+    intro: 'The picture-and-text rows under “Why brands choose ALL PACK” on the homepage. Pictures alternate left and right.',
     fields: [
-      { k: 'title', label: 'Title', t: 'text' },
+      { k: 'title', label: 'Heading', t: 'text' },
       { k: 'text', label: 'Text', t: 'long' },
+      { k: 'points', label: 'Bullet points (one per line)', t: 'long' },
+      { k: 'image', label: 'Picture', t: 'image', hint: imageHint },
     ],
   },
   {

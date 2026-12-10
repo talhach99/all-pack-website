@@ -23,7 +23,7 @@ export function Header({ logo }: { logo: string }) {
   const active = (href: string) => href === '/' ? path === '/' : (path === href || path.startsWith(href + '/'));
   return (
     <>
-      <header className="ap sticky top-0 z-40 border-b border-[#E3DED3] bg-[#F4F1EB] lg:bg-[#F4F1EB]/[.92] lg:backdrop-blur-xl">
+      <header className="ap sticky top-0 z-40 border-b border-[#E6E3DD] bg-white lg:bg-white/[.94] lg:backdrop-blur-xl">
         <div className="ap-wrap flex h-[66px] items-center gap-7">
           <Link href="/" aria-label="ALL PACK home" className="shrink-0"><img src={logo} alt="ALL PACK — The Packaging Experts" width={150} height={46} className="h-[34px] w-auto" /></Link>
           <nav aria-label="Main" className="hidden flex-1 items-center gap-6 lg:flex">
@@ -33,7 +33,7 @@ export function Header({ logo }: { logo: string }) {
           </nav>
           <div className="ml-auto hidden items-center gap-4 lg:flex">
             <Link href="/contact" prefetch className={`ap-ul whitespace-nowrap text-[14px] font-semibold ${active('/contact') ? 'text-[#2B43F0]' : ''}`}>Contact</Link>
-            <Link href="/studio" className="ap-btn !hidden !min-h-[40px] whitespace-nowrap !rounded-full border border-[#D9D2C3] bg-white !px-5 text-[14px] hover:border-[#0A208C] min-[1100px]:!inline-flex">Design online</Link>
+            <Link href="/studio" className="ap-btn !hidden !min-h-[40px] whitespace-nowrap !rounded-full border border-[#DCD9D2] bg-white !px-5 text-[14px] hover:border-[#0A208C] min-[1100px]:!inline-flex">Design online</Link>
             <Link href="/contact" className="ap-btn ap-dark !min-h-[40px] whitespace-nowrap !rounded-full !px-5 text-[14px]">Get a quote</Link>
           </div>
           <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? 'Close menu' : 'Open menu'} className="ml-auto grid h-11 w-11 place-items-center rounded-full border border-[#E0E3EA] lg:hidden">
@@ -41,13 +41,13 @@ export function Header({ logo }: { logo: string }) {
           </button>
         </div>
         {open && (
-          <nav id="mobile-nav" aria-label="Mobile" className="border-t border-[#E3DED3] bg-[#F4F1EB] px-5 pb-8 pt-4 lg:hidden">
+          <nav id="mobile-nav" aria-label="Mobile" className="border-t border-[#E6E3DD] bg-white px-5 pb-8 pt-4 lg:hidden">
             <ul className="grid gap-1">
               {[...NAV, { text: 'About', href: '/about' }, { text: 'Contact', href: '/contact' }].map(n => (
-                <li key={n.href}><Link href={n.href} className="block rounded-xl px-3 py-3 text-[17px] font-semibold hover:bg-[#EAE5DA]">{n.text}</Link></li>
+                <li key={n.href}><Link href={n.href} className="block rounded-xl px-3 py-3 text-[17px] font-semibold hover:bg-[#EFEDE8]">{n.text}</Link></li>
               ))}
             </ul>
-            <Link href="/studio" className="ap-btn mt-4 w-full border border-[#D9D2C3] bg-white">Design online</Link>
+            <Link href="/studio" className="ap-btn mt-4 w-full border border-[#DCD9D2] bg-white">Design online</Link>
             <Link href="/contact" className="ap-btn ap-dark mt-3 w-full">Get a quote</Link>
           </nav>
         )}

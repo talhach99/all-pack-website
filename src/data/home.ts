@@ -18,12 +18,12 @@ export const HERO_SLIDES: HeroSlide[] = [
   { kicker: 'DTF printing', title: 'Your artwork, on everything they wear.', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps. Soft to the touch, sharp at the edges and built to last wash after wash.', cta: 'See DTF printing', href: '/products#apparel', image: '/photos/hero-dtf.webp', srcSet: '/photos/hero-dtf-md.webp 900w, /photos/hero-dtf.webp 1400w', alt: 'Man holding up a DTF-printed tee with more printed shirts laid out in front of him', bg: '#DDE3D6', tab: 'DTF printing' },
 ];
 
-export type Benefit = { title: string; text: string; icon?: string };
+/** Homepage "Why brands choose ALL PACK": alternating picture-and-text rows. `points` = one bullet per line. */
+export type Benefit = { title: string; text: string; image?: string; points?: string; icon?: string };
 export const BENEFITS: Benefit[] = [
-  { title: 'Made to your spec', text: 'Every structure starts from your product, so it fits and protects.' },
-  { title: 'Proof before print', text: 'A free digital proof, and a physical sample when you need one.' },
-  { title: 'One dedicated contact', text: 'Straight answers on price and timing, from brief to delivery.' },
-  { title: 'Clear dates', text: 'Lead times agreed in writing, with tracking on every order.' },
+  { title: 'Made around your product', image: '/photos/hero-cosmetic-v3-md.webp', text: 'Every structure starts from your product, its size, weight and how it ships, so the box fits, protects and presents it the way your brand deserves.', points: 'Any size, board and finish\nStructural advice before anything is printed\nInserts and windows designed to fit' },
+  { title: 'Proof before anything prints', image: '/photos/hero-offset-md.webp', text: 'You see exactly what you will receive before production starts. Nothing goes to print until you approve it.', points: 'A free digital proof on your dieline\nA physical sample when you need one\nEvery order inspected before dispatch' },
+  { title: 'One partner, from sample to scale', image: '/photos/hero-dtf-md.webp', text: 'Packaging, offset print and DTF apparel handled by one team, with one dedicated contact and dates agreed in writing.', points: 'One contact from quote to delivery\nClear lead times on every quote\nTracking on every shipment' },
 ];
 
 export type PrintCard = { name: string; src: string; desc?: string; fit: 'cover' | 'contain' };

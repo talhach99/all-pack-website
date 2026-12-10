@@ -32,22 +32,22 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-[#F4F1EB] px-5 py-20 sm:py-24">
+      <section className="bg-[#F7F7F5] px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto max-w-[1200px]">
           <span className="ap-kicker">What we stand for</span><h2 className="mb-10 mt-3 text-[32px] leading-[1.05] sm:text-[40px]">How we work</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {VALUES.map((v, k) => <div key={v.t} className="ap-lift flex flex-col gap-2.5 rounded-[20px] bg-white p-7"><span className="text-[13px] font-extrabold text-[#2B43F0]">0{k + 1}</span><h3 className="text-[20px]">{v.t}</h3><p className="text-[15px] leading-[1.6] text-[#5C6272]">{v.d}</p></div>)}
+            {VALUES.map((v, k) => <div key={v.t} className="ap-lift flex flex-col gap-2.5 rounded-[20px] bg-white p-7"><span className="text-[13px] font-bold text-[#2B43F0]">0{k + 1}</span><h3 className="text-[20px]">{v.t}</h3><p className="text-[15px] leading-[1.6] text-[#5C6272]">{v.d}</p></div>)}
           </div>
         </div>
       </section>
 
       <section className="px-5 py-20 sm:py-24">
-        <dl className="ap-rv mx-auto grid max-w-[1200px] gap-px overflow-hidden rounded-[20px] border border-[#E7E2D8] bg-[#E7E2D8] sm:grid-cols-2 lg:grid-cols-4">
-          {[['25+', 'Years in printing and packaging'], ['ISO 9001', 'Certified quality management'], ['Halal', 'Certified for food and pharma'], ['In-house', 'Printing, finishing and converting']].map(([k, v]) => <div key={k} className="bg-white p-8"><dd className="text-[40px] font-extrabold tracking-tight">{k}</dd><dt className="mt-1 text-[15px] text-[#5C6272]">{v}</dt></div>)}
+        <dl className="ap-rv mx-auto grid max-w-[1200px] gap-px overflow-hidden rounded-[20px] border border-[#E8E6E1] bg-[#E8E6E1] sm:grid-cols-2 lg:grid-cols-4">
+          {[['25+', 'Years in printing and packaging'], ['ISO 9001', 'Certified quality management'], ['Halal', 'Certified for food and pharma'], ['In-house', 'Printing, finishing and converting']].map(([k, v]) => <div key={k} className="bg-white p-8"><dd className="text-[40px] font-bold tracking-tight">{k}</dd><dt className="mt-1 text-[15px] text-[#5C6272]">{v}</dt></div>)}
         </dl>
         <div className="mx-auto mt-16 max-w-[1200px]">
           <p className="mb-6 text-center text-[15px] font-bold text-[#5C6272]">Trusted by pharmaceutical, healthcare and food brands</p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">{logos.map(c => <div key={c.name} className="grid h-20 place-items-center rounded-2xl border border-[#ECE7DD] bg-white p-3"><img src={c.logo} alt={c.name} width={120} height={48} loading="lazy" className="max-h-12 w-auto object-contain" /></div>)}</div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">{logos.map(c => <div key={c.name} className="grid h-20 place-items-center rounded-2xl border border-[#EEECE8] bg-white p-3"><img src={c.logo} alt={c.name} width={120} height={48} loading="lazy" className="max-h-12 w-auto object-contain" /></div>)}</div>
         </div>
       </section>
 
