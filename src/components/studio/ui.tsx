@@ -1,6 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Pipette, Plus } from 'lucide-react';
 import { STUDIO_COLORS } from '@/data/studio';
 
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(' ');
@@ -42,24 +42,119 @@ export function Slider({ label, value, min, max, step = 1, unit = '', onChange, 
   );
 }
 
+const HEX6 = /^#[0-9a-f]{6}$/i;
+const hexToRgb = (h: string) => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgbToHex = (r: number, g: number, b: number) => '#' + [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+function rgbToHsv(r: number, g: number, b: number) {
+  r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, mx ? d / mx : 0, mx];
+}
+function hsvToHex(h: number, s: number, v: number) {
+  const f = (n: number) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return rgbToHex(f(5) * 255, f(3) * 255, f(1) * 255);
+}
+const RECENT_KEY = 'ap-studio-recent-colors';
+const readRecent = (): string[] => { try { const a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => HEX6.test(x)).slice(0, 10) : []; } catch { return []; } };
+const pushRecent = (c: string) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify([c, ...readRecent().filter(x => x !== c)].slice(0, 10))); } catch { /* storage unavailable */ } };
+
+/** Full colour picker: shade square, hue bar, hex / RGB / CMYK fields, eyedropper and recent colours. */
+export function ColorPicker({ value, onChange }: { value: string; onChange: (c: string) => void }) {
+  const start = HEX6.test(value) ? value.toUpperCase() : '#2B43F0';
+  const [hsv, setHsv] = useState(() => rgbToHsv(...(hexToRgb(start) as [number, number, number])));
+  const [hex, setHex] = useState(start);
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => setRecent(readRecent()), []);
+  useEffect(() => {
+    if (HEX6.test(value) && value.toUpperCase() !== hsvToHex(hsv[0], hsv[1], hsv[2])) { setHsv(rgbToHsv(...(hexToRgb(value) as [number, number, number]))); setHex(value.toUpperCase()); }
+  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  const emit = (c: string, save = false) => { setHex(c); onChange(c); if (save) { pushRecent(c); setRecent(readRecent()); } };
+  const setFromHsv = (h: number, s: number, v: number, save = false) => { setHsv([h, s, v]); emit(hsvToHex(h, s, v), save); };
+  const drag = (el: HTMLElement, fn: (x: number, y: number) => void, e: React.PointerEvent) => {
+    const go = (ev: PointerEvent | React.PointerEvent) => { const r = el.getBoundingClientRect(); fn(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height))); };
+    go(e); el.setPointerCapture(e.pointerId);
+    const mv = (ev: PointerEvent) => go(ev), up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); pushRecent(hsvToHex(hsvRef.current[0], hsvRef.current[1], hsvRef.current[2])); setRecent(readRecent()); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+  };
+  const hsvRef = useRef(hsv); hsvRef.current = hsv;
+  const [r, g, b] = hexToRgb(HEX6.test(hex) ? hex : start);
+  const k = 1 - Math.max(r, g, b) / 255, cmyk = [r, g, b].map(v => k >= 1 ? 0 : Math.round((1 - v / 255 - k) / (1 - k) * 100)).concat(Math.round(k * 100));
+  const fromCmyk = (i: number, n: number) => { const c = [...cmyk]; c[i] = Math.max(0, Math.min(100, n)); const K = c[3] / 100, out = rgbToHex(...(c.slice(0, 3).map(x => 255 * (1 - x / 100) * (1 - K)) as [number, number, number])); setHsv(rgbToHsv(...(hexToRgb(out) as [number, number, number]))); emit(out); };
+  const fromRgb = (i: number, n: number) => { const c = [r, g, b]; c[i] = Math.max(0, Math.min(255, n)); const out = rgbToHex(c[0], c[1], c[2]); setHsv(rgbToHsv(...(hexToRgb(out) as [number, number, number]))); emit(out); };
+  const eye = typeof window !== 'undefined' && 'EyeDropper' in window;
+  const pickScreen = async () => {
+    try { const res = await new (window as unknown as { EyeDropper: new () => { open: () => Promise<{ sRGBHex: string }> } }).EyeDropper().open(); const c = res.sRGBHex.startsWith('#') ? res.sRGBHex.toUpperCase() : rgbToHex(...((res.sRGBHex.match(/\d+/g) || []).map(Number) as [number, number, number])); setHsv(rgbToHsv(...(hexToRgb(c) as [number, number, number]))); emit(c, true); } catch { /* cancelled */ }
+  };
+  const field = 'h-9 w-full min-w-0 rounded-lg border border-[#E3E6EE] bg-white px-1.5 text-center text-[13px] font-semibold tabular-nums outline-none focus:border-[#2B43F0] focus:ring-2 focus:ring-[#2B43F0]/15';
+  return (
+    <div className="mt-3 rounded-xl border border-[#E6E8EF] bg-white p-3">
+      <div className="relative h-36 w-full cursor-crosshair touch-none overflow-hidden rounded-lg" style={{ background: `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${hsv[0]},100%,50%))` }}
+        onPointerDown={e => drag(e.currentTarget, (x, y) => setFromHsv(hsvRef.current[0], x, 1 - y), e)} role="slider" aria-label="Shade" aria-valuenow={Math.round(hsv[1] * 100)}>
+        <span className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,.35)]" style={{ left: `${hsv[1] * 100}%`, top: `${(1 - hsv[2]) * 100}%`, background: hex }} />
+      </div>
+      <div className="mt-3 flex items-center gap-2">
+        <div className="relative h-3.5 flex-1 cursor-pointer touch-none rounded-full" style={{ background: 'linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)' }}
+          onPointerDown={e => drag(e.currentTarget, x => setFromHsv(x * 359.9, hsvRef.current[1], hsvRef.current[2]), e)} role="slider" aria-label="Hue" aria-valuenow={Math.round(hsv[0])}>
+          <span className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,.35)]" style={{ left: `${hsv[0] / 3.6}%`, background: `hsl(${hsv[0]},100%,50%)` }} />
+        </div>
+        {eye && (
+          <button type="button" onClick={pickScreen} title="Pick a colour from your screen (e.g. from your logo)" aria-label="Pick a colour from the screen" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E3E6EE] text-[#374151] hover:border-[#2B43F0]">
+            <Pipette size={16} />
+          </button>
+        )}
+      </div>
+      <div className="mt-3 grid grid-cols-[1.4fr_repeat(3,1fr)] gap-1.5 text-[10.5px] font-bold uppercase tracking-[.06em] text-[#6B7280]">
+        <span>Hex</span><span className="text-center">R</span><span className="text-center">G</span><span className="text-center">B</span>
+        <input aria-label="Hex colour code" className={cx(field, '!text-left uppercase')} value={hex} maxLength={7}
+          onChange={e => { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; setHex(v.toUpperCase()); if (HEX6.test(v)) { setHsv(rgbToHsv(...(hexToRgb(v) as [number, number, number]))); onChange(v.toUpperCase()); } }}
+          onBlur={() => { if (HEX6.test(hex)) { pushRecent(hex); setRecent(readRecent()); } else setHex(start); }} />
+        {[r, g, b].map((v, i) => <input key={i} aria-label={'RGB'[i]} inputMode="numeric" className={field} value={v} onChange={e => fromRgb(i, Number(e.target.value.replace(/\D/g, '')) || 0)} />)}
+      </div>
+      <div className="mt-2 grid grid-cols-4 gap-1.5 text-[10.5px] font-bold uppercase tracking-[.06em] text-[#6B7280]">
+        {['C', 'M', 'Y', 'K'].map(l => <span key={l} className="text-center">{l} %</span>)}
+        {cmyk.map((v, i) => <input key={i} aria-label={['Cyan', 'Magenta', 'Yellow', 'Black'][i] + ' percent'} inputMode="numeric" className={field} value={v} onChange={e => fromCmyk(i, Number(e.target.value.replace(/\D/g, '')) || 0)} />)}
+      </div>
+      <p className="mt-2 text-[11.5px] leading-snug text-[#6B7280]">Have a Pantone code? Type it in your request and we match it on press.</p>
+      {recent.length > 0 && (
+        <div className="mt-3">
+          <div className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[.06em] text-[#6B7280]">Recently used</div>
+          <div className="flex flex-wrap gap-1.5">
+            {recent.map(c => <button key={c} type="button" title={c} aria-label={`Colour ${c}`} onClick={() => { setHsv(rgbToHsv(...(hexToRgb(c) as [number, number, number]))); emit(c); }} className="h-6 w-6 rounded-full border border-black/10" style={{ background: c }} />)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Swatches({ value, onChange, extra = [], allowNone }: { value: string; onChange: (c: string) => void; extra?: string[]; allowNone?: boolean }) {
   const list = [...new Set([...extra, ...STUDIO_COLORS])].slice(0, 20);
+  const [open, setOpen] = useState(false);
+  const custom = HEX6.test(value) && !list.some(c => c.toLowerCase() === value.toLowerCase());
+  const ring = 'ring-2 ring-[#2B43F0] ring-offset-2';
   return (
-    <div className="flex flex-wrap gap-2">
-      {allowNone && (
-        <button type="button" title="No color" aria-label="No color" onClick={() => onChange('none')} className={cx('relative h-7 w-7 rounded-full border border-[#D6DAE3] bg-white', value === 'none' && 'ring-2 ring-[#2B43F0] ring-offset-2')}>
-          <span className="absolute left-1/2 top-1/2 h-[2px] w-6 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[#E5484D]" />
+    <div>
+      <div className="flex flex-wrap gap-2">
+        {allowNone && (
+          <button type="button" title="No color" aria-label="No color" onClick={() => onChange('none')} className={cx('relative h-7 w-7 rounded-full border border-[#D6DAE3] bg-white', value === 'none' && ring)}>
+            <span className="absolute left-1/2 top-1/2 h-[2px] w-6 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[#E5484D]" />
+          </button>
+        )}
+        {custom && <span title={value} aria-label={`Current colour ${value}`} className={cx('h-7 w-7 rounded-full border border-black/10', ring)} style={{ background: value }} />}
+        {list.map(c => (
+          <button key={c} type="button" title={c} aria-label={`Color ${c}`} onClick={() => onChange(c)}
+            className={cx('grid h-7 w-7 place-items-center rounded-full border border-black/10', value.toLowerCase() === c.toLowerCase() && ring)} style={{ background: c }}>
+            {value.toLowerCase() === c.toLowerCase() && <Check size={13} strokeWidth={3} className={c === '#FFFFFF' || c === '#F5F0E6' ? 'text-[#0B0D12]' : 'text-white'} />}
+          </button>
+        ))}
+        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} title="Any colour" aria-label="Choose any colour"
+          className={cx('relative h-7 w-7 rounded-full border border-black/10', open && ring)} style={{ background: 'conic-gradient(#ef4444,#f59e0b,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444)' }}>
+          <Plus size={13} strokeWidth={3} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/90 text-[#0B0D12]" />
         </button>
+      </div>
+      {open ? <ColorPicker value={value} onChange={onChange} /> : (
+        <button type="button" onClick={() => setOpen(true)} className="mt-2 text-[12.5px] font-semibold text-[#2B43F0] hover:underline">Choose any colour (hex, RGB, CMYK)</button>
       )}
-      {list.map(c => (
-        <button key={c} type="button" title={c} aria-label={`Color ${c}`} onClick={() => onChange(c)}
-          className={cx('grid h-7 w-7 place-items-center rounded-full border border-black/10', value.toLowerCase() === c.toLowerCase() && 'ring-2 ring-[#2B43F0] ring-offset-2')} style={{ background: c }}>
-          {value.toLowerCase() === c.toLowerCase() && <Check size={13} strokeWidth={3} className={c === '#FFFFFF' || c === '#F5F0E6' ? 'text-[#0B0D12]' : 'text-white'} />}
-        </button>
-      ))}
-      <label title="Any color" className="relative grid h-7 w-7 cursor-pointer place-items-center overflow-hidden rounded-full border border-black/10" style={{ background: 'conic-gradient(#ef4444,#f59e0b,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444)' }}>
-        <input type="color" aria-label="Pick any color" className="absolute inset-0 cursor-pointer opacity-0" value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'} onChange={e => onChange(e.target.value.toUpperCase())} />
-      </label>
     </div>
   );
 }
