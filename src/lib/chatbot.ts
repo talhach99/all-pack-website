@@ -224,7 +224,7 @@ HOW TO ANSWER:
 - Reply in the customer's language if they write in another language (for example Urdu or Roman Urdu).
 - When the customer is ready for a price, an order, a sample, or has given their requirements, offer the quote form.${rules ? `\n- Owner's instructions: ${rules}` : ''}
 
-ACTION TAGS (optional, each on its own line at the very end, after your answer):
+ACTION TAGS (always end your reply with one to three of these, each on its own line, after your answer; always include two or three [[suggest:...]] lines):
 [[quote]]  show the quote request form (use when they want a price, quote, order or sample, or after collecting requirements)
 [[studio]]  show a "Design online" button
 [[whatsapp]]  show WhatsApp buttons (use when they ask for a person, a call or urgent help)
@@ -293,14 +293,17 @@ export function buildInstant(site: Site): Instant[] {
   return out;
 }
 
-/** Up to three follow-up questions: the model's own, then FAQs related to what was just found, then general ones. */
+/** Up to three follow-up questions: the model's own, then questions related to what was just found
+ *  (FAQs and guide questions on the same topic), then a varied mix of general FAQs. */
 export function fillSuggestions(own: string[], found: Chunk[], instant: Instant[], asked: string[]): string[] {
-  const askedN = new Set(asked.map(a => a.toLowerCase().trim()));
+  const askedN = new Set(asked.map(a => a.toLowerCase().trim()).filter(Boolean));
+  const ok = (q: string) => q.length <= 70 && q.endsWith('?') && !askedN.has(q.toLowerCase().trim());
   const out = own.filter(s => !askedN.has(s.toLowerCase().trim())).slice(0, 3);
-  const related = found.filter(c => c.id.startsWith('faq:') || c.id.startsWith('fact:')).map(c => c.title);
-  for (const q of [...related, ...instant.slice(4).map(i => i.q)]) {
+  const related = found.filter(c => /^(faq|fact|artfaq):/.test(c.id)).map(c => c.title);
+  const general = instant.slice(4).map(i => i.q).sort(() => Math.random() - 0.5);
+  for (const q of [...related, ...general]) {
     if (out.length >= 3) break;
-    if (!askedN.has(q.toLowerCase().trim()) && !out.includes(q)) out.push(q);
+    if (ok(q) && !out.includes(q)) out.push(q);
   }
   return out;
 }

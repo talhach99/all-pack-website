@@ -1,5 +1,5 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { sameOrigin, clientIp, hashIp, throttle } from '@/lib/auth';
+import { sameOrigin, clientIp, hashIp } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { getSite } from '@/lib/site';
 import { DAILY_NEURON_LIMIT, MODELS, NEURONS_PER_ANSWER_GUESS, buildInstant, contentKey, extractText, fillSuggestions, getIndex, neuronsFor, parseReply, retrieve, roughTokens, systemPrompt, utcDay, wantsPerson, wantsQuote, type Action, type Model } from '@/lib/chatbot';
@@ -85,25 +85,31 @@ export async function POST(req: Request) {
     return json({ reply, actions: st ? [] : hit!.actions, suggestions: st ? instant.slice(4, 7).map(i => i.q) : hit!.suggestions, instant: true });
   }
 
-  // Per-visitor limits keep one person (or a bot) from using up the free daily allowance.
-  if (!(await throttle('chat', who, 25, 3600)) || !(await throttle('chat-day', who, 70, 86400))) {
-    return fallback('You have sent a lot of messages in a short time. To keep helping you, please leave your details below or message our team on WhatsApp.');
-  }
-
-  // 2. Same first question asked before (and site unchanged): answer from the cache, instantly and free.
+  // One round of database reads, all at once: visitor limits, answer cache and today's AI usage.
   const firstTurn = history.filter(m => m.role === 'user').length === 1;
   const cacheKey = firstTurn ? `${contentKey(site)}|${normQ(last.content)}` : '';
-  if (cacheKey && db) {
-    const row = await db.prepare('SELECT value, at FROM chat_cache WHERE key = ?').bind(cacheKey).first<{ value: string; at: number }>().catch(() => null);
-    if (row && Date.now() - row.at < 7 * 86400_000) {
-      const v = JSON.parse(row.value) as { reply: string; actions: Action[]; suggestions: string[] };
-      waitUntil(Promise.all([log('user', last.content), log('assistant', v.reply), count(0)]));
-      return json({ ...v, cached: true });
-    }
+  const now = Date.now();
+  const [limits, cacheRow, usageRow] = db ? await Promise.all([
+    db.prepare("SELECT SUM(at > ?) AS hour, COUNT(*) AS day FROM attempts WHERE kind = 'chat' AND who = ? AND at > ?").bind(now - 3600_000, who, now - 86400_000).first<{ hour: number | null; day: number }>().catch(() => null),
+    cacheKey ? db.prepare('SELECT value, at FROM chat_cache WHERE key = ?').bind(cacheKey).first<{ value: string; at: number }>().catch(() => null) : Promise.resolve(null),
+    db.prepare('SELECT neurons FROM chat_usage WHERE day = ?').bind(day).first<{ neurons: number }>().catch(() => null),
+  ]) : [null, null, null];
+
+  // Per-visitor limits keep one person (or a bot) from using up the free daily allowance.
+  if ((limits?.hour ?? 0) >= 25 || (limits?.day ?? 0) >= 70) {
+    return fallback('You have sent a lot of messages in a short time. To keep helping you, please leave your details below or message our team on WhatsApp.');
+  }
+  if (db) waitUntil(db.prepare("INSERT INTO attempts (kind, who, at) VALUES ('chat', ?, ?)").bind(who, now).run().catch(() => null));
+
+  // 2. Same first question asked before (and site unchanged): answer from the cache, instantly and free.
+  if (cacheRow && now - cacheRow.at < 7 * 86400_000) {
+    const v = JSON.parse(cacheRow.value) as { reply: string; actions: Action[]; suggestions: string[] };
+    waitUntil(Promise.all([log('user', last.content), log('assistant', v.reply), count(0)]));
+    return json({ ...v, cached: true });
   }
 
   // 3. AI answer, streamed so the first words appear in about a second.
-  const used = db ? ((await db.prepare('SELECT neurons FROM chat_usage WHERE day = ?').bind(day).first<{ neurons: number }>().catch(() => null))?.neurons ?? 0) : 0;
+  const used = usageRow?.neurons ?? 0;
   const ai = getAi();
   if (!ai || used + NEURONS_PER_ANSWER_GUESS > DAILY_NEURON_LIMIT) {
     waitUntil(Promise.all([log('user', last.content), log('assistant', site.copy['chat.busy'])]));
@@ -146,6 +152,12 @@ export async function POST(req: Request) {
       let reply = parsed.text, actions = parsed.actions;
       if (!reply) { reply = 'Sorry, I could not answer that just now. Our team can help you directly: leave your details below or message us on WhatsApp.'; actions = [{ type: 'quote' }, { type: 'whatsapp' }]; }
       if (wantsQuote(last.content) && !actions.some(a => a.type === 'quote')) actions.unshift({ type: 'quote' });
+      // The model sometimes forgets the buttons: offer a quote plus the page the answer came from.
+      if (parsed.text && !actions.length) {
+        actions.push({ type: 'quote' });
+        const top = found.find(c => /^(cat|ind):/.test(c.id) || c.id === 'finishes' || c.id === 'materials');
+        if (top) actions.push({ type: 'page', href: top.url, label: top.title.replace(/ packaging$/, '').slice(0, 28) });
+      }
       if (wantsPerson(last.content) && !actions.some(a => a.type === 'whatsapp')) actions.push({ type: 'whatsapp' });
       const suggestions = fillSuggestions(parsed.suggestions, found, instant, asked);
       const final = { reply, actions: actions.slice(0, 4), suggestions };
