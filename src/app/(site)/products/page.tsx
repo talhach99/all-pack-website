@@ -18,7 +18,9 @@ function Thumb({ item, eager }: { item: CatalogItem; eager?: boolean }) {
 }
 
 export default async function ProductsPage() {
-  const { catalog: CATALOG, newArrivals: NEW_ARRIVALS } = await getSite();
+  const { catalog: ALL, newArrivals: NEW_ARRIVALS } = await getSite();
+  // Sections with no photo yet stay hidden until the owner adds one in the admin.
+  const CATALOG = ALL.filter(s => s.items.some(x => x.src));
   return (
     <main className="ap ap-stone px-5 pb-20 sm:pb-24 pt-12">
       <div className="mx-auto flex max-w-[1320px] flex-wrap items-start gap-14">
@@ -35,13 +37,14 @@ export default async function ProductsPage() {
           <nav aria-label="Categories" className="mt-3 flex flex-wrap gap-2 lg:hidden">
             {CATALOG.map(s => <a key={s.id} href={`#${s.id}`} className="rounded-full border border-[#DCD9D2] bg-white px-3.5 py-2 text-[14px] font-semibold">{s.title}</a>)}
           </nav>
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-6 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 xl:grid-cols-6">
             {CATALOG.map((s, i) => {
-              const first = s.items.find(x => x.src)!;
+              const shown = s.items.filter(x => x.src);
               return (
-                <a key={s.id} href={`#${s.id}`} className="ap-card ap-rise flex flex-col gap-3" style={{ animationDelay: `${i * .04}s` }}>
-                  <Thumb item={first} eager={i < 8} />
-                  <span className="px-1 text-[15px] font-bold">{s.title}</span>
+                <a key={s.id} href={`#${s.id}`} className="ap-card ap-rise group flex flex-col items-center gap-2 text-center" style={{ animationDelay: `${i * .04}s` }}>
+                  <div className="w-full transition-transform duration-200 group-hover:-translate-y-1"><Thumb item={shown[0]} eager={i < 12} /></div>
+                  <span className="px-1 text-[14px] font-bold leading-tight">{s.title}</span>
+                  <span className="text-[12px] font-semibold text-[#6B7180]">{shown.length} {shown.length === 1 ? 'product' : 'products'}</span>
                 </a>
               );
             })}
@@ -65,11 +68,12 @@ export default async function ProductsPage() {
               )}
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
                 {s.items.filter(it => it.src).map(it => (
-                  <Link key={it.name} href={`/contact?product=${encodeURIComponent(it.name)}`} className="ap-card flex flex-col gap-2">
-                    <Thumb item={it} />
-                    <span className="px-1 pt-1 text-[15px] font-bold">{it.name}</span>
-                    <span className="px-1 text-[13px] font-semibold text-[#2B43F0]">Request a quote →</span>
-                  </Link>
+                  <div key={it.name} className="group flex flex-col gap-2 rounded-[22px] bg-white p-2.5 pb-3 transition-shadow hover:shadow-[0_10px_30px_rgba(16,24,40,.08)]">
+                    <div className="transition-transform duration-200 group-hover:-translate-y-0.5"><Thumb item={it} /></div>
+                    <span className="px-1 pt-1 text-[11px] font-bold uppercase tracking-[.08em] text-[#6B7180]">{s.title}</span>
+                    <span className="px-1 text-[15px] font-bold leading-snug">{it.name}</span>
+                    <Link href={`/contact?product=${encodeURIComponent(it.name)}`} className="mt-auto rounded-full bg-[#111] px-4 py-2.5 text-center text-[13px] font-bold text-white transition-colors hover:bg-[#2B43F0]">Request a quote</Link>
+                  </div>
                 ))}
               </div>
             </section>
