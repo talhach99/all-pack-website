@@ -164,7 +164,7 @@ export const US_ARTICLES: Article[] = [
             },
           },
           { img: { src: '/renders/folding-cartons-v2.webp', alt: 'Printed folding cartons with the ALL PACK logo', width: 1266, height: 1394, caption: 'Folding cartons ship flat and carry detailed printing, which makes them one of the best candidates for overseas sourcing.' } },
-          'You can see each format, with its styles, materials and finishes, on our [products page](/products), and compare finishes such as foil, embossing and soft-touch on the [finishes page](/finishes).',
+          'You can see each format, with its styles, materials and finishes, on our [products page](/products). Our team can advise on finishes such as foil, embossing and soft-touch with your quote.',
         ],
       },
       {
@@ -326,7 +326,7 @@ export const US_ARTICLES: Article[] = [
           },
           'Finishes add texture and protection. Matte lamination gives a modern, smooth surface; soft-touch adds a velvety feel; gloss makes colors vivid; spot UV adds a shine to selected areas; foil stamping and embossing lift a logo off the surface. Lamination also helps the box resist scuffs in transit.',
           { img: { src: '/renders/rigid-gift-boxes.webp', alt: 'Navy box with a gold band and foil-stamped logo', width: 1400, height: 741, caption: 'A single foil-stamped logo can lift a simple design without the cost of full-coverage finishing.' } },
-          'The most effective mailers rarely use every option. One finish, applied to the logo or a short message, usually delivers more impact than covering the whole box. You can see and compare each finish on our [finishes page](/finishes).',
+          'The most effective mailers rarely use every option. One finish, applied to the logo or a short message, usually delivers more impact than covering the whole box. Our team can show you samples of each finish with your quote.',
         ],
       },
       {

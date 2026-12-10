@@ -101,9 +101,9 @@ export function buildChunks(site: Site): Chunk[] {
   for (const f of site.botFacts) if (f.q && f.a) add(`fact:${f.q}`, f.q, `Q: ${f.q}\nA: ${f.a}`, '', 1.6);
   for (const s of site.catalog) add(`cat:${s.id}`, s.title, `${s.title}: ${s.desc} Styles: ${s.items.map(i => i.name).join(', ')}.`, `/products#${s.id}`, 1.2);
   for (const i of site.industries) add(`ind:${i.id}`, `${i.name} packaging`, `${i.name}: ${i.long} ${i.points.join('. ')}. Typical products: ${i.products.join(', ')}.`, `/industries#${i.id}`, 1.2);
-  add('finishes', 'Finishes', FINISHES.map(f => `${f.name}: ${f.desc} Best for ${f.best} (${costWord[f.cost] ?? ''}).`).join('\n'), '/finishes', 1.1);
-  add('finish-guide', 'Choosing a finish', FINISH_GUIDE.map(([a, b]) => `${a} → ${b}`).join('\n'), '/finishes');
-  add('materials', 'Materials', site.materials.map(m => `${m.name}: ${m.desc}`).join('\n'), '/finishes', 1.1);
+  add('finishes', 'Finishes', FINISHES.map(f => `${f.name}: ${f.desc} Best for ${f.best} (${costWord[f.cost] ?? ''}).`).join('\n'), '/products', 1.1);
+  add('finish-guide', 'Choosing a finish', FINISH_GUIDE.map(([a, b]) => `${a} → ${b}`).join('\n'), '/products');
+  add('materials', 'Materials', site.materials.map(m => `${m.name}: ${m.desc}`).join('\n'), '/products', 1.1);
   add('methods', 'Printing methods', METHODS.map(m => `${m.name}: ${m.text}`).join('\n') + '\nAlso: printed flexible pouches; DTF transfers for apparel; offset printing in-house.', '/how-it-works');
   add('artwork', 'Artwork and file requirements', ARTWORK.map(([k, v]) => `${k}: ${v}`).join('\n') + '\nNo artwork yet? The ALL PACK team can place your logo and brand colors on the dieline.', '/how-it-works');
   add('steps', 'How ordering works', site.steps.map(s => `${s.n}. ${s.title} (${s.time}). Customer sends: ${s.send.join(', ')}. Customer gets: ${s.get.join(', ')}.`).join('\n'), '/how-it-works', 1.1);
@@ -228,7 +228,7 @@ ACTION TAGS (always end your reply with one to three of these, each on its own l
 [[quote]]  show the quote request form (use when they want a price, quote, order or sample, or after collecting requirements)
 [[studio]]  show a "Design online" button
 [[whatsapp]]  show WhatsApp buttons (use when they ask for a person, a call or urgent help)
-[[page:/path|Short label]]  link to a page listed above, e.g. [[page:/finishes|See finishes]] (only use paths shown above)
+[[page:/path|Short label]]  link to a page listed above, e.g. [[page:/products|See products]] (only use paths shown above)
 [[suggest:short follow-up question]]  up to 3 short questions the CUSTOMER might tap next, in the customer's voice, e.g. [[suggest:Do you offer foil stamping?]] or [[suggest:Can I get a sample first?]] (never ask the customer for details here)
 
 The visitor is currently on page: ${page || '/'}.`;
@@ -239,7 +239,7 @@ The visitor is currently on page: ${page || '/'}.`;
 export type Action = { type: 'quote' | 'studio' | 'whatsapp' | 'page'; href?: string; label?: string };
 export type Parsed = { text: string; actions: Action[]; suggestions: string[] };
 
-const KNOWN_PAGES = ['/', '/products', '/industries', '/finishes', '/how-it-works', '/blog', '/about', '/offices', '/contact', '/shipping', '/studio'];
+const KNOWN_PAGES = ['/', '/products', '/industries', '/how-it-works', '/blog', '/about', '/offices', '/contact', '/shipping', '/studio'];
 
 export function parseReply(raw: string, allowedUrls: Set<string>): Parsed {
   let text = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^[\s\S]*?<\/think>/i, '').trim();

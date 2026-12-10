@@ -9,7 +9,6 @@ export const NAV = [
   { text: 'Home', href: '/' },
   { text: 'Products', href: '/products' },
   { text: 'Industries', href: '/industries' },
-  { text: 'Finishes', href: '/finishes' },
   { text: 'How it works', href: '/how-it-works' },
   { text: 'Blog', href: '/blog' },
 ];

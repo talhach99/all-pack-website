@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     const to = (from: string, dest: string) => ({ source: from, destination: dest, permanent: true });
     return [
+      // Finishes page hidden for now (owner, Dec 2026); page code and admin tabs kept so it can come back. Temporary redirect.
+      { source: '/finishes', destination: '/products', permanent: false },
       // Original three guides were replaced (Nov 2026); send their old URLs to the closest new guide.
       to('/why-all-pack', '/about'),
       to('/faq', '/how-it-works#faq'),

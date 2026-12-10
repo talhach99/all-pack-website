@@ -6,7 +6,7 @@ const COLS: { h: string; links: [string, string][] }[] = [
   { h: 'Explore', links: [['Home', '/'], ['Products', '/products'], ['Industries', '/industries'], ['Get a quote', '/contact']] },
   { h: 'Products', links: [['Folding cartons', '/products#folding'], ['Mailer boxes', '/products#mailer'], ['Pouches', '/products#pouches'], ['Stationery', '/products#stationery'], ['All products', '/products']] },
   { h: 'Company', links: [['About ALL PACK', '/about'], ['Design online', '/studio'], ['Blog', '/blog'], ['Contact', '/contact']] },
-  { h: 'Help', links: [['How it works', '/how-it-works'], ['Finishes', '/finishes'], ['FAQ', '/how-it-works#faq'], ['Shipping', '/shipping']] },
+  { h: 'Help', links: [['How it works', '/how-it-works'], ['FAQ', '/how-it-works#faq'], ['Shipping', '/shipping']] },
 ];
 
 export async function Footer() {
