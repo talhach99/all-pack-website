@@ -1,14 +1,16 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
+import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, AlertTriangle, Loader2, Pencil, FileText, ShoppingBag, MessageCircle, Send } from 'lucide-react';
-import type { StudioProduct } from '@/data/studio';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, AlertTriangle, Loader2, Pencil, FileText, ShoppingBag, MessageCircle, Send, Link2, Copy } from 'lucide-react';
+import type { StudioProduct, StudioSide } from '@/data/studio';
 import { sideDims, ensureFonts, renderSide, canvasBlob, type Design, type Options, type Check as PCheck } from './engine';
 import { sendBlob, type Uploaded } from './upload';
 import { SideView } from './Canvas';
-import { Preview3D, has3D } from './Preview3D';
 import { cx, Label } from './ui';
 import type { StudioLinks } from './Studio';
+
+const Mockup3D = dynamic(() => import('./Mockup3D').then(m => m.Mockup3D), { ssr: false, loading: () => <div className="grid h-[460px] place-items-center text-[13.5px] font-semibold text-[#6B7280]"><Loader2 size={18} className="animate-spin" /></div> });
 
 /* ---------------- Step 1: choose a product ---------------- */
 export function ProductStep({ products, copy, current, onChoose }: { products: StudioProduct[]; copy: Record<string, string>; current: string; onChoose: (p: StudioProduct) => void }) {
@@ -48,9 +50,48 @@ export function ProductStep({ products, copy, current, onChoose }: { products: S
   );
 }
 
+function Footer({ onBack, backLabel, next }: { onBack: () => void; backLabel: string; next?: React.ReactNode }) {
+  return (
+    <footer className="sticky bottom-0 z-20 border-t border-[#E6E8EF] bg-white">
+      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <button type="button" onClick={onBack} className="ap-sbtn h-11"><ArrowLeft size={16} />{backLabel}</button>
+        {next}
+      </div>
+    </footer>
+  );
+}
+const sizeText = (o: Options) => (/custom/i.test(o.size) && o.custom ? `Custom ${[o.custom.l, o.custom.w, o.custom.h].filter(Boolean).join(' × ')} in` : o.size);
+export const payload = (product: StudioProduct, sides: StudioSide[], design: Design, opts: Options) => {
+  let fonts: { name: string; url: string }[] = [];
+  try { fonts = JSON.parse(localStorage.getItem('ap-studio-draft-v1') || '{}').fonts ?? []; } catch { /* none */ }
+  return { product, sides, design, opts, fonts };
+};
+
+/** Saves the design and returns a link anyone can open (for approval or to continue later). */
+function ShareLink({ product, sides, design, opts }: { product: StudioProduct; sides: StudioSide[]; design: Design; opts: Options }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'err'>('idle'), [url, setUrl] = useState(''), [copied, setCopied] = useState(false);
+  const save = async () => {
+    setState('busy');
+    try {
+      const r = await fetch('/api/studio/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload(product, sides, design, opts)) });
+      const j = await r.json(); if (!r.ok || !j.id) throw new Error();
+      setUrl(`${location.origin}/studio?d=${j.id}`); setState('done');
+    } catch { setState('err'); }
+  };
+  if (state === 'done') return (
+    <div className="rounded-2xl border border-[#E6E8EF] bg-white p-4">
+      <Label>Your design link</Label>
+      <div className="flex gap-2"><input readOnly value={url} className="h-10 min-w-0 flex-1 rounded-lg border border-[#E3E6EE] bg-[#F6F7FB] px-3 text-[13px]" onFocus={e => e.currentTarget.select()} aria-label="Design link" />
+        <button type="button" className="ap-sbtn h-10" onClick={() => { navigator.clipboard?.writeText(url); setCopied(true); }}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Copied' : 'Copy'}</button></div>
+      <p className="mt-2 text-[12px] text-[#6B7280]">Send it to a colleague for approval, or open it later on any device to keep editing.</p>
+    </div>
+  );
+  return <button type="button" onClick={save} disabled={state === 'busy'} className="ap-sbtn h-11 justify-center">{state === 'busy' ? <Loader2 size={16} className="animate-spin" /> : <Link2 size={16} />}{state === 'err' ? 'Could not save — try again' : 'Save and share a link'}</button>;
+}
+
 /* ---------------- Step 3: preview ---------------- */
-export function PreviewStep({ product, design, opts, copy, checks, onBack, onNext, onEdit }: { product: StudioProduct; design: Design; opts: Options; copy: Record<string, string>; checks: PCheck[]; onBack: () => void; onNext: () => void; onEdit: () => void }) {
-  const box = has3D(product);
+export function PreviewStep({ product, sides, design, opts, copy, checks, onBack, onNext, onEdit }: { product: StudioProduct; sides: StudioSide[]; design: Design; opts: Options; copy: Record<string, string>; checks: PCheck[]; onBack: () => void; onNext: () => void; onEdit: () => void }) {
+  const apparel = product.style === 'apparel';
   return (
     <>
       <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
@@ -62,24 +103,20 @@ export function PreviewStep({ product, design, opts, copy, checks, onBack, onNex
           <button type="button" onClick={onEdit} className="ap-sbtn h-10"><Pencil size={15} />Edit design</button>
         </div>
         <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_360px]">
-          <div className="grid place-items-center overflow-hidden rounded-3xl border border-[#E6E8EF] bg-[radial-gradient(circle_at_50%_40%,#fff_0,#F1F3F9_70%)] p-4 sm:p-8">
-            {box ? <Preview3D product={product} design={design} size={typeof window !== 'undefined' && window.innerWidth < 640 ? 230 : 400} /> : (
-              <div className="grid w-full max-w-[640px] gap-4 sm:grid-cols-2">
-                {product.sides.map(s => { const d = sideDims(s); return <figure key={s.name} className="text-center"><SideView w={d.w} h={d.h} sd={design[s.name]} className="mx-auto max-h-[300px] w-full drop-shadow-[0_10px_20px_rgba(11,26,92,.12)]" /><figcaption className="mt-2 text-[12.5px] font-semibold text-[#6B7280]">{s.name}</figcaption></figure>; })}
-              </div>
-            )}
+          <div className="overflow-hidden rounded-3xl border border-[#E6E8EF] bg-[radial-gradient(circle_at_50%_35%,#fff_0,#EEF0F5_75%)]">
+            {apparel ? <ShirtMockup sides={sides} design={design} material={opts.material} /> : <Mockup3D product={product} sides={sides} design={design} material={opts.material} height={typeof window !== 'undefined' && window.innerWidth < 640 ? 360 : 500} />}
           </div>
           <div className="grid content-start gap-4">
             <div className="rounded-2xl border border-[#E6E8EF] bg-white p-5">
               <div className="text-[16px] font-bold">{product.name}</div>
               <dl className="mt-3 grid gap-1.5 text-[13.5px]">
-                {[['Size', opts.size], ['Material', opts.material], ['Printing', opts.method]].map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="text-[#6B7280]">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>)}
+                {[['Size', sizeText(opts)], ['Material', opts.material], ['Printing', opts.method]].map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="text-[#6B7280]">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>)}
               </dl>
             </div>
             <div className="rounded-2xl border border-[#E6E8EF] bg-white p-5">
               <Label>Every side</Label>
               <div className="grid grid-cols-3 gap-2.5">
-                {product.sides.map(s => { const d = sideDims(s); return (
+                {sides.map(s => { const d = sideDims(s); return (
                   <div key={s.name} className="text-center"><div className="grid aspect-square place-items-center rounded-lg bg-[#F6F7FB] p-1.5"><SideView w={d.w} h={d.h} sd={design[s.name]} className="max-h-full max-w-full shadow-sm" /></div><div className="mt-1 truncate text-[11px] font-semibold text-[#6B7280]">{s.name}</div></div>
                 ); })}
               </div>
@@ -87,6 +124,7 @@ export function PreviewStep({ product, design, opts, copy, checks, onBack, onNex
             <ul className="grid gap-1.5">
               {checks.map((c, i) => <li key={i} className={cx('flex items-start gap-2 rounded-xl px-3 py-2.5 text-[12.5px] font-semibold leading-[1.45]', c.level === 'ok' ? 'bg-[#F0FDF4] text-[#166534]' : 'bg-[#FFFBEB] text-[#92400E]')}>{c.level === 'ok' ? <CheckCircle2 size={15} className="mt-px shrink-0" /> : <AlertTriangle size={15} className="mt-px shrink-0" />}{c.text}</li>)}
             </ul>
+            <ShareLink product={product} sides={sides} design={design} opts={opts} />
           </div>
         </div>
       </main>
@@ -95,15 +133,25 @@ export function PreviewStep({ product, design, opts, copy, checks, onBack, onNex
   );
 }
 
-function Footer({ onBack, backLabel, next }: { onBack: () => void; backLabel: string; next?: React.ReactNode }) {
-  return (
-    <footer className="sticky bottom-0 z-20 border-t border-[#E6E8EF] bg-white">
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <button type="button" onClick={onBack} className="ap-sbtn h-11"><ArrowLeft size={16} />{backLabel}</button>
-        {next}
-      </div>
-    </footer>
-  );
+/** T-shirt preview: the front and back designs on a shirt outline in the chosen colour. */
+function ShirtMockup({ sides, design, material }: { sides: StudioSide[]; design: Design; material: string }) {
+  const m = material.toLowerCase(), fill = m.includes('black') ? '#1C1C1E' : m.includes('grey') || m.includes('heather') ? '#B9BCC2' : m.includes('natural') ? '#EFE7D6' : '#FAFAFA';
+  const shirt = 'M60 20 L100 8 Q130 30 160 8 L200 20 L250 70 L220 100 L200 85 L200 300 L60 300 L60 85 L40 100 L10 70 Z';
+  const view = (name: string, label: string) => {
+    const s = sides.find(x => x.name === name); if (!s) return null;
+    const d = sideDims(s), k = 110 / Math.max(d.w, d.h * 0.85);
+    return (
+      <figure className="text-center">
+        <svg viewBox="0 0 260 310" className="mx-auto w-full max-w-[300px] drop-shadow-[0_18px_24px_rgba(11,26,92,.14)]">
+          <path d={shirt} fill={fill} stroke="#00000014" strokeWidth="1.5" />
+          <path d="M100 8 Q130 30 160 8" fill="none" stroke="#00000022" strokeWidth="3" />
+          <foreignObject x={130 - (d.w * k) / 2} y={48} width={d.w * k} height={d.h * k}><SideView w={d.w} h={d.h} sd={{ ...design[s.name], bg: 'transparent' }} style={{ width: '100%', height: '100%' }} /></foreignObject>
+        </svg>
+        <figcaption className="mt-2 text-[12.5px] font-semibold text-[#6B7280]">{label}</figcaption>
+      </figure>
+    );
+  };
+  return <div className="grid gap-6 p-6 sm:grid-cols-2 sm:p-10">{view(sides[0]?.name, 'Front')}{sides[1] && view(sides[1].name, 'Back')}</div>;
 }
 
 /* ---------------- Step 4: send ---------------- */
@@ -113,8 +161,8 @@ const INTENTS = [
   { id: 'question', title: 'Ask a question', text: 'Talk to our team first', icon: MessageCircle },
 ] as const;
 
-export function SendStep({ product, design, opts, setOpts, uploads, copy, links, onBack, onSent }: {
-  product: StudioProduct; design: Design; opts: Options; setOpts: (o: Options) => void; uploads: Uploaded[]; copy: Record<string, string>; links: StudioLinks; onBack: () => void; onSent: (ref: string) => void;
+export function SendStep({ product, sides, design, opts, setOpts, uploads, copy, links, onBack, onSent }: {
+  product: StudioProduct; sides: StudioSide[]; design: Design; opts: Options; setOpts: (o: Options) => void; uploads: Uploaded[]; copy: Record<string, string>; links: StudioLinks; onBack: () => void; onSent: (ref: string) => void;
 }) {
   const t0 = useRef(Date.now());
   const [intent, setIntent] = useState<(typeof INTENTS)[number]['id']>('quote');
@@ -123,7 +171,7 @@ export function SendStep({ product, design, opts, setOpts, uploads, copy, links,
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState<{ text: string; field?: string } | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF(x => ({ ...x, [k]: e.target.value }));
-  const designed = product.sides.filter(s => design[s.name]?.layers.some(l => !l.hidden));
+  const designed = sides.filter(s => design[s.name]?.layers.some(l => !l.hidden));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(null);
@@ -140,16 +188,18 @@ export function SendStep({ product, design, opts, setOpts, uploads, copy, links,
         proofs.push({ side: s.name, url: await sendBlob(blob, `${product.name} – ${s.name}.png`) });
       }
       setBusy('Sending…');
-      const used = new Set(Object.values(design).flatMap(sd => sd.layers.flatMap(l => (l.kind === 'image' ? [l.image.src] : []))));
+      const used = new Set(Object.values(design).flatMap(sd => sd.layers.flatMap(l => (l.kind === 'image' ? [l.image.orig ?? l.image.src, l.image.src] : []))));
+      const finishes = [...new Set(Object.values(design).flatMap(sd => sd.layers.flatMap(l => (l.finish && !l.hidden ? [l.finish] : []))))];
       const r = await fetch('/api/studio/send', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...f, intent, designHelp: help, qty: opts.qty, product: product.name, size: opts.size, material: opts.material, method: opts.method, proofs, files: [...used].filter(u => uploads.some(x => x.url === u) || u.startsWith('/media/')), design: { product: product.id, opts, design }, elapsed: Date.now() - t0.current }),
+        body: JSON.stringify({ ...f, intent, designHelp: help, qty: opts.qty, product: product.name, size: sizeText(opts), material: opts.material, method: opts.method, finishes, proofs, files: [...used].filter(u => u.startsWith('/media/')), design: payload(product, sides, design, opts), elapsed: Date.now() - t0.current }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErr({ text: j.error || 'Something went wrong. Please try again.', field: j.field }); setBusy(''); return; }
       onSent(j.ref || 'sent');
     } catch (x) { setErr({ text: (x as Error).message || 'Something went wrong. Please try again or message us on WhatsApp.' }); setBusy(''); }
   };
+  void uploads;
 
   const input = 'h-12 w-full rounded-xl border border-[#E3E6EE] bg-white px-3.5 text-[15px] outline-none transition focus:border-[#2B43F0] focus:ring-2 focus:ring-[#2B43F0]/15';
   const field = (k: 'name' | 'company' | 'email' | 'whatsapp', label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
@@ -191,7 +241,7 @@ export function SendStep({ product, design, opts, setOpts, uploads, copy, links,
               <textarea className={cx(input, 'h-28 resize-none py-3')} value={f.notes} onChange={set('notes')} placeholder="Delivery city, deadline, finishes such as foil or matte lamination…" maxLength={3000} /></label>
             <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-[#F6F7FB] p-4">
               <input type="checkbox" checked={help} onChange={e => setHelp(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#2B43F0]" />
-              <span className="text-[14px] leading-[1.5]"><b>I’d like help with my design.</b> <span className="text-[#4B5563]">Our designers will tidy it up or create it from your notes, free of charge with your order.</span></span>
+              <span className="text-[14px] leading-[1.5]"><b>I’d like help with my design.</b> <span className="text-[#4B5563]">Our designers will tidy it up or create it from your notes.</span></span>
             </label>
             <input tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" value={f.website} onChange={set('website')} />
             {err && <p role="alert" className="rounded-xl bg-[#FEF2F2] px-4 py-3 text-[14px] font-semibold text-[#B91C1C]">{err.text}</p>}
@@ -202,7 +252,7 @@ export function SendStep({ product, design, opts, setOpts, uploads, copy, links,
             <div className="rounded-3xl border border-[#E6E8EF] bg-white p-5">
               <div className="flex items-center gap-3">
                 <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#F6F7FB]"><img src={product.image} alt="" className="h-full w-full object-cover" /></span>
-                <div><div className="text-[15px] font-bold">{product.name}</div><div className="text-[12.5px] text-[#6B7280]">{opts.material} · {opts.method}</div></div>
+                <div><div className="text-[15px] font-bold">{product.name}</div><div className="text-[12.5px] text-[#6B7280]">{sizeText(opts)} · {opts.material} · {opts.method}</div></div>
               </div>
               {designed.length > 0 ? (
                 <div className="mt-4 grid grid-cols-3 gap-2">

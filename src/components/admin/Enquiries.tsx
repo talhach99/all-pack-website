@@ -64,6 +64,7 @@ export function Enquiries({ onCount }: { onCount: (n: number) => void }) {
                   ))}
                 </div>
               )}
+              {q.source === 'studio' && /ref ([a-f0-9]{12})/.test(q.message) && <StudioFiles refId={/ref ([a-f0-9]{12})/.exec(q.message)![1]} />}
               <div className="mt-3 flex flex-wrap gap-2">
                 {q.whatsapp && <a className={btnLine} href={`https://wa.me/${wa}?text=${encodeURIComponent(reply)}`} target="_blank" rel="noopener noreferrer" onClick={() => q.status === 'new' && patch(q.id, { status: 'contacted' })}><MessageCircle size={16} /> WhatsApp {q.whatsapp}</a>}
                 {q.email && <a className={btnLine} href={`mailto:${q.email}?subject=${encodeURIComponent('Your inquiry to ALL PACK')}`} onClick={() => q.status === 'new' && patch(q.id, { status: 'contacted' })}><Mail size={16} /> {q.email}</a>}
@@ -83,6 +84,31 @@ export function Enquiries({ onCount }: { onCount: (n: number) => void }) {
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+
+/** Design Studio requests: build the print-ready PDF in the browser, or open the design in the studio. */
+function StudioFiles({ refId }: { refId: string }) {
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const pdf = async () => {
+    setBusy(true); setErr('');
+    try {
+      const r = await fetch(`/api/studio/design?id=${refId}`); if (!r.ok) throw new Error('Design not found');
+      const data = await r.json();
+      await import('@/components/studio/fonts');
+      const { downloadPrintPdf } = await import('@/components/studio/print');
+      await downloadPrintPdf(data, refId);
+    } catch (e) { setErr((e as Error).message || 'Could not build the PDF'); }
+    setBusy(false);
+  };
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white p-3">
+      <span className="mr-1 text-[13px] font-semibold">Design Studio files:</span>
+      <button type="button" className={btnLine} onClick={pdf} disabled={busy}>{busy ? 'Building PDF…' : 'Print-ready PDF (dieline + plates)'}</button>
+      <a className={btnLine} href={`/studio?d=${refId}`} target="_blank" rel="noopener noreferrer">Open in studio</a>
+      {err && <span className="text-[13px] text-red-700">{err}</span>}
     </div>
   );
 }

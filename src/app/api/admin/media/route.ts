@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   const denied = await guard(req); if (denied) return denied;
   const db = await getDb();
   if (!db) return Response.json({ items: [] }, { headers: noStore });
-  const { results } = await db.prepare('SELECT id, name, size, created_at FROM media ORDER BY created_at DESC LIMIT 300').all();
+  const { results } = await db.prepare("SELECT id, name, size, created_at FROM media WHERE mime LIKE 'image/%' ORDER BY created_at DESC LIMIT 300").all();
   return Response.json({ items: results.map(r => ({ ...r, url: `/media/${(r as { id: string }).id}` })) }, { headers: noStore });
 }
 

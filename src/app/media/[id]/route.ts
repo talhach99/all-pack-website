@@ -1,10 +1,11 @@
 import { getDb } from '@/lib/db';
+import { MEDIA_ID } from '@/lib/media';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!/^[a-f0-9]{16}\.(webp|png|jpg|gif)$/.test(id)) return new Response('Not found', { status: 404 });
+  if (!MEDIA_ID.test(id)) return new Response('Not found', { status: 404 });
   const db = await getDb();
   const row = db && (await db.prepare('SELECT mime, data FROM media WHERE id = ?').bind(id).first<{ mime: string; data: ArrayBuffer | number[] }>());
   if (!row) return new Response('Not found', { status: 404 });

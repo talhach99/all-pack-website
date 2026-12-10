@@ -149,6 +149,7 @@ export const COLLECTIONS: CollectionDef[] = [
       { k: 'name', label: 'Product name', t: 'text' },
       { k: 'id', label: 'Short code (letters and dashes, for example mailer-box)', t: 'text', hint: 'Used in links such as /studio?product=mailer-box. Keep it unique and don’t change it once in use.' },
       { k: 'category', label: 'Category (products are grouped by this, for example Boxes)', t: 'text' },
+      { k: 'style', label: 'How it is made (sets the cut-and-fold layout and the 3D preview)', t: 'select', options: [['mailer', 'Mailer box (roll-end, lid hinged at the back)'], ['tuck', 'Folding carton (tuck ends)'], ['rsc', 'Shipping box (flaps top and bottom)'], ['rigid', 'Rigid box (lift-off lid)'], ['tray', 'Food box or tray'], ['bag', 'Paper bag'], ['flat', 'Flat item (card, label, poster, tote)'], ['apparel', 'Apparel']] },
       { k: 'image', label: 'Picture', t: 'image', hint: imageHint },
       { k: 'desc', label: 'One-line description', t: 'text' },
       { k: 'sides', label: 'Sides customers can design', t: 'array', item: 'side', fields: [
@@ -157,7 +158,7 @@ export const COLLECTIONS: CollectionDef[] = [
         { k: 'h', label: 'Print height (inches)', t: 'text' },
         { k: 'face', label: 'Where this side appears in the 3D box preview', t: 'select', options: [['none', 'Not in the 3D preview (flat item, inside, sleeve…)'], ['top', 'Top'], ['front', 'Front'], ['back', 'Back'], ['left', 'Left side'], ['right', 'Right side'], ['bottom', 'Bottom']] },
       ] },
-      { k: 'sizes', label: 'Size choices (one per line)', t: 'lines' },
+      { k: 'sizes', label: 'Size choices (one per line)', t: 'lines', hint: 'Boxes and bags: length × width × height, for example 10 × 8 × 4 in. Flat items: width × height, for example 3.5 × 2 in. Add “Custom size” to let customers type their own. The print areas follow the size the customer picks.' },
       { k: 'materials', label: 'Material choices (one per line)', t: 'lines' },
       { k: 'methods', label: 'Printing methods offered (one per line, for example Offset printing)', t: 'lines' },
       { k: 'minQty', label: 'Minimum order quantity (shown to customers)', t: 'text' },

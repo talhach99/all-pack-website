@@ -1,34 +1,48 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
-  UploadCloud, Smartphone, Loader2, Type, Square, Circle, Triangle, Star, Minus, RectangleHorizontal, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown, Trash2,
-  Copy, AlignCenterHorizontal, AlignCenterVertical, FlipHorizontal2, Bold, Italic, AlignLeft, AlignCenter, AlignRight, ImageIcon, CheckCircle2, AlertTriangle, Replace, Lightbulb,
+  UploadCloud, Smartphone, Loader2, Type, Square, Circle, Triangle, Star, Minus, RectangleHorizontal, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown,
+  LayoutTemplate, Shapes, PaintBucket, Layers, Search, QrCode, Group,
 } from 'lucide-react';
-import { STUDIO_FONTS, fontLabel, type StudioProduct } from '@/data/studio';
-import { dpiOf, fitText, uid, type Layer, type SideDesign, type ShapeKind, type TextProps, type Check, type Options } from './engine';
+import type { StudioProduct, StudioSide } from '@/data/studio';
+import { fitText, uid, sideDims, type Layer, type SideDesign, type ShapeKind, type TextProps, type Pattern, type Design } from './engine';
 import type { Uploaded } from './upload';
-import { Label, IconBtn, NumField, Slider, Swatches, Seg, Select, cx } from './ui';
+import { GRAPHICS, graphicLayer, loadIcons, iconLayer, qrLayer, type IconData, type QrKind, type QrFields } from './graphics';
+import { templatesFor, applyTemplate, type Brand, type Template } from './templates';
+import { SideView, LayerShape } from './Canvas';
+import { Label, IconBtn, Swatches, cx, Slider } from './ui';
 
+export type AlignHow = 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom';
 export type EditorApi = {
-  w: number; h: number; side: string; sd: SideDesign; sel: Layer | null; uploads: Uploaded[]; brand: string[];
-  copy: Record<string, string>; session: string; uploading: number;
-  add: (l: Layer) => void; update: (l: Layer, mode?: 'now' | 'later') => void; remove: (id: string) => void; duplicate: (id: string) => void;
-  move: (id: string, dir: 1 | -1) => void; select: (id: string | null) => void; setBg: (c: string) => void; replaceLayers: (ls: Layer[]) => void;
+  product: StudioProduct; sides: StudioSide[]; design: Design; w: number; h: number; side: string; sd: SideDesign; sel: Layer[]; uploads: Uploaded[]; brandColors: string[];
+  brand: Brand; setBrand: (b: Brand) => void; copy: Record<string, string>; session: string; uploading: number;
+  add: (l: Layer | Layer[]) => void; update: (l: Layer, mode?: 'now' | 'later') => void; updateMany: (ls: Layer[], mode?: 'now' | 'later') => void;
+  remove: (ids: string[]) => void; duplicate: (ids: string[]) => void; arrange: (ids: string[], to: 'front' | 'back' | 'up' | 'down') => void;
+  group: (ids: string[]) => void; ungroup: (ids: string[]) => void; align: (ids: string[], how: AlignHow) => void; distribute: (ids: string[], axis: 'h' | 'v') => void;
+  select: (ids: string[]) => void; setBg: (c: string) => void; setPattern: (p: Pattern | undefined) => void; setDesign: (d: Design) => void;
   onFiles: (files: FileList | File[]) => void; addImage: (u: Uploaded) => void; commit: () => void; armPhone: () => void;
+  openBg: (l: Layer) => void; openCrop: (l: Layer) => void; editText: (id: string) => void; fonts: { name: string; url: string }[]; addFont: (f: File) => void;
+  copyToSides: (ids: string[]) => void;
 };
 
 export const TABS = [
   { id: 'upload', label: 'Upload', icon: UploadCloud },
+  { id: 'templates', label: 'Templates', icon: LayoutTemplate },
   { id: 'text', label: 'Text', icon: Type },
-  { id: 'shapes', label: 'Shapes', icon: Square },
-  { id: 'ideas', label: 'Layouts', icon: Lightbulb },
-  { id: 'layers', label: 'Layers', icon: ImageIcon },
+  { id: 'graphics', label: 'Graphics', icon: Shapes },
+  { id: 'background', label: 'Background', icon: PaintBucket },
+  { id: 'layers', label: 'Layers', icon: Layers },
 ] as const;
 export type TabId = (typeof TABS)[number]['id'];
 
-const H = ({ children }: { children: React.ReactNode }) => <h2 className="text-[17px] font-extrabold tracking-[-.02em] text-[#0B0D12]">{children}</h2>;
+const H = ({ children, sub }: { children: React.ReactNode; sub?: React.ReactNode }) => (
+  <div><h2 className="text-[17px] font-extrabold tracking-[-.02em] text-[#0B0D12]">{children}</h2>{sub && <p className="mt-1 text-[12.5px] leading-[1.5] text-[#6B7280]">{sub}</p>}</div>
+);
+const Tile = ({ onClick, title, children, className }: { onClick: () => void; title: string; children: React.ReactNode; className?: string }) => (
+  <button type="button" title={title} aria-label={title} onClick={onClick} className={cx('grid place-items-center rounded-xl border border-[#E6E8EF] bg-white transition hover:border-[#2B43F0] hover:bg-[#F7F8FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0]', className)}>{children}</button>
+);
 
 /* ---------------- Upload ---------------- */
 function UploadPanel({ api }: { api: EditorApi }) {
@@ -36,8 +50,7 @@ function UploadPanel({ api }: { api: EditorApi }) {
   const [over, setOver] = useState(false);
   const [qr, setQr] = useState('');
   useEffect(() => {
-    const url = `${location.origin}/studio/phone?s=${api.session}`;
-    QRCode.toDataURL(url, { margin: 1, width: 240, color: { dark: '#0B0D12', light: '#FFFFFF' } }).then(setQr).catch(() => setQr(''));
+    QRCode.toDataURL(`${location.origin}/studio/phone?s=${api.session}`, { margin: 1, width: 240 }).then(setQr).catch(() => setQr(''));
     api.armPhone();
   }, [api.session]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -61,7 +74,7 @@ function UploadPanel({ api }: { api: EditorApi }) {
       </div>
       {api.uploads.length > 0 && (
         <div>
-          <Label>Your files</Label>
+          <Label>Your files · tap to add</Label>
           <div className="grid grid-cols-2 gap-2.5">
             {api.uploads.map(u => (
               <button key={u.url} type="button" onClick={() => api.addImage(u)} title={`Add ${u.name}`} className="group relative grid aspect-square place-items-center overflow-hidden rounded-xl border border-[#E6E8EF] bg-[repeating-conic-gradient(#F3F4F6_0_25%,#fff_0_50%)] bg-[length:16px_16px] p-3 transition hover:border-[#2B43F0]">
@@ -72,30 +85,90 @@ function UploadPanel({ api }: { api: EditorApi }) {
           </div>
         </div>
       )}
+      <p className="rounded-xl bg-[#F6F7FB] p-3.5 text-[12.5px] leading-[1.55] text-[#4B5563]">After adding a picture, use <b>Remove background</b> on the right to cut out your logo or photo, and <b>Crop</b> to trim it.</p>
       <p className="rounded-xl bg-[#F6F7FB] p-3.5 text-[12.5px] leading-[1.55] text-[#4B5563]">{api.copy['studio.upload.noArt']}</p>
     </div>
   );
 }
 
+/* ---------------- Templates and brand kit ---------------- */
+function TemplatesPanel({ api }: { api: EditorApi }) {
+  const list = useMemo(() => templatesFor(api.product), [api.product]);
+  const [open, setOpen] = useState(api.brand.name === 'Your Brand');
+  const b = api.brand, logo = api.uploads[0];
+  const brand: Brand = { ...b, logo: b.logo ?? (logo ? { url: logo.url, name: logo.name, origW: logo.origW, origH: logo.origH } : undefined) };
+  const set = (k: keyof Brand) => (e: React.ChangeEvent<HTMLInputElement>) => api.setBrand({ ...b, [k]: e.target.value });
+  const first = api.sides[0], fd = sideDims(first);
+  const use = (t: Template) => { api.setDesign(applyTemplate(t, api.sides, brand)); api.select([]); };
+  const inp = 'h-9 w-full rounded-lg border border-[#E3E6EE] px-2.5 text-[13px] outline-none focus:border-[#2B43F0]';
+  return (
+    <div className="grid gap-5">
+      <H sub="Pick a design and every side is filled with your details. Everything stays editable.">Templates</H>
+      <div className="rounded-2xl border border-[#E6E8EF]">
+        <button type="button" onClick={() => setOpen(o => !o)} className="flex w-full items-center justify-between px-4 py-3 text-left" aria-expanded={open}>
+          <span><span className="block text-[14px] font-bold">Your brand details</span><span className="block text-[12px] text-[#6B7280]">{b.name === 'Your Brand' ? 'Add once — every template uses them' : `${b.name} · ${b.website}`}</span></span>
+          <ChevronDown size={18} className={cx('transition', open && 'rotate-180')} />
+        </button>
+        {open && (
+          <div className="grid gap-2 border-t border-[#EEF0F4] p-4">
+            <input className={inp} placeholder="Brand name" value={b.name} onChange={set('name')} aria-label="Brand name" />
+            <input className={inp} placeholder="Tagline" value={b.tagline} onChange={set('tagline')} aria-label="Tagline" />
+            <div className="grid grid-cols-2 gap-2"><input className={inp} placeholder="Phone" value={b.phone} onChange={set('phone')} aria-label="Phone" /><input className={inp} placeholder="Website" value={b.website} onChange={set('website')} aria-label="Website" /></div>
+            <input className={inp} placeholder="Email" value={b.email} onChange={set('email')} aria-label="Email" />
+            <input className={inp} placeholder="Address" value={b.address} onChange={set('address')} aria-label="Address" />
+            <div className="mt-1 grid grid-cols-2 gap-3">
+              <label className="flex items-center gap-2 text-[12.5px] font-semibold"><input type="color" value={b.c1} onChange={set('c1')} className="h-8 w-10 cursor-pointer rounded border border-[#E3E6EE]" />Main colour</label>
+              <label className="flex items-center gap-2 text-[12.5px] font-semibold"><input type="color" value={b.c2} onChange={set('c2')} className="h-8 w-10 cursor-pointer rounded border border-[#E3E6EE]" />Accent</label>
+            </div>
+            <p className="text-[11.5px] text-[#6B7280]">{logo ? 'Your latest upload is used as the logo.' : 'Upload your logo in the Upload tab and it is placed for you.'}</p>
+          </div>
+        )}
+      </div>
+      {!list.length && <p className="text-[13px] text-[#6B7280]">No templates for this product yet — start from a blank design or ask our designers.</p>}
+      {[...new Set(list.map(t => t.group))].map(g => (
+        <div key={g}>
+          <Label>{g}</Label>
+          <div className="grid grid-cols-2 gap-2.5">
+            {list.filter(t => t.group === g).map(t => (
+              <button key={t.id} type="button" onClick={() => use(t)} className="group text-left">
+                <div className="grid aspect-[4/3] place-items-center overflow-hidden rounded-xl border border-[#E6E8EF] bg-[#F6F7FB] p-2 transition group-hover:border-[#2B43F0]">
+                  <SideView w={fd.w} h={fd.h} sd={applyTemplate(t, [first], brand)[first.name]} className="max-h-full max-w-full shadow-[0_2px_8px_rgba(11,26,92,.12)]" />
+                </div>
+                <div className="mt-1.5 text-[12px] font-semibold text-[#374151]">{t.name}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p className="text-[12px] text-[#9CA3AF]">A template replaces the design on all sides. Use undo to go back.</p>
+    </div>
+  );
+}
+
 /* ---------------- Text ---------------- */
-const textLayer = (api: EditorApi, t: Partial<TextProps>, sizeK: number): Layer => {
-  const dark = api.sd.bg && ['#0B0D12', '#0A208C', '#2B43F0', '#0F766E', '#15803D', '#7C3AED', '#78350F', '#DC2626', '#DB2777'].includes(api.sd.bg.toUpperCase());
-  const size = Math.max(0.12, Math.min(3, Math.min(api.w, api.h) * sizeK));
+export const textLayer = (api: Pick<EditorApi, 'w' | 'h' | 'sd'>, t: Partial<TextProps>, sizeK: number): Layer => {
+  const dark = /^#(0B0D12|0A208C|111111|2B43F0|0F766E|15803D|7C3AED|78350F|DC2626|DB2777|C62828)$/i.test(api.sd.bg);
+  const size = Math.max(0.1, Math.min(3, Math.min(api.w, api.h) * sizeK));
   const text: TextProps = { text: 'Your text', font: 'Plus Jakarta Sans Variable', size, color: dark ? '#FFFFFF' : '#0B0D12', bold: false, italic: false, align: 'center', spacing: 0, curve: 0, ...t };
-  let l = fitText({ id: uid(), kind: 'text', x: api.w / 2, y: api.h / 2, w: 1, h: 1, rot: 0, opacity: 1, text }) as Extract<Layer, { kind: 'text' }>;
+  let l = fitText({ id: uid(), kind: 'text', x: api.w / 2, y: api.h / 2, w: 1, h: 1, rot: 0, opacity: 1, text } as Layer);
   const room = (api.w - 2 * Math.min(0.25, Math.min(api.w, api.h) * 0.06)) * 0.92;
-  if (l.w > room) l = fitText({ ...l, text: { ...l.text, size: l.text.size * (room / l.w) } });
+  if (l.w > room && l.kind === 'text') l = fitText({ ...l, text: { ...l.text, size: l.text.size * (room / l.w) } });
   return l;
 };
 const COMBOS: { label: string; t: Partial<TextProps>; k: number; style: React.CSSProperties }[] = [
-  { label: 'BRAND', t: { text: 'BRAND', font: 'Plus Jakarta Sans Variable', bold: true, spacing: 4 }, k: 0.14, style: { fontFamily: 'Plus Jakarta Sans Variable', fontWeight: 800, letterSpacing: '.04em' } },
+  { label: 'BRAND', t: { text: 'BRAND', bold: true, spacing: 4 }, k: 0.14, style: { fontFamily: 'Plus Jakarta Sans Variable', fontWeight: 800, letterSpacing: '.04em' } },
   { label: 'Classic', t: { text: 'Classic', font: 'Playfair Display', bold: true, italic: true }, k: 0.14, style: { fontFamily: 'Playfair Display', fontWeight: 700, fontStyle: 'italic' } },
-  { label: 'BOLD', t: { text: 'BOLD', font: 'Bebas Neue', spacing: 2 }, k: 0.18, style: { fontFamily: 'Bebas Neue', fontSize: 26, letterSpacing: '.02em' } },
+  { label: 'BOLD', t: { text: 'BOLD', font: 'Anton', spacing: 2 }, k: 0.18, style: { fontFamily: 'Anton', fontSize: 24 } },
   { label: 'Handmade', t: { text: 'Handmade', font: 'Dancing Script', bold: true }, k: 0.15, style: { fontFamily: 'Dancing Script', fontWeight: 700, fontSize: 22 } },
-  { label: 'MODERN', t: { text: 'MODERN', font: 'Montserrat', bold: false, spacing: 30 }, k: 0.09, style: { fontFamily: 'Montserrat', letterSpacing: '.3em', fontSize: 13 } },
+  { label: 'MODERN', t: { text: 'MODERN', font: 'Montserrat', spacing: 30 }, k: 0.09, style: { fontFamily: 'Montserrat', letterSpacing: '.3em', fontSize: 13 } },
   { label: 'Curved', t: { text: 'CURVED TEXT', font: 'Oswald', bold: true, curve: 45, spacing: 6 }, k: 0.1, style: { fontFamily: 'Oswald', fontWeight: 700 } },
+  { label: 'OUTLINE', t: { text: 'OUTLINE', font: 'Archivo Black', color: '#FFFFFF', stroke: { color: '#0A208C', w: 0.02 } }, k: 0.12, style: { fontFamily: 'Archivo Black', color: '#fff', WebkitTextStroke: '1.5px #0A208C' } },
+  { label: 'LUXURY', t: { text: 'LUXURY', font: 'Cinzel', bold: true, spacing: 20, color: '#B08D45' }, k: 0.1, style: { fontFamily: 'Cinzel', fontWeight: 700, letterSpacing: '.2em', color: '#B08D45' } },
+  { label: 'اردو', t: { text: 'آپ کا برانڈ', font: 'Noto Nastaliq Urdu' }, k: 0.1, style: { fontFamily: 'Noto Nastaliq Urdu', fontSize: 18 } },
+  { label: 'SHADOW', t: { text: 'SHADOW', font: 'Poppins', bold: true, shadow: { color: '#00000059', blur: 0.03, x: 0.02, y: 0.02 } }, k: 0.11, style: { fontFamily: 'Poppins', fontWeight: 700, textShadow: '2px 2px 3px rgba(0,0,0,.3)' } },
 ];
 function TextPanel({ api }: { api: EditorApi }) {
+  const fontIn = useRef<HTMLInputElement>(null);
   return (
     <div className="grid gap-5">
       <H>Text</H>
@@ -109,105 +182,157 @@ function TextPanel({ api }: { api: EditorApi }) {
       <div>
         <Label>Text styles</Label>
         <div className="grid grid-cols-2 gap-2.5">
-          {COMBOS.map(c => (
-            <button key={c.label} type="button" onClick={() => api.add(textLayer(api, c.t, c.k))} className="grid h-[76px] place-items-center rounded-xl border border-[#E6E8EF] bg-white text-[18px] text-[#0B0D12] transition hover:border-[#2B43F0] hover:bg-[#F7F8FF]" style={c.style}>{c.label}</button>
-          ))}
+          {COMBOS.map(c => <Tile key={c.label} title={`Add ${c.label} text`} onClick={() => api.add(textLayer(api, c.t, c.k))} className="h-[68px] text-[18px] text-[#0B0D12]"><span style={c.style}>{c.label}</span></Tile>)}
         </div>
       </div>
-      <p className="text-[12.5px] leading-[1.55] text-[#6B7280]">Tip: double-click any text on your design (or tap Edit text on a phone) to change the words.</p>
+      <div>
+        <Label>Your own font</Label>
+        <button type="button" className="ap-sbtn w-full justify-center" onClick={() => fontIn.current?.click()}>Upload a font file (TTF, OTF, WOFF)</button>
+        <input ref={fontIn} type="file" accept=".ttf,.otf,.woff,.woff2" hidden onChange={e => { const f = e.target.files?.[0]; if (f) api.addFont(f); e.target.value = ''; }} />
+        {api.fonts.length > 0 && <p className="mt-2 text-[12px] text-[#6B7280]">Added: {api.fonts.map(f => f.name).join(', ')}</p>}
+      </div>
+      <p className="text-[12.5px] leading-[1.55] text-[#6B7280]">Tip: double-click any text on your design to type on it directly.</p>
     </div>
   );
 }
 
-/* ---------------- Shapes and background ---------------- */
+/* ---------------- Graphics: shapes, badges, icons, QR ---------------- */
 const SHAPES: [ShapeKind, React.ReactNode, string][] = [
   ['rect', <Square key="r" size={22} />, 'Square'], ['rounded', <RectangleHorizontal key="rr" size={22} />, 'Rounded rectangle'], ['circle', <Circle key="c" size={22} />, 'Circle'],
   ['triangle', <Triangle key="t" size={22} />, 'Triangle'], ['star', <Star key="s" size={22} />, 'Star'], ['line', <Minus key="l" size={22} />, 'Line'],
 ];
-function ShapesPanel({ api }: { api: EditorApi }) {
+function GraphicsPanel({ api }: { api: EditorApi }) {
+  const [q, setQ] = useState('');
+  const [icons, setIcons] = useState<IconData[]>([]);
+  const [qrOpen, setQrOpen] = useState(false);
+  useEffect(() => { loadIcons().then(setIcons); }, []);
+  const k = Math.min(api.w, api.h), color = api.brand.c1;
+  const shown = useMemo(() => { const s = q.trim().toLowerCase(); return (s ? icons.filter(i => i.n.includes(s) || i.t.includes(s)) : icons).slice(0, s ? 120 : 60); }, [icons, q]);
   const addShape = (shape: ShapeKind) => {
-    const k = Math.min(api.w, api.h) * 0.32, w = shape === 'line' ? Math.min(api.w * 0.5, k * 1.6) : shape === 'rounded' ? k * 1.5 : k;
-    api.add({ id: uid(), kind: 'shape', x: api.w / 2, y: api.h / 2, w, h: shape === 'line' ? Math.max(0.15, k * 0.12) : k, rot: 0, opacity: 1, shape: { shape, fill: shape === 'line' ? 'none' : '#0A208C', stroke: '#0A208C', strokeW: shape === 'line' ? Math.max(0.03, k * 0.04) : 0 } });
+    const kk = k * 0.32, w = shape === 'line' ? Math.min(api.w * 0.5, kk * 1.6) : shape === 'rounded' ? kk * 1.5 : kk;
+    api.add({ id: uid(), kind: 'shape', x: api.w / 2, y: api.h / 2, w, h: shape === 'line' ? Math.max(0.15, kk * 0.12) : kk, rot: 0, opacity: 1, shape: { shape, fill: shape === 'line' ? 'none' : color, stroke: color, strokeW: shape === 'line' ? Math.max(0.03, kk * 0.04) : 0 } });
   };
-  const band = () => api.add({ id: uid(), kind: 'shape', x: api.w / 2, y: api.h / 2, w: api.w, h: api.h * 0.28, rot: 0, opacity: 1, shape: { shape: 'rect', fill: '#0A208C', stroke: '#0A208C', strokeW: 0 } });
   return (
     <div className="grid gap-5">
-      <H>Shapes and color</H>
-      <div className="grid grid-cols-3 gap-2.5">
-        {SHAPES.map(([k, icon, label]) => (
-          <button key={k} type="button" title={label} aria-label={`Add ${label}`} onClick={() => addShape(k)} className="grid aspect-square place-items-center rounded-xl border border-[#E6E8EF] bg-white text-[#0A208C] transition hover:border-[#2B43F0] hover:bg-[#F7F8FF]">{icon}</button>
-        ))}
-      </div>
-      <button type="button" className="ap-sbtn justify-center" onClick={band}>Add a full-width color band</button>
+      <H>Graphics</H>
       <div>
-        <Label>Background color of this side</Label>
-        <Swatches value={api.sd.bg} extra={api.brand} onChange={c => api.setBg(c)} />
+        <Label>QR code</Label>
+        <button type="button" className="ap-sbtn w-full justify-center" onClick={() => setQrOpen(o => !o)} aria-expanded={qrOpen}><QrCode size={16} />Add a QR code</button>
+        {qrOpen && <QrForm api={api} onDone={() => setQrOpen(false)} />}
+      </div>
+      <div>
+        <Label>Shapes</Label>
+        <div className="grid grid-cols-6 gap-2">{SHAPES.map(([s, icon, label]) => <Tile key={s} title={`Add ${label}`} onClick={() => addShape(s)} className="aspect-square text-[#0A208C]">{icon}</Tile>)}</div>
+      </div>
+      <div>
+        <Label>Badges, frames and decorations</Label>
+        <div className="grid grid-cols-4 gap-2">
+          {GRAPHICS.map(g => (
+            <Tile key={g.name} title={`Add ${g.name}`} onClick={() => api.add(graphicLayer(g, api.w / 2, api.h / 2, k * 0.4, color))} className="aspect-square p-2">
+              <svg viewBox={`0 0 ${g.vbW ?? 100} ${g.vbH ?? 100}`} className="h-full w-full">{g.paths.map((d, i) => <path key={i} d={d} fill="#0A208C" fillRule="evenodd" />)}</svg>
+            </Tile>
+          ))}
+        </div>
+      </div>
+      <div>
+        <Label right={<span className="normal-case tracking-normal text-[#9CA3AF]">{icons.length ? `${icons.length.toLocaleString()} icons` : ''}</span>}>Icons</Label>
+        <label className="mb-2.5 flex h-10 items-center gap-2 rounded-lg border border-[#E3E6EE] px-3 focus-within:border-[#2B43F0]"><Search size={16} className="text-[#9CA3AF]" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search: leaf, phone, star, food…" className="w-full bg-transparent text-[13.5px] outline-none" aria-label="Search icons" /></label>
+        {!icons.length ? <div className="grid h-24 place-items-center"><Loader2 className="animate-spin text-[#9CA3AF]" size={20} /></div> : (
+          <div className="grid grid-cols-6 gap-1.5">
+            {shown.map(ic => (
+              <Tile key={ic.n} title={ic.n.replace(/-/g, ' ')} onClick={() => api.add(iconLayer(ic, api.w / 2, api.h / 2, k * 0.25, color))} className="aspect-square p-2 text-[#1F2937]">
+                <svg viewBox="0 0 24 24" className="h-full w-full" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">{ic.p.map((d, i) => <path key={i} d={d} />)}</svg>
+              </Tile>
+            ))}
+          </div>
+        )}
+        {q && icons.length > 0 && !shown.length && <p className="text-[12.5px] text-[#6B7280]">No icons match “{q}”.</p>}
       </div>
     </div>
   );
 }
 
-/* ---------------- Ready-made layouts ---------------- */
-function IdeasPanel({ api }: { api: EditorApi }) {
-  const { w, h } = api, m = Math.min(w, h);
-  const logo = api.uploads[0];
-  const img = (cx0: number, cy0: number, maxW: number, maxH: number): Layer => {
-    if (!logo) return fitText({ id: uid(), kind: 'text', x: cx0, y: cy0, w: 1, h: 1, rot: 0, opacity: 1, text: { text: 'YOUR LOGO', font: 'Plus Jakarta Sans Variable', size: Math.min(maxH * 0.4, maxW * 0.16), color: '#0A208C', bold: true, italic: false, align: 'center', spacing: 4, curve: 0 } });
-    const r = logo.origW / logo.origH, lw = Math.min(maxW, maxH * r);
-    return { id: uid(), kind: 'image', x: cx0, y: cy0, w: lw, h: lw / r, rot: 0, opacity: 1, image: { src: logo.url, name: logo.name, origW: logo.origW, origH: logo.origH } };
+export function QrForm({ api, onDone, edit }: { api: EditorApi; onDone: () => void; edit?: Layer }) {
+  const init: QrFields = edit?.kind === 'path' && edit.path.qr ? JSON.parse(edit.path.qr) : { kind: 'url', url: api.brand.website, phone: api.brand.phone, email: api.brand.email, name: api.brand.name };
+  const [f, setF] = useState<QrFields>(init);
+  const kinds: [QrKind, string][] = [['url', 'Website'], ['whatsapp', 'WhatsApp'], ['vcard', 'Contact card'], ['phone', 'Phone'], ['email', 'Email'], ['text', 'Text']];
+  const inp = 'h-9 w-full rounded-lg border border-[#E3E6EE] px-2.5 text-[13px] outline-none focus:border-[#2B43F0]';
+  const set = (k: keyof QrFields) => (e: React.ChangeEvent<HTMLInputElement>) => setF(x => ({ ...x, [k]: e.target.value }));
+  const go = () => {
+    const size = Math.max(0.8, Math.min(api.w, api.h) * 0.3);
+    const l = qrLayer(f, edit?.x ?? api.w / 2, edit?.y ?? api.h / 2, edit?.w ?? size, edit?.kind === 'path' ? edit.path.color : '#0B0D12');
+    if (edit) api.update({ ...l, id: edit.id, rot: edit.rot, h: edit.w }); else api.add(l);
+    onDone();
   };
-  const txt = (s: string, x: number, y: number, size: number, o: Partial<TextProps> = {}): Layer => fitText({ id: uid(), kind: 'text', x, y, w: 1, h: 1, rot: 0, opacity: 1, text: { text: s, font: 'Plus Jakarta Sans Variable', size, color: '#0B0D12', bold: true, italic: false, align: 'center', spacing: 0, curve: 0, ...o } });
-  const ideas: { name: string; make: () => { bg?: string; layers: Layer[] }; thumb: React.ReactNode }[] = [
-    { name: 'Logo in the centre', make: () => ({ layers: [img(w / 2, h / 2, w * 0.55, h * 0.55)] }), thumb: <div className="h-7 w-7 rounded-full bg-[#0A208C]" /> },
-    { name: 'Logo with brand name', make: () => ({ layers: [img(w / 2, h * 0.4, w * 0.45, h * 0.38), txt('Your Brand', w / 2, h * 0.72, m * 0.11), txt('YOUR TAGLINE HERE', w / 2, h * 0.84, m * 0.04, { bold: false, spacing: 30, color: '#4B5563' })] }), thumb: <div className="grid justify-items-center gap-1"><div className="h-5 w-5 rounded-full bg-[#0A208C]" /><div className="h-1.5 w-12 rounded bg-[#0B0D12]" /><div className="h-1 w-8 rounded bg-[#9CA3AF]" /></div> },
-    { name: 'Color band', make: () => ({ layers: [{ id: uid(), kind: 'shape', x: w / 2, y: h / 2, w, h: h * 0.3, rot: 0, opacity: 1, shape: { shape: 'rect', fill: '#0A208C', stroke: '#0A208C', strokeW: 0 } }, txt('YOUR BRAND', w / 2, h / 2, Math.min(h * 0.14, w * 0.09), { color: '#FFFFFF', spacing: 8 })] }), thumb: <div className="grid h-4 w-full place-items-center bg-[#0A208C]"><div className="h-1 w-10 rounded bg-white" /></div> },
-    { name: 'Bold color', make: () => ({ bg: '#0A208C', layers: [img(w / 2, h * 0.42, w * 0.4, h * 0.34), txt('Your Brand', w / 2, h * 0.74, m * 0.11, { color: '#FFFFFF' })] }), thumb: <div className="grid h-full w-full place-items-center bg-[#0A208C]"><div className="h-1.5 w-10 rounded bg-white" /></div> },
-    { name: 'Corner logo and website', make: () => ({ layers: [img(m * 0.22 + safeOf(w, h), m * 0.16 + safeOf(w, h), m * 0.36, m * 0.24), txt('yourbrand.com', w - safeOf(w, h) - m * 0.28, h - safeOf(w, h) - m * 0.06, m * 0.05, { bold: false, align: 'right' })] }), thumb: <div className="relative h-full w-full"><div className="absolute left-2 top-2 h-3 w-3 rounded-full bg-[#0A208C]" /><div className="absolute bottom-2 right-2 h-1 w-8 rounded bg-[#6B7280]" /></div> },
-    { name: 'Pattern of logos', make: () => {
-      const cols = Math.max(2, Math.round(w / (m * 0.3))), rows = Math.max(2, Math.round(h / (m * 0.3))), cell = Math.min(w / cols, h / rows) * 0.55;
-      const ls: Layer[] = [];
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) ls.push(img(((c + 0.5 + (r % 2) * 0.5) * w) / cols - (r % 2 ? w / cols / 2 : 0), ((r + 0.5) * h) / rows, cell, cell));
-      return { layers: ls };
-    }, thumb: <div className="grid grid-cols-4 gap-1.5 p-2">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-2 w-2 rounded-full bg-[#0A208C]" />)}</div> },
-  ];
   return (
-    <div className="grid gap-5">
-      <H>Ready-made layouts</H>
-      <p className="-mt-2 text-[12.5px] leading-[1.55] text-[#6B7280]">{logo ? 'Uses your latest upload. Everything stays editable.' : 'Upload your logo first and it will be placed for you. Everything stays editable.'}</p>
-      <div className="grid grid-cols-2 gap-2.5">
-        {ideas.map(i => (
-          <button key={i.name} type="button" onClick={() => { const r = i.make(); if (r.bg) api.setBg(r.bg); api.replaceLayers(r.layers); }} className="group text-left">
-            <div className="grid aspect-[4/3] place-items-center overflow-hidden rounded-xl border border-[#E6E8EF] bg-white transition group-hover:border-[#2B43F0]">{i.thumb}</div>
-            <div className="mt-1.5 text-[12px] font-semibold text-[#374151]">{i.name}</div>
-          </button>
-        ))}
-      </div>
-      <p className="text-[12px] text-[#9CA3AF]">A layout replaces what is on this side. Use undo to go back.</p>
+    <div className="mt-2.5 grid gap-2 rounded-xl border border-[#E6E8EF] p-3">
+      <div className="flex flex-wrap gap-1.5">{kinds.map(([k, l]) => <button key={k} type="button" onClick={() => setF(x => ({ ...x, kind: k }))} className={cx('h-8 rounded-full border px-3 text-[12px] font-semibold', f.kind === k ? 'border-[#0A208C] bg-[#0A208C] text-white' : 'border-[#E3E6EE]')}>{l}</button>)}</div>
+      {f.kind === 'url' && <input className={inp} placeholder="yourbrand.com" value={f.url ?? ''} onChange={set('url')} aria-label="Website" />}
+      {(f.kind === 'whatsapp' || f.kind === 'phone') && <input className={inp} placeholder="+92 300 1234567" value={f.phone ?? ''} onChange={set('phone')} aria-label="Phone number" />}
+      {f.kind === 'email' && <input className={inp} placeholder="hello@yourbrand.com" value={f.email ?? ''} onChange={set('email')} aria-label="Email" />}
+      {f.kind === 'text' && <input className={inp} placeholder="Any text" value={f.text ?? ''} onChange={set('text')} aria-label="Text" />}
+      {f.kind === 'vcard' && <>
+        <input className={inp} placeholder="Full name" value={f.name ?? ''} onChange={set('name')} aria-label="Full name" />
+        <input className={inp} placeholder="Company" value={f.company ?? ''} onChange={set('company')} aria-label="Company" />
+        <input className={inp} placeholder="Phone" value={f.phone ?? ''} onChange={set('phone')} aria-label="Phone" />
+        <input className={inp} placeholder="Email" value={f.email ?? ''} onChange={set('email')} aria-label="Email" />
+        <input className={inp} placeholder="Website" value={f.url ?? ''} onChange={set('url')} aria-label="Website" />
+      </>}
+      <button type="button" className="ap-sbtn ap-sbtn-pri justify-center" onClick={go}>{edit ? 'Update QR code' : 'Add to design'}</button>
     </div>
   );
 }
-const safeOf = (w: number, h: number) => Math.min(0.25, Math.min(w, h) * 0.06);
+
+/* ---------------- Background ---------------- */
+const PATTERNS: Pattern['kind'][] = ['none', 'dots', 'stripes', 'diagonal', 'grid', 'checks', 'chevron', 'kraft', 'linen'];
+function BackgroundPanel({ api }: { api: EditorApi }) {
+  const p: Pattern = api.sd.pattern ?? { kind: 'none', color: '#0B0D12', scale: 30, opacity: 0.15 };
+  const everywhere = () => api.setDesign(Object.fromEntries(api.sides.map(s => [s.name, { ...(api.design[s.name] ?? { layers: [] }), bg: api.sd.bg, pattern: api.sd.pattern }])));
+  return (
+    <div className="grid gap-5">
+      <H sub={`For the ${api.side.toLowerCase()}.`}>Background</H>
+      <div><Label>Colour</Label><Swatches value={api.sd.bg} extra={api.brandColors} onChange={c => api.setBg(c)} /></div>
+      <div>
+        <Label>Pattern or texture</Label>
+        <div className="grid grid-cols-3 gap-2">
+          {PATTERNS.map(k => (
+            <Tile key={k} title={k === 'none' ? 'No pattern' : k} onClick={() => api.setPattern(k === 'none' ? undefined : { ...p, kind: k, opacity: k === 'kraft' || k === 'linen' ? 0.5 : p.kind === 'none' ? 0.15 : p.opacity })} className={cx('aspect-[4/3] overflow-hidden !p-0', (p.kind === k || (k === 'none' && !api.sd.pattern)) && '!border-[#2B43F0] ring-1 ring-[#2B43F0]')}>
+              {k === 'none' ? <span className="text-[12px] font-semibold text-[#6B7280]">None</span> : <SideView w={1.2} h={0.9} sd={{ bg: api.sd.bg, layers: [], pattern: { ...p, kind: k, opacity: Math.max(p.opacity, 0.35) } }} className="h-full w-full" />}
+            </Tile>
+          ))}
+        </div>
+      </div>
+      {api.sd.pattern && <>
+        <div><Label>Pattern colour</Label><Swatches value={p.color} extra={api.brandColors} onChange={c => api.setPattern({ ...p, color: c })} /></div>
+        <Slider label="Pattern size" value={p.scale} min={0} max={100} onChange={v => api.setPattern({ ...p, scale: v })} onDone={api.commit} />
+        <Slider label="Pattern strength" value={Math.round(p.opacity * 100)} min={5} max={100} unit="%" onChange={v => api.setPattern({ ...p, opacity: v / 100 })} onDone={api.commit} />
+      </>}
+      {api.sides.length > 1 && <button type="button" className="ap-sbtn justify-center" onClick={everywhere}>Use this background on every side</button>}
+    </div>
+  );
+}
 
 /* ---------------- Layers ---------------- */
-export const layerName = (l: Layer) => (l.kind === 'text' ? l.text.text.split('\n')[0].slice(0, 28) || 'Text' : l.kind === 'image' ? l.image.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 28) || 'Image' : ({ rect: 'Square', rounded: 'Rectangle', circle: 'Circle', triangle: 'Triangle', star: 'Star', line: 'Line' } as const)[l.shape.shape]);
+export const layerName = (l: Layer) => (l.kind === 'text' ? l.text.text.split('\n')[0].slice(0, 28) || 'Text' : l.kind === 'image' ? l.image.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 28) || 'Image' : l.kind === 'path' ? l.path.name : ({ rect: 'Square', rounded: 'Rectangle', circle: 'Circle', triangle: 'Triangle', star: 'Star', line: 'Line' } as const)[l.shape.shape]);
 function LayersPanel({ api }: { api: EditorApi }) {
-  const list = [...api.sd.layers].reverse();
+  const list = [...api.sd.layers].reverse(), ids = api.sel.map(l => l.id);
   return (
     <div className="grid gap-4">
-      <H>Layers</H>
-      {!list.length && <p className="text-[13px] text-[#6B7280]">Nothing on the {api.side.toLowerCase()} yet. Add a logo, text or shape.</p>}
+      <H sub="Top of the list is in front. Shift-click to select several.">Layers</H>
+      {!list.length && <p className="text-[13px] text-[#6B7280]">Nothing on the {api.side.toLowerCase()} yet.</p>}
       <ul className="grid gap-1">
         {list.map((l, i) => (
           <li key={l.id}>
-            <div className={cx('flex items-center gap-2 rounded-lg px-2 py-1.5', api.sel?.id === l.id ? 'bg-[#EEF1FF]' : 'hover:bg-[#F6F7FB]')}>
-              <button type="button" onClick={() => api.select(l.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-                <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-md border border-[#E6E8EF] bg-white text-[#6B7280]">
-                  {l.kind === 'image' ? <img src={l.image.src} alt="" className="max-h-full max-w-full" /> : l.kind === 'text' ? <Type size={14} /> : <Square size={14} />}
+            <div className={cx('flex items-center gap-1.5 rounded-lg px-2 py-1.5', ids.includes(l.id) ? 'bg-[#EEF1FF]' : 'hover:bg-[#F6F7FB]')}>
+              <button type="button" onClick={e => api.select(e.shiftKey || e.metaKey ? (ids.includes(l.id) ? ids.filter(x => x !== l.id) : [...ids, l.id]) : [l.id])} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+                <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-md border border-[#E6E8EF] bg-white">
+                  <svg viewBox={`${(l.x - l.w / 2 - 0.05) * 100} ${(l.y - l.h / 2 - 0.05) * 100} ${(l.w + 0.1) * 100} ${(l.h + 0.1) * 100}`} className="h-7 w-7"><LayerShape l={{ ...l, rot: 0, opacity: 1, finish: undefined }} /></svg>
                 </span>
-                <span className={cx('truncate text-[13px] font-semibold', api.sel?.id === l.id ? 'text-[#0A208C]' : 'text-[#1F2937]', l.hidden && 'opacity-50')}>{layerName(l)}</span>
+                <span className={cx('truncate text-[13px] font-semibold', ids.includes(l.id) ? 'text-[#0A208C]' : 'text-[#1F2937]', l.hidden && 'opacity-50')}>{layerName(l)}</span>
+                {l.group && <Group size={13} className="shrink-0 text-[#9CA3AF]" aria-label="Grouped" />}
               </button>
-              <IconBtn title="Move up" disabled={i === 0} onClick={() => api.move(l.id, 1)} className="!h-7 !w-7"><ChevronUp size={15} /></IconBtn>
-              <IconBtn title="Move down" disabled={i === list.length - 1} onClick={() => api.move(l.id, -1)} className="!h-7 !w-7"><ChevronDown size={15} /></IconBtn>
+              <IconBtn title="Move forward" disabled={i === 0} onClick={() => api.arrange([l.id], 'up')} className="!h-7 !w-7"><ChevronUp size={15} /></IconBtn>
+              <IconBtn title="Move backward" disabled={i === list.length - 1} onClick={() => api.arrange([l.id], 'down')} className="!h-7 !w-7"><ChevronDown size={15} /></IconBtn>
               <IconBtn title={l.hidden ? 'Show' : 'Hide'} onClick={() => api.update({ ...l, hidden: !l.hidden })} className="!h-7 !w-7">{l.hidden ? <EyeOff size={15} /> : <Eye size={15} />}</IconBtn>
               <IconBtn title={l.locked ? 'Unlock' : 'Lock'} onClick={() => api.update({ ...l, locked: !l.locked })} className="!h-7 !w-7">{l.locked ? <Lock size={15} /> : <Unlock size={15} />}</IconBtn>
             </div>
@@ -220,148 +345,9 @@ function LayersPanel({ api }: { api: EditorApi }) {
 
 export function LeftPanel({ tab, api }: { tab: TabId; api: EditorApi }) {
   if (tab === 'upload') return <UploadPanel api={api} />;
+  if (tab === 'templates') return <TemplatesPanel api={api} />;
   if (tab === 'text') return <TextPanel api={api} />;
-  if (tab === 'shapes') return <ShapesPanel api={api} />;
-  if (tab === 'ideas') return <IdeasPanel api={api} />;
+  if (tab === 'graphics') return <GraphicsPanel api={api} />;
+  if (tab === 'background') return <BackgroundPanel api={api} />;
   return <LayersPanel api={api} />;
 }
-
-/* ---------------- Right panel: the selected item, or the product and checks ---------------- */
-export function Properties({ api, product, opts, setOpts, checks, onFix, textRef }: {
-  api: EditorApi; product: StudioProduct; opts: Options; setOpts: (o: Options) => void; checks: Check[]; onFix: (c: Check) => void; textRef: React.RefObject<HTMLTextAreaElement | null>;
-}) {
-  const l = api.sel;
-  if (!l) {
-    return (
-      <div className="grid gap-5">
-        <div>
-          <div className="text-[17px] font-extrabold tracking-[-.02em]">{product.name}</div>
-          <div className="mt-0.5 text-[12.5px] text-[#6B7280]">{api.side} · print area {+api.w.toFixed(2)} × {+api.h.toFixed(2)} in</div>
-        </div>
-        <Select label="Size" value={opts.size} options={product.sizes} onChange={v => setOpts({ ...opts, size: v })} />
-        <Select label="Material" value={opts.material} options={product.materials} onChange={v => setOpts({ ...opts, material: v })} />
-        <div>
-          <Label>Printing</Label>
-          <div className="grid gap-2">
-            {product.methods.map(m => (
-              <button key={m} type="button" onClick={() => setOpts({ ...opts, method: m })} className={cx('flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-[13.5px] font-semibold transition', opts.method === m ? 'border-[#2B43F0] bg-[#F7F8FF] text-[#0A208C] ring-1 ring-[#2B43F0]' : 'border-[#E3E6EE] hover:border-[#C3C9DA]')}>
-                <span>{m}<span className="block text-[11.5px] font-medium text-[#6B7280]">{METHOD_NOTE[m] ?? 'Our team will confirm the best option.'}</span></span>
-                {opts.method === m && <CheckCircle2 size={17} className="shrink-0 text-[#2B43F0]" />}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div>
-          <Label>Background color</Label>
-          <Swatches value={api.sd.bg} extra={api.brand} onChange={c => api.setBg(c)} />
-        </div>
-        <div>
-          <Label>Print check</Label>
-          <ul className="grid gap-1.5">
-            {checks.map((c, i) => (
-              <li key={i}>
-                <button type="button" disabled={!c.layer} onClick={() => onFix(c)} className={cx('flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-semibold leading-[1.45]', c.level === 'ok' ? 'bg-[#F0FDF4] text-[#166534]' : 'bg-[#FFFBEB] text-[#92400E]', c.layer && 'hover:brightness-[.98]')}>
-                  {c.level === 'ok' ? <CheckCircle2 size={15} className="mt-px shrink-0" /> : <AlertTriangle size={15} className="mt-px shrink-0" />}{c.text}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    );
-  }
-
-  const set = (patch: Partial<Layer>, mode: 'now' | 'later' = 'later') => api.update({ ...l, ...patch } as Layer, mode);
-  const setText = (patch: Partial<TextProps>, mode: 'now' | 'later' = 'later') => { if (l.kind === 'text') api.update(fitText({ ...l, text: { ...l.text, ...patch } }), mode); };
-  const centerH = () => set({ x: api.w / 2 }, 'now'), centerV = () => set({ y: api.h / 2 }, 'now');
-  return (
-    <div className="grid gap-5">
-      <div className="flex items-center justify-between">
-        <div className="min-w-0 truncate text-[17px] font-extrabold tracking-[-.02em]">{layerName(l)}</div>
-        <div className="flex">
-          <IconBtn title="Duplicate (Ctrl+D)" onClick={() => api.duplicate(l.id)}><Copy size={16} /></IconBtn>
-          <IconBtn title={l.locked ? 'Unlock' : 'Lock'} onClick={() => set({ locked: !l.locked }, 'now')}>{l.locked ? <Lock size={16} /> : <Unlock size={16} />}</IconBtn>
-          <IconBtn title="Delete (Del)" onClick={() => api.remove(l.id)} className="hover:!bg-[#FEF2F2] hover:!text-[#B91C1C]"><Trash2 size={16} /></IconBtn>
-        </div>
-      </div>
-
-      {l.kind === 'text' && <>
-        <textarea ref={textRef} rows={Math.min(4, l.text.text.split('\n').length + 1)} value={l.text.text} onChange={e => setText({ text: e.target.value })} onBlur={api.commit} aria-label="Text"
-          className="w-full resize-none rounded-lg border border-[#E3E6EE] px-3 py-2.5 text-[15px] font-medium outline-none focus:border-[#2B43F0] focus:ring-2 focus:ring-[#2B43F0]/15" />
-        <label className="block">
-          <Label>Font</Label>
-          <select value={l.text.font} onChange={e => { const f = STUDIO_FONTS.find(x => x.name === e.target.value); setText({ font: e.target.value, bold: f?.bold ? l.text.bold : false }, 'now'); document.fonts?.load(`700 40px "${e.target.value}"`).then(() => api.update(fitText({ ...l, text: { ...l.text, font: e.target.value, bold: f?.bold ? l.text.bold : false } }), 'later')); }}
-            className="h-10 w-full rounded-lg border border-[#E3E6EE] bg-white px-3 text-[15px] outline-none focus:border-[#2B43F0]" style={{ fontFamily: `"${l.text.font}"` }}>
-            {STUDIO_FONTS.map(f => <option key={f.name} value={f.name} style={{ fontFamily: `"${f.name}"` }}>{fontLabel(f.name)}</option>)}
-          </select>
-        </label>
-        <div className="grid grid-cols-[1fr_auto] gap-2">
-          <NumField value={l.text.size * 72} decimals={0} suffix="pt" step={1} min={4} max={2000} onChange={v => setText({ size: v / 72 })} />
-          <div className="flex rounded-lg bg-[#F1F3F9] p-1">
-            <IconBtn title="Bold" active={l.text.bold} disabled={!STUDIO_FONTS.find(f => f.name === l.text.font)?.bold} onClick={() => setText({ bold: !l.text.bold }, 'now')} className="!h-8 !w-8"><Bold size={15} /></IconBtn>
-            <IconBtn title="Italic" active={l.text.italic} onClick={() => setText({ italic: !l.text.italic }, 'now')} className="!h-8 !w-8"><Italic size={15} /></IconBtn>
-          </div>
-        </div>
-        {!l.text.curve && l.text.text.includes('\n') && <Seg value={l.text.align} onChange={v => setText({ align: v }, 'now')} options={[['left', <AlignLeft key="l" size={15} />, 'Align left'], ['center', <AlignCenter key="c" size={15} />, 'Align centre'], ['right', <AlignRight key="r" size={15} />, 'Align right']]} />}
-        <div><Label>Text color</Label><Swatches value={l.text.color} extra={api.brand} onChange={c => setText({ color: c }, 'now')} /></div>
-        <Slider label="Curve" value={l.text.curve} min={-100} max={100} onChange={v => setText({ curve: v })} onDone={api.commit} />
-        <Slider label="Letter spacing" value={l.text.spacing} min={-10} max={60} onChange={v => setText({ spacing: v })} onDone={api.commit} />
-      </>}
-
-      {l.kind === 'image' && (
-        <div className={cx('flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-[12.5px] font-semibold leading-[1.45]', dpiOf(l) >= 300 ? 'bg-[#F0FDF4] text-[#166534]' : dpiOf(l) >= 150 ? 'bg-[#F0F9FF] text-[#075985]' : 'bg-[#FFFBEB] text-[#92400E]')}>
-          {dpiOf(l) >= 150 ? <CheckCircle2 size={16} className="mt-px shrink-0" /> : <AlertTriangle size={16} className="mt-px shrink-0" />}
-          <span>{dpiOf(l) >= 300 ? 'Excellent print quality' : dpiOf(l) >= 150 ? 'Good print quality' : 'May print blurry — use a larger file or make it smaller'}<span className="block font-medium opacity-80">{dpiOf(l)} DPI at this size</span></span>
-        </div>
-      )}
-
-      {l.kind === 'shape' && <>
-        {l.shape.shape !== 'line' && <div><Label>Fill</Label><Swatches value={l.shape.fill} extra={api.brand} allowNone onChange={c => set({ shape: { ...l.shape, fill: c } } as Partial<Layer>, 'now')} /></div>}
-        <div><Label>{l.shape.shape === 'line' ? 'Line color' : 'Outline'}</Label><Swatches value={l.shape.stroke} extra={api.brand} onChange={c => set({ shape: { ...l.shape, stroke: c, strokeW: l.shape.strokeW || 0.04 } } as Partial<Layer>, 'now')} /></div>
-        <Slider label={l.shape.shape === 'line' ? 'Line thickness' : 'Outline thickness'} value={Math.round(l.shape.strokeW * 72)} min={0} max={36} unit=" pt" onChange={v => set({ shape: { ...l.shape, strokeW: v / 72 } } as Partial<Layer>)} onDone={api.commit} />
-      </>}
-
-      <div>
-        <Label>Size and position</Label>
-        <div className="grid grid-cols-2 gap-2">
-          <NumField value={l.w} suffix="W in" onChange={v => { if (l.kind === 'text') setText({ size: l.text.size * (v / l.w) }); else set(l.kind === 'image' ? { w: v, h: (v / l.w) * l.h } : { w: v }); }} />
-          <NumField value={l.h} suffix="H in" onChange={v => { if (l.kind === 'text') setText({ size: l.text.size * (v / l.h) }); else set(l.kind === 'image' ? { h: v, w: (v / l.h) * l.w } : { h: v }); }} />
-          <NumField value={l.rot} decimals={0} suffix="° turn" step={1} min={0} max={360} onChange={v => set({ rot: v % 360 })} />
-          <NumField value={Math.round((l.opacity ?? 1) * 100)} suffix="% visible" step={5} min={5} max={100} onChange={v => set({ opacity: v / 100 })} />
-        </div>
-        <div className="mt-2 flex gap-1">
-          <IconBtn title="Centre left to right" onClick={centerH}><AlignCenterVertical size={16} /></IconBtn>
-          <IconBtn title="Centre top to bottom" onClick={centerV}><AlignCenterHorizontal size={16} /></IconBtn>
-          {l.kind === 'image' && <IconBtn title="Mirror" active={!!l.flipX} onClick={() => set({ flipX: !l.flipX }, 'now')}><FlipHorizontal2 size={16} /></IconBtn>}
-          {l.kind === 'image' && api.uploads.length > 1 && <ReplaceMenu api={api} l={l} />}
-        </div>
-      </div>
-      <button type="button" className="ap-sbtn justify-center" onClick={() => api.select(null)}>Done</button>
-    </div>
-  );
-}
-
-function ReplaceMenu({ api, l }: { api: EditorApi; l: Extract<Layer, { kind: 'image' }> }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="relative">
-      <IconBtn title="Replace image" active={open} onClick={() => setOpen(v => !v)}><Replace size={16} /></IconBtn>
-      {open && (
-        <div className="absolute right-0 top-10 z-20 grid w-56 grid-cols-3 gap-2 rounded-xl border border-[#E6E8EF] bg-white p-2.5 shadow-xl">
-          {api.uploads.map(u => (
-            <button key={u.url} type="button" title={u.name} onClick={() => { const r = u.origW / u.origH; api.update({ ...l, h: l.w / r, image: { src: u.url, name: u.name, origW: u.origW, origH: u.origH } }, 'now'); setOpen(false); }} className="grid aspect-square place-items-center rounded-lg border border-[#E6E8EF] p-1 hover:border-[#2B43F0]">
-              <img src={u.url} alt={u.name} className="max-h-full max-w-full" />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-const METHOD_NOTE: Record<string, string> = {
-  'Offset printing': 'Sharpest color, best for larger runs',
-  'Digital printing': 'Fast turnaround, smaller quantities',
-  'Screen printing': 'Bold, solid spot colors',
-  'DTF printing': 'Full color on fabric and apparel',
-};

@@ -1,10 +1,11 @@
 import { sameOrigin, clientIp, hashIp, throttle } from '@/lib/auth';
 import { getDb } from '@/lib/db';
+import { MEDIA_ID } from '@/lib/media';
 
 export const dynamic = 'force-dynamic';
 
 const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
-const media = (v: unknown) => (typeof v === 'string' && /^\/media\/[a-f0-9]{16}\.(webp|png|jpg|gif)$/.test(v) ? v : '');
+const media = (v: unknown) => (typeof v === 'string' && v.startsWith('/media/') && MEDIA_ID.test(v.slice(7)) ? v : '');
 
 /** A finished Design Studio design: saved in full and added to the admin inbox as an enquiry. */
 export async function POST(req: Request) {
@@ -26,7 +27,8 @@ export async function POST(req: Request) {
   const proofs = (Array.isArray(b.proofs) ? b.proofs : []).slice(0, 12).map(p => ({ side: clip((p as Record<string, unknown>)?.side, 60), url: media((p as Record<string, unknown>)?.url) })).filter(p => p.url);
   const files = (Array.isArray(b.files) ? b.files : []).slice(0, 30).map(media).filter(Boolean);
   const id = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
-  const design = typeof b.design === 'object' && b.design ? JSON.stringify(b.design).slice(0, 200_000) : '{}';
+  const design = typeof b.design === 'object' && b.design ? JSON.stringify(b.design) : '{}';
+  if (design.length > 400_000) return Response.json({ error: 'This design is too large to send. Please remove some items or message us on WhatsApp.' }, { status: 413 });
   const lines = [
     `DESIGN STUDIO · ${intent} · ref ${id}`,
     company && `Company: ${company}`,
@@ -35,6 +37,7 @@ export async function POST(req: Request) {
     `Material: ${clip(b.material, 120)}`,
     `Printing: ${clip(b.method, 120)}`,
     `Quantity: ${clip(b.qty, 40) || 'not given'}`,
+    Array.isArray(b.finishes) && b.finishes.length ? `Finishes: ${(b.finishes as unknown[]).map(x => ({ gold: 'gold foil', silver: 'silver foil', rosegold: 'rose gold foil', spotuv: 'spot UV', emboss: 'embossing' } as Record<string, string>)[String(x)] ?? '').filter(Boolean).join(', ')}` : '',
     b.designHelp ? 'Customer asked our designers to help with the design.' : '',
     clip(b.notes, 3000) && `\nNotes:\n${clip(b.notes, 3000)}`,
     proofs.length ? `\nDesign (one picture per side):\n${proofs.map(p => `${p.side}: ${p.url}`).join('\n')}` : '',
