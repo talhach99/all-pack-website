@@ -22,9 +22,9 @@ export function Arrivals({ items }: { items: CatalogItem[] }) {
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {shown.map(it => (
           <Link key={pg + it.name} href={`/contact?product=${encodeURIComponent(it.name)}`} className="ap-card ap-rise flex flex-col gap-2">
-            <div className="relative aspect-square overflow-hidden rounded-[20px] border border-[#E8E6E1] bg-white">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] border border-[#E8E6E1] bg-white">
               <span className="absolute left-3 top-3 z-[1] rounded-full bg-[#22C3EE] px-2.5 py-1 text-[11px] font-bold text-[#0A208C]">NEW</span>
-              <img src={it.src} alt={`ALL PACK ${it.name}`} width={480} height={480} loading="lazy" className={`ap-img h-full w-full ${it.fit === 'contain' ? 'object-contain p-4' : 'object-cover'}`} />
+              <img src={it.src} alt={`ALL PACK ${it.name}`} width={480} height={360} loading="lazy" className={`ap-img h-full w-full ${it.fit === 'contain' ? 'object-contain p-4' : 'object-cover'}`} />
             </div>
             <span className="px-1 pt-1 text-[15px] font-bold">{it.name}</span>
           </Link>

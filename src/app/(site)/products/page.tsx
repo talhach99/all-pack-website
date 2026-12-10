@@ -11,8 +11,8 @@ function Thumb({ item, eager }: { item: CatalogItem; eager?: boolean }) {
   if (!item.src) return null;
   const contain = item.fit === 'contain';
   return (
-    <div className={`aspect-square overflow-hidden rounded-[20px] border border-[#E8E6E1] bg-white`}>
-      <img src={item.src} alt={`ALL PACK ${item.name}`} width={480} height={480} loading={eager ? 'eager' : 'lazy'} className={`ap-img h-full w-full ${contain ? 'object-contain p-4' : 'object-cover'}`} />
+    <div className={`aspect-[4/3] overflow-hidden rounded-[20px] border border-[#E8E6E1] bg-white`}>
+      <img src={item.src} alt={`ALL PACK ${item.name}`} width={480} height={360} loading={eager ? 'eager' : 'lazy'} className={`ap-img h-full w-full ${contain ? 'object-contain p-4' : 'object-cover'}`} />
     </div>
   );
 }
