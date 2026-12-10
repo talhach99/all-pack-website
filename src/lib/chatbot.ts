@@ -89,7 +89,7 @@ export function coreFacts(site: Site): string {
     `Ordering steps: ${site.steps.map(s => `${s.n} ${s.title} (${s.time})`).join(' → ')}. Free digital proof on every order; physical sample on request.`,
     `Product range: ${range}.`,
     `Design Studio: free online designer at /studio (choose a product, add logo, text and colors, preview in 3D, send to ALL PACK for a free proof).`,
-    `Clients include: ${site.clients.map(x => x.name).join(', ')}.`,
+    ...(site.copy['clients.show']?.trim().toLowerCase() === 'yes' ? [`Clients include: ${site.clients.map(x => x.name).join(', ')}.`] : []),
   ].join('\n');
 }
 

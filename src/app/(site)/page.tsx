@@ -15,14 +15,15 @@ export default async function Home() {
   const HERO_SLIDES = allSlides.filter(s => !s.hidden && s.image);
   const heroSeconds = Math.min(60, Math.max(2, Number.parseFloat(t['home.hero.seconds']) || 6));
   const logos = clients.filter(c => c.logo);
+  const showClients = t['clients.show']?.trim().toLowerCase() === 'yes' && logos.length > 0;
   const wa = links.whatsappLink();
   if (HERO_SLIDES[0]) preload(HERO_SLIDES[0].image, { as: 'image', fetchPriority: 'high', ...(HERO_SLIDES[0].srcSet ? { imageSrcSet: HERO_SLIDES[0].srcSet, imageSizes: '(max-width: 1024px) 100vw, 800px' } : {}) });
   return (
     <main className="ap">
       {HERO_SLIDES.length > 0 && <HeroSlider slides={HERO_SLIDES} seconds={heroSeconds} chip={{ title: t['home.hero.chip.title'], text: t['home.hero.chip.text'] }} />}
 
-      {/* Client logos */}
-      <section className="border-y border-[#E8E6E1] bg-white px-5 py-8">
+      {/* Client logos (hidden unless clients.show = yes) */}
+      {showClients && <section className="border-y border-[#E8E6E1] bg-white px-5 py-8">
         <div className="mx-auto flex max-w-[1392px] items-center gap-8">
           <div className="hidden shrink-0 border-r border-[#DEDBD4] pr-8 sm:block">
             <p className="text-[15px] font-bold">{t['home.clients.title'].replace('{n}', String(logos.length))}</p>
@@ -34,10 +35,10 @@ export default async function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Trust panel */}
-      <section className="bg-white px-5 pt-16 sm:pt-20">
+      <section className="bg-white px-5 py-16 sm:py-20">
         <div className="ap-rv mx-auto grid max-w-[1160px] gap-10 rounded-[20px] bg-[#F7F7F5] px-6 py-12 sm:grid-cols-3 sm:gap-6 sm:px-10 sm:py-14">
           {(['1', '2', '3'] as const).map(n => (
             <div key={n} className="flex flex-col items-center text-center">

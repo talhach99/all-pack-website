@@ -45,10 +45,10 @@ export default async function AboutPage() {
         <dl className="ap-rv mx-auto grid max-w-[1200px] gap-px overflow-hidden rounded-[20px] border border-[#E8E6E1] bg-[#E8E6E1] sm:grid-cols-2 lg:grid-cols-4">
           {[['25+', 'Years in printing and packaging'], ['ISO 9001', 'Certified quality management'], ['Halal', 'Certified for food and pharma'], ['In-house', 'Printing, finishing and converting']].map(([k, v]) => <div key={k} className="bg-white p-8"><dd className="text-[40px] font-bold tracking-tight">{k}</dd><dt className="mt-1 text-[15px] text-[#5C6272]">{v}</dt></div>)}
         </dl>
-        <div className="mx-auto mt-16 max-w-[1200px]">
+        {t['clients.show']?.trim().toLowerCase() === 'yes' && logos.length > 0 && <div className="mx-auto mt-16 max-w-[1200px]">
           <p className="mb-6 text-center text-[15px] font-bold text-[#5C6272]">Trusted by pharmaceutical, healthcare and food brands</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">{logos.map(c => <div key={c.name} className="grid h-20 place-items-center rounded-2xl border border-[#EEECE8] bg-white p-3"><img src={c.logo} alt={c.name} width={120} height={48} loading="lazy" className="max-h-12 w-auto object-contain" /></div>)}</div>
-        </div>
+        </div>}
       </section>
 
       <section className="px-5 pb-20 sm:pb-24">

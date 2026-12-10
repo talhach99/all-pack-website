@@ -12,6 +12,7 @@ export const COPY: CopyField[] = [
   f('Announcement bar', 'site.announcement.link', 'Announcement link (optional)', '', 'text', 'For example /contact or https://wa.me/…'),
 
   f('Homepage', 'home.hero.seconds', 'Slides: seconds before the next slide', '6', 'text', 'A number from 2 to 60. Slide order, pictures and text are in the Homepage slides tab.'),
+  f('Homepage', 'clients.show', 'Show client logos on the website (yes or no)', 'no', 'text', 'Write yes to show the client logos on the homepage and About page again (and let the chat assistant name clients).'),
   f('Homepage', 'home.clients.title', 'Client logos: first line (the number of logos is added automatically)', 'Trusted by {n}+ brands', 'text', 'Write {n} where the number of client logos should appear.'),
   f('Homepage', 'home.clients.text', 'Client logos: second line', 'in pharma, food, retail and healthcare'),
   f('Homepage', 'home.hero.chip.title', 'Slides: badge on the picture (bold line)', 'Free digital proof', 'text', 'Leave empty to hide the badge.'),
