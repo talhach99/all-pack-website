@@ -6,7 +6,7 @@ import { uid, fitText, sideDims, safeInset, type Design, type Layer, type TextPr
 import { GRAPHICS, graphicLayer, qrLayer } from './graphics';
 
 export type Brand = { name: string; tagline: string; phone: string; email: string; website: string; address: string; c1: string; c2: string; logo?: { url: string; name: string; origW: number; origH: number } };
-export const DEFAULT_BRAND: Brand = { name: 'Your Brand', tagline: 'Your tagline here', phone: '+92 300 1234567', email: 'hello@yourbrand.com', website: 'yourbrand.com', address: 'Lahore, Pakistan', c1: '#0A208C', c2: '#22C3EE' };
+export const DEFAULT_BRAND: Brand = { name: 'Your Brand', tagline: 'Your tagline here', phone: '+92 300 1234567', email: 'hello@yourbrand.com', website: 'yourbrand.com', address: 'Your address', c1: '#0A208C', c2: '#22C3EE' };
 
 type Role = 'main' | 'back' | 'side' | 'inside';
 const roleOf = (s: StudioSide, i: number): Role => {

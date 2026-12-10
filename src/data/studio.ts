@@ -94,7 +94,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     id: 'business-cards', style: 'flat', name: 'Business cards', category: 'Labels and print', image: '/photos/bizcards-sm.webp',
     desc: 'Double-sided cards on premium board.',
     sides: [s('Front', 3.5, 2), s('Back', 3.5, 2)],
-    sizes: ['3.5 × 2 in (US)', '3.4 × 2.1 in (Pakistan)', 'Custom size'],
+    sizes: ['3.5 × 2 in', '3.4 × 2.1 in', 'Custom size'],
     materials: ['350 gsm matte', '350 gsm soft-touch', '400 gsm textured'],
     methods: ['Offset printing', 'Digital printing'], minQty: '250',
   },
