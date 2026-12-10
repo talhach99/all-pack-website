@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   const page = clip(b.page, 120);
   const history: Msg[] = (Array.isArray(b.messages) ? b.messages : [])
     .filter((m): m is Msg => !!m && typeof m === 'object' && ((m as Msg).role === 'user' || (m as Msg).role === 'assistant') && typeof (m as Msg).content === 'string')
-    .slice(-9).map(m => ({ role: m.role, content: m.content.slice(0, m.role === 'user' ? 700 : 900) }));
+    .slice(-7).map(m => ({ role: m.role, content: m.content.slice(0, m.role === 'user' ? 700 : 700) }));
   const last = history[history.length - 1];
   if (!session || !last || last.role !== 'user' || last.content.trim().length < 1) return json({ error: 'Please type a question.' }, 400);
 
@@ -78,7 +78,7 @@ export async function POST(req: Request) {
   for (const model of MODELS) {
     if ((down.get(model.id) ?? 0) > Date.now()) continue;
     try {
-      const r = await withTimeout(ai.run(model.id, { messages, max_tokens: 600, temperature: 0.3 }), 20000);
+      const r = await withTimeout(ai.run(model.id, { messages, max_tokens: 450, temperature: 0.3 }), 20000);
       const text = extractText(r);
       const inTok = r.usage?.prompt_tokens ?? r.usage?.input_tokens ?? roughTokens(messages.map(m => m.content).join('\n'));
       const outTok = r.usage?.completion_tokens ?? r.usage?.output_tokens ?? roughTokens(text);

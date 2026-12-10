@@ -19,10 +19,10 @@ export type Chunk = { id: string; title: string; text: string; url: string; boos
 /* ---------------- Models and the free daily allowance ---------------- */
 
 /** Neurons per million tokens (Cloudflare Workers AI price list, Dec 2026). Tried in order; a model that fails is skipped for an hour.
- *  Qwen3 30B was retired by Cloudflare on 20 Nov 2026. Cheapest good models first; Llama 4 Scout is the dependable last resort. */
+ *  Tested live on 10 Dec 2026: Llama 4 Scout (~1.2 s) and Mistral Small 3.1 (~0.7 s) answer well.
+ *  Not used: Qwen3 30B (retired by Cloudflare 20 Nov 2026); Gemma 4 26B and GLM 4.7 Flash are "thinking" models that
+ *  spend the whole reply budget reasoning and return an empty answer. */
 export const MODELS = [
-  { id: '@cf/google/gemma-4-26b-a4b-it', inN: 9091, outN: 27273 },
-  { id: '@cf/zai-org/glm-4.7-flash', inN: 5500, outN: 36400 },
   { id: '@cf/meta/llama-4-scout-17b-16e-instruct', inN: 24545, outN: 77273 },
   { id: '@cf/mistralai/mistral-small-3.1-24b-instruct', inN: 31876, outN: 50488 },
 ] as const;
@@ -52,7 +52,7 @@ export function extractText(r: unknown): string {
 /** Cloudflare gives 10,000 neurons a day free (resets 00:00 UTC = 5:00 AM PKT). Stop well before it. */
 export const DAILY_NEURON_LIMIT = 9000;
 /** Expected cost of one more answer, used to stop before (not after) going over. */
-export const NEURONS_PER_ANSWER_GUESS = 40;
+export const NEURONS_PER_ANSWER_GUESS = 90;
 
 export const neuronsFor = (m: Model, inTok: number, outTok: number) => (inTok * m.inN + outTok * m.outN) / 1e6;
 export const utcDay = () => new Date().toISOString().slice(0, 10);
@@ -170,7 +170,7 @@ export function getIndex(site: Site): Index {
 }
 
 /** Best chunks for a question: BM25 on the question (synonyms weighted lower), then a character budget. */
-export function retrieve(index: Index, query: string, k = 7, maxChars = 6500): Chunk[] {
+export function retrieve(index: Index, query: string, k = 6, maxChars = 4500): Chunk[] {
   const base = tokens(query);
   const weights = new Map<string, number>();
   for (const t of base) { weights.set(t, 1); for (const s of SYN[t] ?? []) { const st = stem(s); if (!weights.has(st)) weights.set(st, 0.45); } }
