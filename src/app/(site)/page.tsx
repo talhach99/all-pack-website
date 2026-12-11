@@ -9,8 +9,7 @@ import { FaqAccordion } from '@/components/FaqAccordion';
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('home', '/'); }
 
 export default async function Home() {
-  const { clients, links, copy, heroSlides: allSlides, homeFaqs, printRows: PRINT_ROWS, benefits, articles } = await getSite();
-  const guides = articles.filter(a => !/Lahore|Pakistan/i.test(a.title)).sort((x, y) => (y.publishedAt > x.publishedAt ? 1 : -1)).slice(0, 4);
+  const { clients, links, copy, heroSlides: allSlides, homeFaqs, printRows: PRINT_ROWS, benefits } = await getSite();
   const t = copy;
   const HERO_SLIDES = allSlides.filter(s => !s.hidden && s.image);
   const heroSeconds = Math.min(60, Math.max(2, Number.parseFloat(t['home.hero.seconds']) || 6));
@@ -139,24 +138,6 @@ export default async function Home() {
           <div className="mt-10 text-center"><Link href="/how-it-works" className="ap-btn ap-dark">{t['home.how.cta']} <span className="ap-go">›</span></Link></div>
         </div>
       </section>
-
-      {/* Guides */}
-      {guides.length > 0 && (
-        <section className="ap-stone px-5 py-20 sm:py-24">
-          <div className="mx-auto max-w-[1160px]">
-            <div className="ap-rv mx-auto mb-12 max-w-[760px] text-center"><h2 className="text-[30px] leading-[1.1] sm:text-[40px]">{t['home.guides.title']}</h2><p className="mt-4 text-[16px] leading-[1.6] text-[#4A4D55] sm:text-[18px]">{t['home.guides.text']}</p></div>
-            <div className={`mx-auto grid gap-5 sm:grid-cols-2 ${guides.length >= 4 ? 'lg:grid-cols-4' : guides.length === 3 ? 'lg:grid-cols-3' : 'max-w-[760px]'}`}>
-              {guides.map(g => (
-                <Link key={g.slug} href={`/blog/${g.slug}`} className="ap-rv group flex flex-col overflow-hidden rounded-[14px] border border-[#E8E6E1] bg-white transition-shadow hover:shadow-[0_18px_40px_-24px_rgba(20,20,30,.35)]">
-                  <div className="aspect-[4/3] overflow-hidden bg-[#F7F7F5]"><img src={g.hero.src} alt={g.hero.alt} width={600} height={450} loading="lazy" className={`h-full w-full transition-transform duration-500 group-hover:scale-[1.03] ${g.hero.cover ? 'object-cover' : 'object-contain p-6'}`} /></div>
-                  <div className="flex flex-1 flex-col gap-2 p-5"><h3 className="text-[17px] leading-[1.3] !font-bold !tracking-[-.01em]">{g.title}</h3><p className="line-clamp-3 text-[15px] leading-[1.6] text-[#4A4D55]">{g.excerpt}</p></div>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-10 text-center"><Link href="/blog" className="ap-btn ap-ghost">All guides</Link></div>
-          </div>
-        </section>
-      )}
 
       {/* FAQ */}
       <section className="bg-white px-5 py-20 sm:py-24">

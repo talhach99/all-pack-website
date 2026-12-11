@@ -26,8 +26,6 @@ export const COPY: CopyField[] = [
   f('Homepage', 'home.trust.2.text', 'Trust panel: item 2 text', 'ISO 9001 and Halal certified production'),
   f('Homepage', 'home.trust.3.title', 'Trust panel: item 3 title', 'Dedicated support'),
   f('Homepage', 'home.trust.3.text', 'Trust panel: item 3 text', 'One contact from quote to delivery, with replies within one business day'),
-  f('Homepage', 'home.guides.title', 'Guides section: heading', "Let's build your brand together"),
-  f('Homepage', 'home.guides.text', 'Guides section: text', 'Practical guides on box styles, materials, printing and ordering, written by our packaging team.', 'long'),
   f('Homepage', 'home.why.title', 'Why choose us: heading', 'Why brands choose us'),
   f('Homepage', 'home.why.text', 'Why choose us: text', 'Printing, structure and finishing handled by one team, checked at every step.', 'long'),
   f('Homepage', 'home.scale.kicker', 'Warehouse banner: small label', 'One partner'),
