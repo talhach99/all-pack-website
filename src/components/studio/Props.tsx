@@ -2,8 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Copy, Trash2, Lock, Unlock, Bold, Italic, Underline, CaseUpper, AlignLeft, AlignCenter, AlignRight, FlipHorizontal2, FlipVertical2, CheckCircle2, AlertTriangle, Eraser, Crop,
-  AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, BringToFront, SendToBack, Group, Ungroup, Search, ChevronDown, Layers2, AlignHorizontalSpaceAround, AlignVerticalSpaceAround,
-} from 'lucide-react';
+  AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, BringToFront, SendToBack, Group, Ungroup, Search, ChevronDown, Layers2, AlignHorizontalSpaceAround, AlignVerticalSpaceAround, Info } from 'lucide-react';
 import { STUDIO_FONTS, fontLabel, isBoxStyle, type StudioProduct } from '@/data/studio';
 import { dpiOf, fitText, DEFAULT_ADJUST, type Layer, type TextProps, type Check, type Options, type Finish, type Mask, type Adjust } from './engine';
 import { layerName, QrForm, type EditorApi } from './Panels';
@@ -95,8 +94,8 @@ export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: {
         <ul className="grid gap-1.5">
           {checks.map((c, i) => (
             <li key={i}>
-              <button type="button" disabled={!c.layer} onClick={() => onFix(c)} className={cx('flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-semibold leading-[1.45]', c.level === 'ok' ? 'bg-[#F0FDF4] text-[#166534]' : 'bg-[#FFFBEB] text-[#92400E]', c.layer && 'hover:brightness-[.98]')}>
-                {c.level === 'ok' ? <CheckCircle2 size={15} className="mt-px shrink-0" /> : <AlertTriangle size={15} className="mt-px shrink-0" />}{c.text}
+              <button type="button" disabled={!c.layer} onClick={() => onFix(c)} className={cx('flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-semibold leading-[1.45]', c.level === 'ok' ? 'bg-[#F0FDF4] text-[#166534]' : c.level === 'info' ? 'bg-[#F4F2EE] font-medium text-[#55534D]' : 'bg-[#FFFBEB] text-[#92400E]', c.layer && 'hover:brightness-[.98]')}>
+                {c.level === 'ok' ? <CheckCircle2 size={15} className="mt-px shrink-0" /> : c.level === 'info' ? <Info size={15} className="mt-px shrink-0" /> : <AlertTriangle size={15} className="mt-px shrink-0" />}{c.text}
               </button>
             </li>
           ))}

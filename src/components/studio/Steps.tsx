@@ -38,6 +38,11 @@ export function Catalog({ products, copy, draftId, onOpen, onContinue }: { produ
           </div>
           <label className="flex h-11 w-full items-center gap-2 rounded-full border border-[#E7E2D8] bg-white px-4 sm:w-[280px]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8578" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products" className="w-full bg-transparent text-[14px] outline-none" aria-label="Search products" /></label>
         </div>
+        <ol className="mt-6 hidden gap-px overflow-hidden rounded-2xl border border-[#E7E2D8] bg-[#E7E2D8] sm:grid sm:grid-cols-3">
+          {[['1', 'Choose a product', 'Pick a size and material.'], ['2', 'Design it online', 'Add your logo, text and colours. See it in 3D.'], ['3', 'Get a free proof', 'We check your files and reply with a quote.']].map(([n, t1, t2]) => (
+            <li key={n} className="flex items-start gap-3 bg-white px-4 py-3.5"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0B0D12] text-[12.5px] font-bold text-white">{n}</span><span><span className="block text-[14px] font-bold">{t1}</span><span className="block text-[12.5px] leading-snug text-[#6B6860]">{t2}</span></span></li>
+          ))}
+        </ol>
         <div className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:hidden">
           {['All products', ...cats].map(c => <button key={c} type="button" onClick={() => setCat(c)} className={cx('h-9 shrink-0 rounded-full border px-4 text-[13px] font-semibold', cat === c ? 'border-[#0B0D12] bg-[#0B0D12] text-white' : 'border-[#E7E2D8] bg-white')}>{c}</button>)}
         </div>
@@ -50,10 +55,10 @@ export function Catalog({ products, copy, draftId, onOpen, onContinue }: { produ
         )}
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
           {list.map(p => (
-            <button key={p.id} type="button" onClick={() => onOpen(p)} className="group text-left focus-visible:outline-none">
-              <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#F4F1EB] ring-[#0B0D12] transition group-focus-visible:ring-2">
-                {p.image && <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />}
-                <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[12px] font-semibold opacity-0 shadow-sm transition group-hover:opacity-100">Design this</span>
+            <button key={p.id} type="button" onClick={() => onOpen(p)} className="group flex flex-col items-stretch justify-start text-left focus-visible:outline-none">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#F8F4EA] ring-[#0B0D12] transition group-focus-visible:ring-2">
+                {p.image && <img src={p.image} alt={p.name} loading="lazy" className={cx('h-full w-full transition duration-500 group-hover:scale-[1.04]', p.image.startsWith('/renders/') ? 'object-contain p-4' : 'object-cover')} />}
+                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#0B0D12] px-3.5 py-1.5 text-[12px] font-semibold text-white opacity-0 shadow-sm transition group-hover:opacity-100">Start designing<ArrowRight size={13} /></span>
               </div>
               <div className="mt-3 text-[15.5px] font-bold leading-snug">{p.name}</div>
               <div className="mt-0.5 line-clamp-2 text-[13px] leading-[1.45] text-[#6B6860]">{p.desc}</div>
@@ -86,11 +91,11 @@ export function ProductPage({ product, opts, setOpts, copy, hasDraft, onBack, on
         <button type="button" onClick={onBack} className="hover:text-[#0B0D12] hover:underline">Design Studio</button><span>/</span><span>{product.category}</span><span>/</span><span className="text-[#0B0D12]">{product.name}</span>
       </nav>
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
-        <div className="grid gap-3 sm:grid-cols-[72px_1fr]">
+        <div className="grid gap-3 self-start sm:grid-cols-[72px_1fr] lg:sticky lg:top-24">
           <div className="order-2 flex gap-2 sm:order-1 sm:flex-col">
             {pics.map((src, i) => <button key={src} type="button" onClick={() => setPic(i)} aria-label={`Picture ${i + 1}`} className={cx('h-16 w-16 overflow-hidden rounded-xl bg-[#F4F1EB] sm:h-[72px] sm:w-[72px]', i === pic ? 'ring-2 ring-[#0B0D12]' : 'opacity-80 hover:opacity-100')}><img src={src} alt="" className="h-full w-full object-cover" /></button>)}
           </div>
-          <div className="order-1 aspect-square overflow-hidden rounded-3xl bg-[#F4F1EB] sm:order-2"><img src={pics[pic]} alt={product.name} className="h-full w-full object-cover" /></div>
+          <div className="order-1 aspect-[4/3] overflow-hidden rounded-3xl bg-[#F8F4EA] sm:order-2"><img src={pics[pic]} alt={product.name} className={cx('h-full w-full', pics[pic]?.startsWith('/renders/') ? 'object-contain p-6' : 'object-cover')} /></div>
         </div>
         <div>
           <h1 className="text-[30px] font-extrabold leading-[1.1] tracking-[-.035em] sm:text-[38px]">{product.name}</h1>
@@ -106,7 +111,9 @@ export function ProductPage({ product, opts, setOpts, copy, hasDraft, onBack, on
             <button type="button" onClick={onDesign} className="ap-sbtn ap-sbtn-black h-[52px] justify-center rounded-full text-[15px]">{hasDraft ? 'Continue designing' : 'Start designing'}<ArrowRight size={17} /></button>
             <button type="button" onClick={onQuote} className="ap-sbtn h-[52px] justify-center rounded-full px-6 text-[14.5px]">Get a quote without designing</button>
           </div>
-          <p className="mt-3 flex items-center gap-1.5 text-[13px] text-[#6B6860]"><Check size={15} className="text-[#16A34A]" />Free digital proof before anything prints</p>
+          <div className="mt-5 grid gap-x-5 gap-y-2.5 rounded-2xl bg-[#F8F6F1] p-4 sm:grid-cols-2">
+            {['Free design check by our team', 'Free digital proof before printing', '3D preview of every side', 'Background remover, fonts and templates', 'Print-ready files prepared for you', 'Save and share a link for approval'].map(x => <div key={x} className="flex items-start gap-2 text-[13px] font-medium text-[#3A3934]"><Check size={15} className="mt-0.5 shrink-0 text-[#16A34A]" />{x}</div>)}
+          </div>
           <div className="mt-8">
             {sec('details', 'Details', <ul className="grid gap-1.5">{(product.details?.length ? product.details : [product.desc]).map(d => <li key={d} className="flex gap-2"><span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B0D12]" />{d}</li>)}</ul>)}
             {sec('areas', 'Print areas', <ul className="grid gap-1">{product.sides.map(sd => <li key={sd.name} className="flex justify-between gap-4"><span>{sd.name}</span><span className="font-semibold">{+Number(sd.w).toFixed(2)} × {+Number(sd.h).toFixed(2)} in</span></li>)}<li className="pt-1 text-[12.5px] text-[#6B6860]">Shown for the first size; areas follow the size you pick.</li></ul>)}

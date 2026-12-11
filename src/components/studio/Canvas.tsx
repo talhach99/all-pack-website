@@ -315,11 +315,12 @@ export function Canvas({ stock, shirt, onUploadClick, onDropFiles, emptyHint, w,
           <defs>
             <clipPath id="panel"><rect width={w * U} height={h * U} /></clipPath>
             <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy={4 * px} stdDeviation={14 * px} floodColor="#1F1A10" floodOpacity=".16" /></filter>
+            <filter id="shirtShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#1F1A10" floodOpacity=".14" /></filter>
             <linearGradient id="light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".10" /><stop offset=".55" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".06" /></linearGradient>
           </defs>
           {shirt ? (
             <g pointerEvents="none" transform={`translate(${-75 * (w * U / 110)} ${-50 * (w * U / 110)}) scale(${w * U / 110})`}>
-              <path d="M60 20 L100 8 Q130 30 160 8 L200 20 L250 70 L220 100 L200 85 L200 300 L60 300 L60 85 L40 100 L10 70 Z" fill={stockOf(stock).color} stroke="#0000001f" strokeWidth={0.8} filter="url(#shadow)" />
+              <path d="M60 20 L100 8 Q130 30 160 8 L200 20 L250 70 L220 100 L200 85 L200 300 L60 300 L60 85 L40 100 L10 70 Z" fill={stockOf(stock).color} stroke="#0000001f" strokeWidth={0.8} filter="url(#shirtShadow)" />
               <path d="M100 8 Q130 30 160 8" fill="none" stroke="#0000002a" strokeWidth={2.2} />
             </g>
           ) : <rect width={w * U} height={h * U} fill="#fff" filter="url(#shadow)" />}
@@ -389,10 +390,12 @@ export function Canvas({ stock, shirt, onUploadClick, onDropFiles, emptyHint, w,
       )}
       {!sd.layers.length && onUploadClick && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
-          <div className="pointer-events-auto grid justify-items-center gap-3 text-center">
-            <button type="button" onClick={onUploadClick} className="grid h-[190px] w-[190px] place-items-center rounded-full border-[10px] border-[#E3E8F7]/80 bg-[#DCEBFA]/95 text-[#0A3D91] shadow-[0_10px_40px_-12px_rgba(10,32,140,.35)] transition hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0] sm:h-[220px] sm:w-[220px]">
-              <span className="grid justify-items-center gap-1.5 px-6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg><span className="text-[15px] font-bold leading-snug">Upload or drop<br />your design here</span></span>
+          <div className="pointer-events-auto grid w-[min(300px,86%)] justify-items-center gap-3 rounded-2xl border border-[#E6E3DC] bg-white/95 px-5 py-6 text-center shadow-[0_18px_50px_-20px_rgba(11,13,18,.35)] backdrop-blur">
+            <button type="button" onClick={onUploadClick} className="group grid justify-items-center gap-3 focus-visible:outline-none">
+              <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#0B0D12] text-white transition group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-[#2B43F0] group-focus-visible:ring-offset-2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg></span>
+              <span className="grid gap-1"><span className="text-[15.5px] font-bold text-[#0B0D12]">Upload your logo or artwork</span><span className="text-[12.5px] leading-snug text-[#6B6860]">Drag a file here or click to browse. PNG, JPG, SVG or WebP.</span></span>
             </button>
+            <div className="flex w-full items-center gap-2 text-[11px] font-semibold uppercase tracking-[.08em] text-[#A29D92]"><span className="h-px flex-1 bg-[#ECE9E2]" />or<span className="h-px flex-1 bg-[#ECE9E2]" /></div>
             {emptyHint}
           </div>
         </div>

@@ -466,9 +466,9 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
             <div className="relative mx-3 mb-3 mt-2 min-h-[320px] flex-1 overflow-hidden rounded-2xl sm:mx-5">
               <Canvas w={w} h={h} sd={sd} sel={sel} zoom={zoom} setZoom={setZoom} guides={guides} grid={grid} rulers={rulers} editing={editing} stock={stock} shirt={shirt}
                 onUploadClick={() => fileIn.current?.click()} onDropFiles={f => onFiles(f)}
-                emptyHint={<div className="flex flex-wrap justify-center gap-2 text-[13px] font-semibold">
-                  <button type="button" onClick={() => { setTab('templates'); setPanelOpen(true); setSheet('tools'); }} className="rounded-full bg-white px-4 py-2 shadow-sm hover:bg-[#F4F1EB]">Use a quick design</button>
-                  <button type="button" onClick={() => api.add(textLayerFor())} className="rounded-full bg-white px-4 py-2 shadow-sm hover:bg-[#F4F1EB]">Add text</button>
+                emptyHint={<div className="grid w-full grid-cols-2 gap-2 text-[13px] font-semibold">
+                  <button type="button" onClick={() => { setTab('templates'); setPanelOpen(true); setSheet('tools'); }} className="h-10 rounded-lg border border-[#E6E3DC] bg-white hover:border-[#0B0D12]">Quick design</button>
+                  <button type="button" onClick={() => api.add(textLayerFor())} className="h-10 rounded-lg border border-[#E6E3DC] bg-white hover:border-[#0B0D12]">Add text</button>
                 </div>}
                 onSelect={ids2 => { select(ids2); if (ids2.length && window.innerWidth < 1024) setSheet(null); }} onChange={ls => updateMany(ls, 'live')} onCommit={() => commit()}
                 onEdit={editText} onEditText={(id, text) => { const l = curSd().layers.find(x => x.id === id); if (l?.kind === 'text') updateMany([fitText({ ...l, text: { ...l.text, text } })], 'live'); }}
@@ -503,7 +503,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                     </button>
                   ); })}
                 </div>
-                <ul className="grid gap-1.5">{checks.map((c, i) => <li key={i} className={cx('rounded-xl px-3 py-2 text-[12.5px] font-semibold leading-[1.45]', c.level === 'ok' ? 'bg-[#F0FDF4] text-[#166534]' : 'bg-[#FFFBEB] text-[#92400E]')}>{c.text}</li>)}</ul>
+                <ul className="grid gap-1.5">{checks.map((c, i) => <li key={i} className={cx('rounded-xl px-3 py-2 text-[12.5px] font-semibold leading-[1.45]', c.level === 'ok' ? 'bg-[#F0FDF4] text-[#166534]' : c.level === 'info' ? 'bg-[#F4F2EE] font-medium text-[#55534D]' : 'bg-[#FFFBEB] text-[#92400E]')}>{c.text}</li>)}</ul>
               </div>
             </div>
           )}

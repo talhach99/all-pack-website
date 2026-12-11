@@ -38,9 +38,11 @@ export const emptyDesign = (sides: StudioSide[]): Design => Object.fromEntries(s
 export function stockOf(material = ''): { color: string; grain: Pattern | null; rough: number; metal?: number } {
   const m = material.toLowerCase();
   if (m.includes('kraft') || m.includes('brown')) return { color: '#C9A574', grain: { kind: 'kraft', color: '#5A3B1A', scale: 60, opacity: 0.45 }, rough: 0.92 };
+  if (m.includes('navy')) return { color: '#1F2A48', grain: null, rough: 0.9 };
   if (m.includes('black')) return { color: '#1C1C1E', grain: null, rough: 0.8 };
-  if (m.includes('heather') || m.includes('grey')) return { color: '#B9BCC2', grain: { kind: 'linen', color: '#6B7280', scale: 40, opacity: 0.35 }, rough: 0.98 };
-  if (m.includes('natural') || m.includes('canvas')) return { color: '#EFE7D6', grain: { kind: 'linen', color: '#8A7A5A', scale: 40, opacity: 0.4 }, rough: 0.98 };
+  if (m.includes('heather') || (m.includes('grey') && !m.includes('greyboard'))) return { color: '#B9BCC2', grain: { kind: 'linen', color: '#6B7280', scale: 40, opacity: 0.18 }, rough: 0.98 };
+  if (m.includes('textured')) return { color: '#FBFAF7', grain: { kind: 'linen', color: '#B8B2A6', scale: 40, opacity: 0.12 }, rough: 0.95 };
+  if (m.includes('natural') || m.includes('canvas')) return { color: '#EFE7D6', grain: { kind: 'linen', color: '#8A7A5A', scale: 40, opacity: 0.22 }, rough: 0.98 };
   if (m.includes('metallic')) return { color: '#D8DCE2', grain: null, rough: 0.35, metal: 0.6 };
   if (m.includes('clear')) return { color: '#F3F6F9', grain: null, rough: 0.2 };
   if (m.includes('gloss') || m.includes('laminated') || m.includes('vinyl')) return { color: '#FFFFFF', grain: null, rough: 0.28 };
@@ -168,7 +170,7 @@ export function boxOf(l: Layer): Box {
 export const unionBox = (ls: Layer[]): Box => ls.map(boxOf).reduce((a, b) => ({ l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) }));
 
 /* ---------- print checks ---------- */
-export type Check = { level: 'ok' | 'warn'; text: string; side?: string; layer?: string };
+export type Check = { level: 'ok' | 'warn' | 'info'; text: string; side?: string; layer?: string };
 export const dpiOf = (l: Layer) => {
   if (l.kind !== 'image') return 0;
   const c = l.image.crop ?? { x: 0, y: 0, w: 1, h: 1 };
@@ -194,7 +196,7 @@ export function checkDesign(sides: StudioSide[], d: Design): Check[] {
         out.push({ level: 'warn', side: s.name, layer: l.id, text: `${s.name}: ${name} is outside the safe area and may be trimmed.` });
     }
   }
-  if (!any) out.push({ level: 'warn', text: 'Your design is empty. Add a logo, text or a template, or ask our designers to help.' });
+  if (!any) out.push({ level: 'info', text: 'Nothing added yet. Add your logo, text or a quick design, or send a request and our designers will help.' });
   else if (!out.length) out.push({ level: 'ok', text: 'Print-ready: no issues found.' });
   return out;
 }
