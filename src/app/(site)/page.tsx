@@ -107,35 +107,35 @@ export default async function Home() {
         </section>
       )}
 
-      {/* How it works */}
-      <section className="ap-defer ap-stone px-5 py-20 sm:py-24">
-        <div className="ap-rv mx-auto max-w-[1200px]">
-          <div className="mx-auto mb-14 max-w-[640px] text-center"><span className="ap-kicker">{t['home.how.kicker']}</span><h2 className="mt-3 text-[32px] leading-[1.05] sm:text-[38px]">{t['home.how.title']}</h2><p className="mt-4 text-[17px] leading-[1.6] text-[#5C6272]">{t['home.how.text']}</p></div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StepCard n="01" title={t['home.how.s1.title']} text={t['home.how.s1.text']} bg="#EFEDE8">
-              <div className="ap-img max-w-[85%] self-start rounded-[14px_14px_14px_4px] bg-white px-3 py-2.5 text-[12px] leading-[1.45] shadow">Hi! We need 2,000 mailer boxes, 10 × 8 × 4 in, for a launch next month.</div>
-              <div className="max-w-[80%] self-end rounded-[14px_14px_4px_14px] bg-[#2B43F0] px-3 py-2.5 text-[12px] leading-[1.45] text-white">Great, sending options and pricing today.</div>
-            </StepCard>
-            <StepCard n="02" title={t['home.how.s2.title']} text={t['home.how.s2.text']} bg="#F1EFEB">
-              <div className="ap-img flex w-full flex-col gap-2 rounded-[14px] bg-white px-4 py-3.5 text-[12px] shadow">
-                <div className="flex justify-between font-bold"><span>Quote #1042</span><span className="text-[#2B43F0]">Itemized</span></div>
-                <div className="flex justify-between text-[#5C6272]"><span>Mailer box, E-flute</span><span>2,000</span></div>
-                <div className="flex justify-between text-[#5C6272]"><span>Matte lamination</span><span>✓</span></div>
-                <div className="h-px bg-[#EEECE8]" /><div className="flex justify-between font-bold"><span>Unit price</span><span>Quoted</span></div>
+      {/* How it works: photo step cards (owner picked sample A2, Dec 2026) */}
+      <section className="ap-defer ap-stone px-5 py-20 sm:py-28">
+        <div className="ap-rv mx-auto max-w-[1160px]">
+          <div className="grid items-end gap-8 md:grid-cols-[1.2fr_1fr] md:gap-12">
+            <div><span className="ap-kicker">{t['home.how.kicker']}</span><h2 className="mt-3 text-[34px] leading-[1.05] sm:text-[46px]">{t['home.how.title']}</h2></div>
+            <div>
+              <p className="max-w-[440px] text-[17px] leading-[1.6] text-[#4A4D55]">{t['home.how.text']}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/contact" className="ap-btn ap-dark">{t['home.how.quote']} <span className="ap-go">›</span></Link>
+                <Link href="/how-it-works" className="ap-btn ap-ghost">{t['home.how.cta']}</Link>
               </div>
-            </StepCard>
-            <StepCard n="03" title={t['home.how.s3.title']} text={t['home.how.s3.text']} bg="#F3EEE6">
-              <div className="relative h-full w-full"><img src={t['home.how.s3.image']} alt="A proof approved by an ALL PACK customer" width={400} height={300} loading="lazy" className="ap-img h-full w-full rounded-xl object-cover" /><span className="absolute right-2 top-2 rotate-[4deg] rounded-full bg-[#16A34A] px-3 py-1.5 text-[12px] font-bold text-white">Approved ✓</span></div>
-            </StepCard>
-            <StepCard n="04" title={t['home.how.s4.title']} text={t['home.how.s4.text']} bg="#0A208C">
-              <div className="ap-img flex w-full flex-col gap-2.5 rounded-[14px] bg-white px-4 py-3.5 text-[12px]">
-                <div className="flex justify-between font-bold"><span>Order #1042</span><span className="text-[#16A34A]">Delivered</span></div>
-                <div className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#2B43F0]" /><span className="h-[3px] flex-1 rounded bg-[#2B43F0]" /><span className="h-2.5 w-2.5 rounded-full bg-[#2B43F0]" /><span className="h-[3px] flex-1 rounded bg-[#2B43F0]" /><span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" /></div>
-                <div className="flex justify-between text-[11px] text-[#5C6272]"><span>Printed</span><span>Shipped</span><span>At your door</span></div>
-              </div>
-            </StepCard>
+            </div>
           </div>
-          <div className="mt-10 text-center"><Link href="/how-it-works" className="ap-btn ap-dark">{t['home.how.cta']} <span className="ap-go">›</span></Link></div>
+          <div className="mt-12 hidden grid-cols-4 gap-5 lg:grid" aria-hidden="true">{['1', '2', '3', '4'].map(n => <span key={n} className="h-[3px] rounded-full bg-[#0A208C]" />)}</div>
+          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-5 lg:grid-cols-4">
+            {(['1', '2', '3', '4'] as const).map((n, i) => (
+              <li key={n} className="flex flex-col overflow-hidden rounded-[22px] border border-[#E8E6E1] bg-white">
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#F3EEE4] sm:aspect-[4/3.4]">
+                  <img src={t[`home.how.s${n}.image`]} alt="" width={480} height={408} loading="lazy" className="h-full w-full object-cover" />
+                  <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1.5 text-[12px] font-bold tracking-[.1em]">STEP 0{n}</span>
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <div className="flex items-center gap-2.5"><StepIcon i={i} /><h3 className="text-[20px] leading-tight !tracking-[-.01em]">{t[`home.how.s${n}.title`]}</h3></div>
+                  <p className="mt-3 text-[15px] leading-[1.6] text-[#4A4D55]">{t[`home.how.s${n}.text`]}</p>
+                  {t[`home.how.s${n}.note`] && <p className="mt-auto flex items-center gap-2 pt-5 text-[13px] font-semibold text-[#0A208C]"><span className="h-1.5 w-1.5 rounded-full bg-[#22C3EE]" aria-hidden="true" />{t[`home.how.s${n}.note`]}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -165,13 +165,14 @@ export default async function Home() {
   );
 }
 
-function StepCard({ n, title, text, bg, children }: { n: string; title: string; text: string; bg: string; children: React.ReactNode }) {
-  return (
-    <div className="ap-card ap-lift flex flex-col overflow-hidden rounded-[20px] bg-white">
-      <div className="flex h-[200px] flex-col justify-center gap-2 p-5" style={{ background: bg }}>{children}</div>
-      <div className="flex flex-col gap-2 p-6"><span className="text-[13px] font-bold text-[#2B43F0]">STEP {n}</span><h3 className="text-[20px]">{title}</h3><p className="text-[14px] leading-[1.6] text-[#5C6272]">{text}</p></div>
-    </div>
-  );
+const STEP_ICONS = [
+  'M4 6h16v10H8l-4 4z',
+  'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  'M5 12l4 4 10-10',
+  'M3 7h11v9H3zM14 10h4l3 3v3h-7zM5.4 18a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0M15.4 18a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0',
+];
+function StepIcon({ i }: { i: number }) {
+  return <svg viewBox="0 0 24 24" className="h-5 w-5 flex-none" fill="none" stroke="#0A208C" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={STEP_ICONS[i]} /></svg>;
 }
 
 /** Line icons for the trust panel: navy outline with a cyan accent. */
