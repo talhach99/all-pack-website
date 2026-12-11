@@ -21,9 +21,9 @@ export const HERO_SLIDES: HeroSlide[] = [
 /** Homepage "Why brands choose ALL PACK": alternating picture-and-text rows. `points` = one bullet per line. */
 export type Benefit = { title: string; text: string; image?: string; points?: string; icon?: string; kicker?: string; chips?: string; cta?: string; href?: string };
 export const BENEFITS: Benefit[] = [
-  { kicker: 'Offset printing', title: 'Consistent color at scale.', image: '/photos/factory-offset-v1.webp', text: 'Offset printing holds color steady from the first sheet to the last carton. One print team, one proof standard and checks against your proof at every run, so repeat orders match the first.', points: 'Color checked against your approved proof\nCartons, labels and leaflets under one roof\nRepeat orders matched to the approved standard', cta: 'Request a quote', href: '/contact' },
-  { kicker: 'Die-cutting and structure', title: 'Made around your product.', image: '/photos/factory-diecut-v1.webp', text: 'A box should fit the product it carries. We advise on board, structure and fit before print, then cut, crease and assemble to that exact specification.', points: 'Any size, board and finish\nStructural advice before anything is printed\nInserts and windows designed to fit', cta: 'Explore products', href: '/products' },
-  { kicker: 'Finishes', title: 'Finish is where the shelf decision happens.', image: '/photos/finish-foil-v1.webp', text: 'Foil catches the light. Embossing gives the hand something to find. Soft-touch and spot UV change how a box feels before it is opened.', chips: 'Foil, Embossing, Soft-touch, Spot UV, Window, Inserts', points: 'Foil and embossing registered to your artwork\nSoft-touch and spot UV for feel as well as look\nFinishes built to hold up in transit and on shelf', cta: 'Request a quote', href: '/contact' },
+  { kicker: 'Offset printing', title: 'Consistent color at scale.', image: '/photos/factory-offset-v2.webp', text: 'Offset printing holds color steady from the first sheet to the last carton. One print team, one proof standard and checks against your proof at every run, so repeat orders match the first.', points: 'Color checked against your approved proof\nCartons, labels and leaflets under one roof\nRepeat orders matched to the approved standard', cta: 'Request a quote', href: '/contact' },
+  { kicker: 'Die-cutting and structure', title: 'Made around your product.', image: '/photos/factory-diecut-v2.webp', text: 'A box should fit the product it carries. We advise on board, structure and fit before print, then cut, crease and assemble to that exact specification.', points: 'Any size, board and finish\nStructural advice before anything is printed\nInserts and windows designed to fit', cta: 'Explore products', href: '/products' },
+  { kicker: 'Finishes', title: 'Finish is where the shelf decision happens.', image: '/photos/finish-foil-v2.webp', text: 'Foil catches the light. Embossing gives the hand something to find. Soft-touch and spot UV change how a box feels before it is opened.', chips: 'Foil, Embossing, Soft-touch, Spot UV, Window, Inserts', points: 'Foil and embossing registered to your artwork\nSoft-touch and spot UV for feel as well as look\nFinishes built to hold up in transit and on shelf', cta: 'Request a quote', href: '/contact' },
 ];
 
 export type PrintCard = { name: string; src: string; desc?: string; fit: 'cover' | 'contain' };
@@ -31,24 +31,24 @@ export type PrintCard = { name: string; src: string; desc?: string; fit: 'cover'
 export type PrintRow = { kicker: string; title: string; text: string; link: string; href?: string; bg?: string; cards: PrintCard[] };
 export const PRINT_ROWS: PrintRow[] = [
   { kicker: 'Packaging', title: 'Custom packaging', text: 'Folding cartons, rigid gift boxes and mailers, made to your size and finished with foil, embossing or soft-touch.', link: 'Explore packaging', href: '/products', cards: [
-    { name: 'Cosmetic and rigid boxes', src: '/photos/hero-cosmetic-v2-sm.webp', fit: 'cover' }, { name: 'Mailer boxes', src: R('mailer-boxes'), fit: 'contain' },
-    { name: 'Folding cartons', src: R('folding-cartons-v2'), fit: 'contain' }, { name: 'Pharmaceutical cartons', src: R('pharmaceutical-cartons-v2'), fit: 'contain' },
-    { name: 'Shipping boxes', src: R('corrugated-shipping-boxes'), fit: 'contain' },
+    { name: 'Cosmetic cartons', src: '/photos/feat-cosmetic-carton-v1.webp', fit: 'cover' },
+    { name: 'Rigid gift boxes', src: '/photos/prod-gift-box-lid.webp', fit: 'cover' }, { name: 'Mailer boxes', src: '/photos/prod-kraft-mailer.webp', fit: 'cover' },
+    { name: 'Pharmaceutical cartons', src: '/photos/prod-pharma-immune-v2.webp', fit: 'cover' }, { name: 'Shipping boxes', src: '/photos/prod-shipping-boxes-stacked.webp', fit: 'cover' },
   ] },
   { kicker: 'Offset printing', title: 'Offset printing', text: 'Sharp, consistent CMYK and Pantone color on cartons, labels and leaflets, ideal for longer runs.', link: 'Explore offset printing', href: '/products#pharma', cards: [
-    { name: 'Printed cartons and labels', src: '/photos/hero-offset-md.webp', fit: 'cover' }, { name: 'Pharmaceutical boxes', src: P('off-pharma'), fit: 'contain' },
-    { name: 'Food boxes', src: P('off-food'), fit: 'contain' }, { name: 'Rigid gift boxes', src: P('off-rigid'), fit: 'contain' },
-    { name: 'Corrugated cartons', src: P('off-corr'), fit: 'contain' },
+    { name: 'Printed pharmaceutical cartons', src: '/photos/feat-pharma-carton-v1.webp', fit: 'cover' },
+    { name: 'Business cards', src: '/photos/prod-business-cards.webp', fit: 'cover' }, { name: 'Thank-you cards', src: '/photos/prod-thank-you-cards.webp', fit: 'cover' },
+    { name: 'Printed paper bags', src: '/photos/prod-paper-bags.webp', fit: 'cover' }, { name: 'Hang tags', src: '/photos/prod-hang-tags.webp', fit: 'cover' },
   ] },
   { kicker: 'DTF printing', title: 'DTF printing', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps, soft to the touch and built to last.', link: 'Explore DTF printing', href: '/products#apparel', cards: [
-    { name: 'Team and brand apparel', src: '/photos/hero-dtf-md.webp', fit: 'cover' }, { name: 'T-shirts', src: P('tshirt'), fit: 'cover' },
-    { name: 'Sweatshirts and hoodies', src: P('sweat'), fit: 'cover' }, { name: 'Tote bags', src: P('tote'), fit: 'cover' },
-    { name: 'Matching merch sets', src: P('tees'), fit: 'cover' },
+    { name: 'Polo shirts', src: '/photos/feat-polo-v1.webp', fit: 'cover' },
+    { name: 'T-shirts', src: '/photos/prod-tshirt.webp', fit: 'cover' }, { name: 'Hoodies', src: '/photos/prod-hoodie.webp', fit: 'cover' },
+    { name: 'Tote bags', src: '/photos/prod-tote-bag.webp', fit: 'cover' }, { name: 'Team and brand apparel', src: '/photos/hero-dtf-md.webp', fit: 'cover' },
   ] },
   { kicker: 'Labels and pouches', title: 'Labels and pouches', text: 'Product labels on rolls or sheets and printed flexible pouches for food, powders and liquids.', link: 'Explore labels and pouches', href: '/products#labels', cards: [
-    { name: 'Labels and stickers', src: R('labels-stickers-v2'), fit: 'contain' }, { name: 'Stand-up pouch', src: P('pouch1'), fit: 'contain' },
-    { name: 'Four-side seal pouch', src: P('pouch2'), fit: 'contain' }, { name: 'Flat-bottom pouch', src: P('pouch3'), fit: 'contain' },
-    { name: 'Spout pouch', src: P('pouch4'), fit: 'contain' },
+    { name: 'Stand-up pouches', src: '/photos/feat-pouch-v1.webp', fit: 'cover' },
+    { name: 'Roll labels', src: '/photos/prod-roll-labels.webp', fit: 'cover' }, { name: 'Pouch with handle', src: '/photos/prod-pouch-handle.webp', fit: 'cover' },
+    { name: 'Kraft, white and color pouches', src: '/photos/prod-pouches-trio.webp', fit: 'cover' }, { name: 'Eyelet hang tags', src: '/photos/prod-eyelet-tags.webp', fit: 'cover' },
   ] },
 ];
 

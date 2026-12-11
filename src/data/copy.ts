@@ -35,7 +35,7 @@ export const COPY: CopyField[] = [
   f('Homepage', 'home.scale.points', 'Warehouse banner: bullet points (one per line)', 'One dedicated contact, from quote to delivery\nClear lead times, agreed in writing\nTracking on every shipment', 'long'),
   f('Homepage', 'home.scale.badges', 'Warehouse banner: badges (comma separated)', 'ISO 9001, Halal, QC inspected', 'text', 'Only list certifications you actually hold.'),
   f('Homepage', 'home.scale.cta', 'Warehouse banner: button text', 'Request a quote'),
-  f('Homepage', 'home.scale.image', 'Warehouse banner: picture', '/photos/warehouse-wide-v1.webp', 'image', 'A wide warehouse photo, at least 1600 px across.'),
+  f('Homepage', 'home.scale.image', 'Warehouse banner: picture', '/photos/warehouse-wide-v2.webp', 'image', 'A wide warehouse photo, at least 1600 px across.'),
   f('Homepage', 'home.how.kicker', 'How it works: small label', 'How it works'),
   f('Homepage', 'home.how.title', 'How it works: heading', 'From brief to doorstep in four steps'),
   f('Homepage', 'home.how.text', 'How it works: text', 'One dedicated contact, clear pricing and a proof before anything prints.', 'long'),
