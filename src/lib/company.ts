@@ -20,9 +20,9 @@ export const COMPANY = {
   usPhone: '+1 313 729 1534',
   usWhatsapp: '13137291534',
   usAddress: 'Boston, Massachusetts',
-  instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || '',
-  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || '',
-  linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL || '',
+  instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/allpackprinters/',
+  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || 'https://www.facebook.com/profile.php?id=61597691930147',
+  linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL || 'https://www.linkedin.com/company/all-pack-printers/',
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || 'https://allpackpk.com').replace(/\/$/, ''),
 };
 
