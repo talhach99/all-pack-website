@@ -34,7 +34,7 @@ export const COLLECTIONS: CollectionDef[] = [
       { k: 'title', label: 'Heading shown with the pictures', t: 'text' },
       { k: 'text', label: 'Text under the heading', t: 'long' },
       { k: 'link', label: 'Link text', t: 'text', hint: 'For example Explore offset printing' },
-      { k: 'href', label: 'Link goes to', t: 'text', hint: 'For example /products#folding' },
+      { k: 'href', label: 'Link goes to', t: 'text', hint: 'For example /products#pharma' },
       { k: 'cards', label: 'Pictures (first one is the large photo)', t: 'array', item: 'picture', fields: [
         { k: 'name', label: 'Label on the picture', t: 'text' },
         { k: 'src', label: 'Picture', t: 'image', hint: imageHint },
