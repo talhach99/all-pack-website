@@ -19,11 +19,11 @@ export const HERO_SLIDES: HeroSlide[] = [
 ];
 
 /** Homepage "Why brands choose ALL PACK": alternating picture-and-text rows. `points` = one bullet per line. */
-export type Benefit = { title: string; text: string; image?: string; points?: string; icon?: string };
+export type Benefit = { title: string; text: string; image?: string; points?: string; icon?: string; kicker?: string; chips?: string; cta?: string; href?: string };
 export const BENEFITS: Benefit[] = [
-  { title: 'Made around your product', image: '/photos/hero-cosmetic-v3-md.webp', text: 'Every structure starts from your product, its size, weight and how it ships, so the box fits, protects and presents it the way your brand deserves.', points: 'Any size, board and finish\nStructural advice before anything is printed\nInserts and windows designed to fit' },
-  { title: 'Proof before anything prints', image: '/photos/hero-offset-md.webp', text: 'You see exactly what you will receive before production starts. Nothing goes to print until you approve it.', points: 'A free digital proof on your dieline\nA physical sample when you need one\nEvery order inspected before dispatch' },
-  { title: 'One partner, from sample to scale', image: '/photos/hero-dtf-md.webp', text: 'Packaging, offset print and DTF apparel handled by one team, with one dedicated contact and dates agreed in writing.', points: 'One contact from quote to delivery\nClear lead times on every quote\nTracking on every shipment' },
+  { kicker: 'Offset printing', title: 'Consistent color at scale.', image: '/photos/factory-offset-v1.webp', text: 'Offset printing holds color steady from the first sheet to the last carton. One print team, one proof standard and checks against your proof at every run, so repeat orders match the first.', points: 'Color checked against your approved proof\nCartons, labels and leaflets under one roof\nRepeat orders matched to the approved standard', cta: 'Request a quote', href: '/contact' },
+  { kicker: 'Die-cutting and structure', title: 'Made around your product.', image: '/photos/factory-diecut-v1.webp', text: 'A box should fit the product it carries. We advise on board, structure and fit before print, then cut, crease and assemble to that exact specification.', points: 'Any size, board and finish\nStructural advice before anything is printed\nInserts and windows designed to fit', cta: 'Explore products', href: '/products' },
+  { kicker: 'Finishes', title: 'Finish is where the shelf decision happens.', image: '/photos/finish-foil-v1.webp', text: 'Foil catches the light. Embossing gives the hand something to find. Soft-touch and spot UV change how a box feels before it is opened.', chips: 'Foil, Embossing, Soft-touch, Spot UV, Window, Inserts', points: 'Foil and embossing registered to your artwork\nSoft-touch and spot UV for feel as well as look\nFinishes built to hold up in transit and on shelf', cta: 'Request a quote', href: '/contact' },
 ];
 
 export type PrintCard = { name: string; src: string; desc?: string; fit: 'cover' | 'contain' };

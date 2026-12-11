@@ -65,25 +65,48 @@ export default async function Home() {
           <div className="flex flex-col gap-16 sm:gap-24">
             {benefits.map((b, bi) => (
               <div key={`${b.title}-${bi}`} className="ap-rv grid items-center gap-8 md:grid-cols-2 md:gap-14">
-                {b.image && <div className={`overflow-hidden rounded-[16px] bg-[#F7F7F5] ${bi % 2 ? 'md:order-2' : ''}`}><img src={b.image} alt={`ALL PACK: ${b.title}`} width={900} height={620} loading="lazy" className="aspect-[3/2] h-full w-full object-cover" /></div>}
+                {b.image && <div className={`overflow-hidden rounded-[16px] bg-[#F7F7F5] ${bi % 2 ? 'md:order-2' : ''}`}><img src={b.image} alt={`ALL PACK: ${b.kicker || b.title}`} width={960} height={640} loading="lazy" className="aspect-[3/2] h-full w-full object-cover" /></div>}
                 <div className="max-w-[480px]">
-                  <h3 className="text-[24px] leading-[1.2] sm:text-[30px]">{b.title}</h3>
+                  {b.kicker && <span className="ap-kicker">{b.kicker}</span>}
+                  <h3 className={`${b.kicker ? 'mt-3 ' : ''}text-[24px] leading-[1.2] sm:text-[30px]`}>{b.title}</h3>
                   <p className="mt-4 text-[16px] leading-[1.7] text-[#4A4D55] sm:text-[17px]">{b.text}</p>
+                  {b.chips && <div className="mt-5 flex flex-wrap gap-2">{b.chips.split(',').map(x => x.trim()).filter(Boolean).map(x => <span key={x} className="rounded-full border border-[#E2DFD8] bg-white px-3.5 py-1.5 text-[13px] font-semibold">{x}</span>)}</div>}
                   {b.points && (
                     <ul className="mt-6 flex flex-col gap-3">
                       {b.points.split('\n').map(x => x.trim()).filter(Boolean).map(x => (
                         <li key={x} className="flex items-start gap-3 text-[15px] leading-[1.5] text-[#24262C] sm:text-[16px]">
-                          <svg viewBox="0 0 20 20" className="mt-[2px] h-5 w-5 flex-none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#E8F8FD" /><path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="#0A208C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>{x}
+                          <Tick />{x}
                         </li>
                       ))}
                     </ul>
                   )}
+                  {b.cta && <Link href={b.href || '/contact'} className={`ap-btn mt-7 inline-flex ${bi % 2 ? 'ap-ghost' : 'ap-dark'}`}>{b.cta} <span className="ap-go">›</span></Link>}
                 </div>
               </div>
             ))}
           </div>
         </div>
       </section>
+
+      {/* Warehouse banner: from sample to scale */}
+      {t['home.scale.title'] && (
+        <section className="bg-white px-5 pb-20 sm:pb-24">
+          <div className="ap-rv relative mx-auto max-w-[1160px] overflow-hidden rounded-[20px] bg-[#0B0D12]">
+            <img src={t['home.scale.image']} alt="ALL PACK warehouse with packed orders ready to ship" width={1600} height={600} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="relative p-4 sm:p-10 md:py-14">
+              <div className="max-w-[440px] rounded-[16px] bg-white p-7 sm:p-9">
+                <span className="ap-kicker">{t['home.scale.kicker']}</span>
+                <h2 className="mt-3 text-[26px] leading-[1.15] sm:text-[30px]">{t['home.scale.title']}</h2>
+                <ul className="mt-5 flex flex-col gap-3">
+                  {(t['home.scale.points'] || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => <li key={x} className="flex items-start gap-3 text-[15px] leading-[1.5] text-[#24262C]"><Tick />{x}</li>)}
+                </ul>
+                {t['home.scale.badges'] && <div className="mt-5 flex flex-wrap gap-2">{t['home.scale.badges'].split(',').map(x => x.trim()).filter(Boolean).map(x => <span key={x} className="inline-flex items-center gap-1.5 rounded-full border border-[#E2DFD8] px-3 py-1.5 text-[12px] font-bold uppercase tracking-[.04em]"><span className="text-[#16A34A]" aria-hidden="true">✓</span>{x}</span>)}</div>}
+                <Link href="/contact" className="ap-btn ap-dark mt-7 inline-flex">{t['home.scale.cta']} <span className="ap-go">›</span></Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* How it works */}
       <section className="ap-defer ap-stone px-5 py-20 sm:py-24">
@@ -182,3 +205,6 @@ function TrustIcon({ n }: { n: '1' | '2' | '3' }) {
   );
 }
 
+function Tick() {
+  return <svg viewBox="0 0 20 20" className="mt-[2px] h-5 w-5 flex-none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#E8F8FD" /><path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="#0A208C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}

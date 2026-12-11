@@ -46,10 +46,14 @@ export const COLLECTIONS: CollectionDef[] = [
     key: 'benefits', title: 'Homepage: why brands choose us', itemName: 'row', titleOf: 'title',
     intro: 'The picture-and-text rows under “Why brands choose ALL PACK” on the homepage. Pictures alternate left and right.',
     fields: [
+      { k: 'kicker', label: 'Small label above the heading (for example Offset printing)', t: 'text' },
       { k: 'title', label: 'Heading', t: 'text' },
       { k: 'text', label: 'Text', t: 'long' },
+      { k: 'chips', label: 'Small tags (comma separated, optional)', t: 'text', hint: 'For example: Foil, Embossing, Soft-touch' },
       { k: 'points', label: 'Bullet points (one per line)', t: 'long' },
       { k: 'image', label: 'Picture', t: 'image', hint: imageHint },
+      { k: 'cta', label: 'Button text (optional)', t: 'text' },
+      { k: 'href', label: 'Button link', t: 'text', hint: 'For example /contact or /products' },
     ],
   },
   {
