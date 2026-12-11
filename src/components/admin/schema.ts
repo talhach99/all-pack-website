@@ -73,14 +73,14 @@ export const COLLECTIONS: CollectionDef[] = [
   },
   {
     key: 'industries', title: 'Industries', itemName: 'industry', titleOf: 'name',
-    intro: 'The industries on the Industries page: the buttons at the top, the cards and the detailed sections.',
+    intro: 'The industries on the Industries page: the picture strip at the top and the detailed sections with product cards.',
     fields: [
       { k: 'name', label: 'Industry name', t: 'text' },
       { k: 'kicker', label: 'Small heading on its section', t: 'text' },
       { k: 'desc', label: 'Card text (one sentence)', t: 'long' },
       { k: 'long', label: 'Section paragraph', t: 'long' },
       { k: 'points', label: 'Key points (one per line)', t: 'lines' },
-      { k: 'products', label: 'Products for this industry (one per line)', t: 'lines' },
+      { k: 'products', label: 'Products for this industry (one per line)', t: 'lines', hint: 'Write the names exactly as on the Products page to show them as photo cards. Other names show as small labels.' },
       { k: 'short', label: 'Short name used in buttons (for example pharma packaging)', t: 'text' },
       { k: 'src', label: 'Picture', t: 'image', hint: imageHint },
       { k: 'fit', label: 'How the picture sits in its tile', t: 'select', options: [['contain', 'Whole product on white (product photos)'], ['cover', 'Photo fills the tile (lifestyle photos)']] },
