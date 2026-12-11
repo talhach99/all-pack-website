@@ -1,4 +1,5 @@
 'use client';
+import { GARMENT_BOUNDS, isDark, shapeStyle, type Garment } from './garments';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 /** Prefix for SVG ids so several pictures of the same design on one page never share ids. */
@@ -102,10 +103,10 @@ function usePattern(p?: Pattern) {
 }
 function Background({ w, h, sd, id, stock }: { w: number; h: number; sd: SideDesign; id: string; stock?: string }) {
   const tile = usePattern(sd.pattern), ts = sd.pattern ? patternSize(sd.pattern) * U : 0;
-  const st = stockOf(stock), printed = isPrinted(sd.bg), grain = usePattern(!printed ? st.grain ?? undefined : undefined), gs = st.grain ? patternSize(st.grain) * U : 0;
+  const st = stockOf(stock), printed = isPrinted(sd.bg), grain = usePattern(!printed && sd.bg !== 'transparent' ? st.grain ?? undefined : undefined), gs = st.grain ? patternSize(st.grain) * U : 0;
   return (
     <>
-      <rect width={w * U} height={h * U} fill={printed ? sd.bg : st.color} />
+      {sd.bg !== 'transparent' && <rect width={w * U} height={h * U} fill={printed ? sd.bg : st.color} />}
       {grain && <><defs><pattern id={`g-${id}`} width={gs} height={gs} patternUnits="userSpaceOnUse"><image href={grain} width={gs} height={gs} /></pattern></defs><rect width={w * U} height={h * U} fill={`url(#g-${id})`} pointerEvents="none" /></>}
       {tile && <><defs><pattern id={`p-${id}`} width={ts} height={ts} patternUnits="userSpaceOnUse"><image href={tile} width={ts} height={ts} /></pattern></defs><rect width={w * U} height={h * U} fill={`url(#p-${id})`} pointerEvents="none" /></>}
     </>
@@ -135,20 +136,25 @@ type Drag =
 const HANDLES: [string, number, number][] = [['nw', -1, -1], ['ne', 1, -1], ['sw', -1, 1], ['se', 1, 1], ['n', 0, -1], ['s', 0, 1], ['e', 1, 0], ['w', -1, 0]];
 
 export type CanvasProps = {
-  stock?: string; shirt?: boolean; onUploadClick?: () => void; onDropFiles?: (f: FileList) => void; emptyHint?: React.ReactNode;
+  stock?: string; garment?: Garment | null; onUploadClick?: () => void; onDropFiles?: (f: FileList) => void; emptyHint?: React.ReactNode;
   w: number; h: number; sd: SideDesign; sel: string[]; zoom: number; setZoom: (z: number) => void; guides: boolean; grid: boolean; rulers: boolean; editing: string | null;
   onSelect: (ids: string[]) => void; onChange: (ls: Layer[]) => void; onCommit: () => void;
   onEdit: (id: string) => void; onEditText: (id: string, text: string) => void; onEditDone: () => void; onContext: (x: number, y: number, id: string | null) => void;
 };
 
 /** The editable panel: click to select (Shift for more), drag to move, corners to resize, top knob to rotate, drag on empty space to select an area. */
-export function Canvas({ stock, shirt, onUploadClick, onDropFiles, emptyHint, w, h, sd, sel, zoom, setZoom, guides, grid, rulers, editing, onSelect, onChange, onCommit, onEdit, onEditText, onEditDone, onContext }: CanvasProps) {
+export function Canvas({ stock, garment, onUploadClick, onDropFiles, emptyHint, w, h, sd, sel, zoom, setZoom, guides, grid, rulers, editing, onSelect, onChange, onCommit, onEdit, onEditText, onEditDone, onContext }: CanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null), boxRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [snaps, setSnaps] = useState<{ v: number[]; h: number[] }>({ v: [], h: [] });
   const [fit, setFit] = useState({ cw: 600, ch: 450 });
-  const m = Math.max(w, h) * (shirt ? 0.55 : 0.09) * U; // margin around the panel for handles, rulers (and the shirt outline)
-  const vb = { x: -m, y: -m, w: w * U + 2 * m, h: h * U + 2 * m };
+  const m = Math.max(w, h) * 0.09 * U; // margin around the panel for handles and rulers
+  // Apparel: the garment is drawn around the print area, scaled so the print area keeps its real size.
+  const gs = garment ? (w * U) / garment.box.w : 0, gx = garment ? -garment.box.x * gs : 0, gy = garment ? -garment.box.y * gs : 0;
+  const vb = garment
+    ? (() => { const pad = 8 * gs, x0 = Math.min(-m, gx - pad), y0 = Math.min(-m, gy - pad), x1 = Math.max(w * U + m, gx + GARMENT_BOUNDS.w * gs + pad), y1 = Math.max(h * U + m, gy + GARMENT_BOUNDS.h * gs + pad); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; })()
+    : { x: -m, y: -m, w: w * U + 2 * m, h: h * U + 2 * m };
+  const fabric = stockOf(stock).color, dark = isDark(fabric);
 
   useLayoutEffect(() => {
     const el = boxRef.current; if (!el) return;
@@ -318,21 +324,20 @@ export function Canvas({ stock, shirt, onUploadClick, onDropFiles, emptyHint, w,
             <filter id="shirtShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#1F1A10" floodOpacity=".14" /></filter>
             <linearGradient id="light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".10" /><stop offset=".55" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".06" /></linearGradient>
           </defs>
-          {shirt ? (
-            <g pointerEvents="none" transform={`translate(${-75 * (w * U / 110)} ${-50 * (w * U / 110)}) scale(${w * U / 110})`}>
-              <path d="M60 20 L100 8 Q130 30 160 8 L200 20 L250 70 L220 100 L200 85 L200 300 L60 300 L60 85 L40 100 L10 70 Z" fill={stockOf(stock).color} stroke="#0000001f" strokeWidth={0.8} filter="url(#shirtShadow)" />
-              <path d="M100 8 Q130 30 160 8" fill="none" stroke="#0000002a" strokeWidth={2.2} />
+          {garment ? (
+            <g pointerEvents="none" transform={`translate(${gx} ${gy}) scale(${gs})`} filter="url(#shirtShadow)">
+              {garment.shapes.map((g, i) => <path key={i} d={g.d} {...shapeStyle(g.as, fabric, dark)} vectorEffect="non-scaling-stroke" />)}
             </g>
           ) : <rect width={w * U} height={h * U} fill="#fff" filter="url(#shadow)" />}
           <g clipPath="url(#panel)">
-            {shirt && !isPrinted(sd.bg) ? null : <Background w={w} h={h} sd={sd} id="ed" stock={stock} />}
+            {garment && !isPrinted(sd.bg) ? null : <Background w={w} h={h} sd={sd} id="ed" stock={stock} />}
             {sd.layers.map(l => (l.hidden ? null : (
               <g key={l.id} onPointerDown={e => startMove(e, l)}
                 onContextMenu={e => { e.preventDefault(); e.stopPropagation(); if (!sel.includes(l.id)) onSelect([l.id]); onContext(e.clientX, e.clientY, l.id); }}
                 style={{ cursor: l.locked ? 'default' : 'move' }}><LayerShape l={l} ghost={l.id === editing} /></g>
             )))}
           </g>
-          {!shirt && <rect width={w * U} height={h * U} fill="url(#light)" pointerEvents="none" />}
+          {!garment && <rect width={w * U} height={h * U} fill="url(#light)" pointerEvents="none" />}
           {grid && <g pointerEvents="none" stroke="#2B43F0" strokeWidth={px}>
             {Array.from({ length: Math.floor(w / 0.25) + 1 }, (_, i) => <line key={`gx${i}`} x1={i * 25} y1={0} x2={i * 25} y2={h * U} strokeOpacity={i % 4 ? 0.08 : 0.2} />)}
             {Array.from({ length: Math.floor(h / 0.25) + 1 }, (_, i) => <line key={`gy${i}`} x1={0} y1={i * 25} x2={w * U} y2={i * 25} strokeOpacity={i % 4 ? 0.08 : 0.2} />)}
@@ -390,12 +395,12 @@ export function Canvas({ stock, shirt, onUploadClick, onDropFiles, emptyHint, w,
       )}
       {!sd.layers.length && onUploadClick && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
-          <div className="pointer-events-auto grid w-[min(300px,86%)] justify-items-center gap-3 rounded-2xl border border-[#E6E3DC] bg-white/95 px-5 py-6 text-center shadow-[0_18px_50px_-20px_rgba(11,13,18,.35)] backdrop-blur">
+          <div className="pointer-events-auto grid w-[min(300px,80%)] justify-items-center gap-2.5 rounded-2xl border border-[#E6E3DC] bg-white/95 px-4 py-4 text-center sm:gap-3 sm:px-5 sm:py-6 shadow-[0_18px_50px_-20px_rgba(11,13,18,.35)] backdrop-blur">
             <button type="button" onClick={onUploadClick} className="group grid justify-items-center gap-3 focus-visible:outline-none">
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#0B0D12] text-white transition group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-[#2B43F0] group-focus-visible:ring-offset-2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg></span>
-              <span className="grid gap-1"><span className="text-[15.5px] font-bold text-[#0B0D12]">Upload your logo or artwork</span><span className="text-[12.5px] leading-snug text-[#6B6860]">Drag a file here or click to browse. PNG, JPG, SVG or WebP.</span></span>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#0B0D12] sm:h-12 sm:w-12 text-white transition group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-[#2B43F0] group-focus-visible:ring-offset-2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg></span>
+              <span className="grid gap-1"><span className="text-[15.5px] font-bold text-[#0B0D12]">Upload your logo or artwork</span><span className="hidden text-[12.5px] leading-snug text-[#6B6860] sm:block">Drag a file here or click to browse. PNG, JPG, SVG or WebP.</span></span>
             </button>
-            <div className="flex w-full items-center gap-2 text-[11px] font-semibold uppercase tracking-[.08em] text-[#A29D92]"><span className="h-px flex-1 bg-[#ECE9E2]" />or<span className="h-px flex-1 bg-[#ECE9E2]" /></div>
+            <div className="hidden w-full items-center gap-2 text-[11px] font-semibold uppercase tracking-[.08em] text-[#A29D92] sm:flex"><span className="h-px flex-1 bg-[#ECE9E2]" />or<span className="h-px flex-1 bg-[#ECE9E2]" /></div>
             {emptyHint}
           </div>
         </div>

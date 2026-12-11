@@ -19,6 +19,7 @@ import { Canvas } from './Canvas';
 import { LeftPanel, TABS, textLayer, type TabId, type EditorApi, type AlignHow } from './Panels';
 import { Properties, ProductOptions } from './Props';
 import { BgRemover, Cropper, ContextMenu, type MenuItem } from './Modals';
+import { garmentFor, garmentKind } from './garments';
 import { Catalog, ProductPage, SendStep, Mockup3D, ShirtMockup, payload } from './Steps';
 import { SideView } from './Canvas';
 import { DEFAULT_BRAND, type Brand } from './templates';
@@ -334,14 +335,14 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   });
 
   const api: EditorApi = {
-    product, sides, design, w, h, side: sideDef.name, sd, sel: selected, uploads: draft.uploads, brandColors, brand: draft.brand ?? DEFAULT_BRAND,
+    product, sides, design, w, h, side: sideDef.name, sd, stock: opts.material, sel: selected, uploads: draft.uploads, brandColors, brand: draft.brand ?? DEFAULT_BRAND,
     setBrand: b => setDraft(x => (x ? { ...x, brand: b } : x)), copy, session: draft.session, uploading,
     add, update: (l, mode = 'now') => updateMany([l], mode), updateMany: (ls, mode = 'now') => updateMany(ls, mode), remove, duplicate, arrange, group, ungroup, align, distribute,
     select, setBg: c => setSideDesign({ ...curSd(), bg: c }), setPattern: p => setSideDesign({ ...curSd(), pattern: p }, 'later'), setDesign: d => { apply({ ...cur.current, ...d }); setSel([]); setSheet(null); },
     onFiles, addImage, commit: () => commit(), armPhone: () => setPhoneArmed(true),
     openBg: l => { if (l.kind === 'image') setBgFor(l); }, openCrop: l => { if (l.kind === 'image') setCropFor(l); }, editText, fonts: draft.fonts ?? [], addFont, copyToSides,
   };
-  const textLayerFor = () => textLayer({ w, h, sd }, { text: 'Your text', bold: true }, 0.12);
+  const textLayerFor = () => textLayer({ w, h, sd, stock: opts.material }, { text: 'Your text', bold: true }, 0.12);
   const fix = (c: PCheck) => { if (c.side) setSide(c.side); if (c.layer) setSel([c.layer]); };
   const H = hist.current, used = (n: string) => (design[n]?.layers.length ?? 0) > 0;
   const SEP: MenuItem = { sep: true, label: '', onClick: () => {} };
@@ -374,7 +375,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   const one = selected.length === 1 ? selected[0] : null, ids = selected.map(l => l.id);
   const grouped = selected.length > 1 && selected.every(l => l.group && l.group === selected[0].group);
   const stock = opts.material;
-  const shirt = product.style === 'apparel' && /front|back/i.test(sideDef.name);
+  const garment = useMemo(() => (product.style === 'apparel' ? garmentFor(garmentKind(product), sideDef.name) : null), [product, sideDef.name]);
   const props = <Properties api={api} product={product} opts={opts} setOpts={setOpts} checks={checks} onFix={fix} textRef={textRef} />;
   const productPanel = <ProductOptions api={api} product={product} opts={opts} setOpts={setOpts} checks={checks} onFix={fix} />;
   const TB = ({ icon: I, label, onClick, active, danger }: { icon: typeof Copy; label: string; onClick: () => void; active?: boolean; danger?: boolean }) => (
@@ -464,7 +465,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
               <TB icon={Trash2} label="Delete" danger onClick={() => remove(ids)} />
             </div>
             <div className="relative mx-3 mb-3 mt-2 min-h-[320px] flex-1 overflow-hidden rounded-2xl sm:mx-5">
-              <Canvas w={w} h={h} sd={sd} sel={sel} zoom={zoom} setZoom={setZoom} guides={guides} grid={grid} rulers={rulers} editing={editing} stock={stock} shirt={shirt}
+              <Canvas w={w} h={h} sd={sd} sel={sel} zoom={zoom} setZoom={setZoom} guides={guides} grid={grid} rulers={rulers} editing={editing} stock={stock} garment={garment}
                 onUploadClick={() => fileIn.current?.click()} onDropFiles={f => onFiles(f)}
                 emptyHint={<div className="grid w-full grid-cols-2 gap-2 text-[13px] font-semibold">
                   <button type="button" onClick={() => { setTab('templates'); setPanelOpen(true); setSheet('tools'); }} className="h-10 rounded-lg border border-[#E6E3DC] bg-white hover:border-[#0B0D12]">Quick design</button>
@@ -491,7 +492,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
           </> : (
             <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 sm:p-5 lg:grid-cols-[1fr_260px]">
               <div className="overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_35%,#fff_0,#ECE8E1_78%)]">
-                {product.style === 'apparel' ? <ShirtMockup sides={sides} design={design} material={opts.material} /> : <Mockup3D product={product} sides={sides} design={design} material={opts.material} height={typeof window !== 'undefined' && window.innerWidth < 640 ? 380 : Math.max(420, (typeof window !== 'undefined' ? window.innerHeight : 800) - 230)} />}
+                {product.style === 'apparel' ? <ShirtMockup product={product} sides={sides} design={design} material={opts.material} /> : <Mockup3D product={product} sides={sides} design={design} material={opts.material} height={typeof window !== 'undefined' && window.innerWidth < 640 ? 380 : Math.max(420, (typeof window !== 'undefined' ? window.innerHeight : 800) - 230)} />}
               </div>
               <div className="grid content-start gap-3">
                 <div className="text-[12px] font-bold uppercase tracking-[.08em] text-[#8A8578]">Every side</div>
@@ -526,7 +527,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
         {mode === 'design' && <div className="grid grid-cols-7 border-t border-[#EFEBE3] lg:hidden">
           {TABS.map(t => (
             <button key={t.id} type="button" onClick={() => { setSel([]); setTab(t.id); setSheet('tools'); }} className={cx('flex flex-col items-center gap-1 py-2 text-[10px] font-semibold leading-tight', sheet === 'tools' && tab === t.id ? 'text-[#0A208C]' : 'text-[#4B4A45]')}>
-              <t.icon size={19} strokeWidth={1.8} /><span className="max-w-[54px] truncate">{t.label}</span>
+              <t.icon size={19} strokeWidth={1.8} /><span className="max-w-[54px] truncate">{t.id === 'templates' ? 'Designs' : t.label}</span>
             </button>
           ))}
         </div>}

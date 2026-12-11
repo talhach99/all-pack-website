@@ -47,7 +47,7 @@ export function stockOf(material = ''): { color: string; grain: Pattern | null; 
   if (m.includes('clear')) return { color: '#F3F6F9', grain: null, rough: 0.2 };
   if (m.includes('gloss') || m.includes('laminated') || m.includes('vinyl')) return { color: '#FFFFFF', grain: null, rough: 0.28 };
   if (m.includes('soft-touch') || m.includes('matte')) return { color: '#FFFFFF', grain: null, rough: 0.85 };
-  if (m.includes('cotton')) return { color: '#FAFAFA', grain: { kind: 'linen', color: '#9CA3AF', scale: 40, opacity: 0.25 }, rough: 0.98 };
+  if (m.includes('cotton')) return { color: '#FAFAFA', grain: { kind: 'linen', color: '#9CA3AF', scale: 40, opacity: 0.08 }, rough: 0.98 };
   return { color: '#FFFFFF', grain: null, rough: 0.62 };
 }
 export const isPrinted = (bg?: string) => !!bg && bg !== 'none' && bg !== 'transparent';

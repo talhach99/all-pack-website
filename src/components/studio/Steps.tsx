@@ -4,9 +4,10 @@ import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Loader2, FileText, ShoppingBag, MessageCircle, Send, Link2, Copy } from 'lucide-react';
 import type { StudioProduct, StudioSide } from '@/data/studio';
-import { sideDims, ensureFonts, renderSide, canvasBlob, type Design, type Options } from './engine';
+import { isPrinted, sideDims, ensureFonts, renderSide, canvasBlob, type Design, type Options } from './engine';
 import { sendBlob, type Uploaded } from './upload';
 import { SideView } from './Canvas';
+import { GARMENT_BOUNDS, fabricColor, garmentFor, garmentKind, isDark, shapeStyle } from './garments';
 import { cx, Label } from './ui';
 import type { StudioLinks } from './Studio';
 
@@ -167,25 +168,29 @@ export function ShareLink({ product, sides, design, opts }: { product: StudioPro
   return <button type="button" onClick={save} disabled={state === 'busy'} className="ap-sbtn h-11 justify-center">{state === 'busy' ? <Loader2 size={16} className="animate-spin" /> : <Link2 size={16} />}{state === 'err' ? 'Could not save — try again' : 'Save and share a link'}</button>;
 }
 
-/** T-shirt preview: the front and back designs on a shirt outline in the chosen colour. */
-export function ShirtMockup({ sides, design, material }: { sides: StudioSide[]; design: Design; material: string }) {
-  const m = material.toLowerCase(), fill = m.includes('black') ? '#1C1C1E' : m.includes('grey') || m.includes('heather') ? '#B9BCC2' : m.includes('natural') ? '#EFE7D6' : '#FAFAFA';
-  const shirt = 'M60 20 L100 8 Q130 30 160 8 L200 20 L250 70 L220 100 L200 85 L200 300 L60 300 L60 85 L40 100 L10 70 Z';
-  const view = (name: string, label: string) => {
-    const s = sides.find(x => x.name === name); if (!s) return null;
-    const d = sideDims(s), k = 110 / Math.max(d.w, d.h * 0.85);
+/** Apparel preview: every printed side on its garment outline (front, back, sleeves) in the chosen colour. */
+export function ShirtMockup({ product, sides, design, material }: { product: StudioProduct; sides: StudioSide[]; design: Design; material: string }) {
+  const kind = garmentKind(product), fabric = fabricColor(material), dark = isDark(fabric);
+  const view = (s: StudioSide) => {
+    const g = garmentFor(kind, s.name), d = sideDims(s), k = g.box.w / d.w;
+    const used = design[s.name]?.layers.some(l => !l.hidden);
     return (
-      <figure className="text-center">
-        <svg viewBox="0 0 260 310" className="mx-auto w-full max-w-[300px] drop-shadow-[0_18px_24px_rgba(11,26,92,.14)]">
-          <path d={shirt} fill={fill} stroke="#00000014" strokeWidth="1.5" />
-          <path d="M100 8 Q130 30 160 8" fill="none" stroke="#00000022" strokeWidth="3" />
-          <foreignObject x={130 - (d.w * k) / 2} y={48} width={d.w * k} height={d.h * k}><SideView w={d.w} h={d.h} sd={{ ...design[s.name], bg: 'transparent' }} style={{ width: '100%', height: '100%' }} /></foreignObject>
+      <figure key={s.name} className="text-center">
+        <svg viewBox={`0 0 ${GARMENT_BOUNDS.w} ${GARMENT_BOUNDS.h}`} className="mx-auto w-full max-w-[300px] drop-shadow-[0_18px_24px_rgba(31,26,16,.14)]">
+          {g.shapes.map((sh, i) => <path key={i} d={sh.d} {...shapeStyle(sh.as, fabric, dark)} />)}
+          <foreignObject x={g.box.x} y={g.box.y} width={d.w * k} height={d.h * k}><SideView w={d.w} h={d.h} sd={{ ...design[s.name], bg: isPrinted(design[s.name]?.bg ?? '') ? design[s.name].bg : 'transparent' }} style={{ width: '100%', height: '100%' }} /></foreignObject>
         </svg>
-        <figcaption className="mt-2 text-[12.5px] font-semibold text-[#6B7280]">{label}</figcaption>
+        <figcaption className={cx('mt-2 text-[12.5px] font-semibold', used ? 'text-[#0B0D12]' : 'text-[#8A8578]')}>{s.name}{used ? '' : ' · blank'}</figcaption>
       </figure>
     );
   };
-  return <div className="grid gap-6 p-6 sm:grid-cols-2 sm:p-10">{view(sides[0]?.name, 'Front')}{sides[1] && view(sides[1].name, 'Back')}</div>;
+  const main = sides.filter(s => !/sleeve/i.test(s.name)), sleeves = sides.filter(s => /sleeve/i.test(s.name));
+  return (
+    <div className="grid gap-8 p-6 sm:p-10">
+      <div className="grid gap-6 sm:grid-cols-2">{main.map(view)}</div>
+      {sleeves.length > 0 && <div className="mx-auto grid w-full max-w-[420px] grid-cols-2 gap-6">{sleeves.map(view)}</div>}
+    </div>
+  );
 }
 
 /* ---------------- Step 4: send ---------------- */
@@ -263,7 +268,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
               {field('name', 'Your name', { autoComplete: 'name', required: true })}
               {field('company', 'Company (optional)', { autoComplete: 'organization' })}
               {field('email', 'Email', { type: 'email', autoComplete: 'email', required: true })}
-              {field('whatsapp', 'WhatsApp number', { type: 'tel', autoComplete: 'tel', placeholder: '+92 321 1234567', required: true })}
+              {field('whatsapp', 'WhatsApp number', { type: 'tel', autoComplete: 'tel', placeholder: 'Number with country code', required: true })}
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">Quantity</span>
@@ -279,7 +284,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
             </label>
             <input tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" value={f.website} onChange={set('website')} />
             {err && <p role="alert" className="rounded-xl bg-[#FEF2F2] px-4 py-3 text-[14px] font-semibold text-[#B91C1C]">{err.text}</p>}
-            <button type="submit" disabled={!!busy} className="ap-sbtn ap-sbtn-pri h-[52px] justify-center text-[15px] disabled:opacity-70 lg:hidden">{busy ? <><Loader2 size={18} className="animate-spin" />{busy}</> : <><Send size={17} />Send to ALL PACK</>}</button>
+            <button type="submit" disabled={!!busy} className="ap-sbtn ap-sbtn-pri h-[52px] justify-center rounded-full text-[15px] disabled:opacity-70 lg:hidden">{busy ? <><Loader2 size={18} className="animate-spin" />{busy}</> : <><Send size={17} />Send to ALL PACK</>}</button>
           </form>
 
           <aside className="grid content-start gap-4">
@@ -308,7 +313,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
         </div>
       </main>
       <Footer onBack={onBack} backLabel="Back" next={
-        <button type="submit" form="studio-send" disabled={!!busy} className="ap-sbtn ap-sbtn-pri hidden h-11 px-6 text-[14px] disabled:opacity-70 lg:flex">{busy ? <><Loader2 size={17} className="animate-spin" />{busy}</> : <><Send size={16} />Send to ALL PACK</>}</button>
+        <button type="submit" form="studio-send" disabled={!!busy} className="ap-sbtn ap-sbtn-pri hidden h-11 rounded-full px-6 text-[14px] disabled:opacity-70 lg:flex">{busy ? <><Loader2 size={17} className="animate-spin" />{busy}</> : <><Send size={16} />Send to ALL PACK</>}</button>
       } />
     </>
   );

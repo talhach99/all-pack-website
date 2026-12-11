@@ -7,7 +7,7 @@ import {
   LayoutTemplate, Shapes, PaintBucket, Layers, Search, QrCode, Group, Package,
 } from 'lucide-react';
 import type { StudioProduct, StudioSide } from '@/data/studio';
-import { fitText, uid, sideDims, type Layer, type SideDesign, type ShapeKind, type TextProps, type Pattern, type Design } from './engine';
+import { fitText, uid, isPrinted, stockOf, sideDims, type Layer, type SideDesign, type ShapeKind, type TextProps, type Pattern, type Design } from './engine';
 import type { Uploaded } from './upload';
 import { GRAPHICS, graphicLayer, loadIcons, iconLayer, qrLayer, type IconData, type QrKind, type QrFields } from './graphics';
 import { templatesFor, applyTemplate, type Brand, type Template } from './templates';
@@ -16,7 +16,7 @@ import { Label, IconBtn, Swatches, cx, Slider } from './ui';
 
 export type AlignHow = 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom';
 export type EditorApi = {
-  product: StudioProduct; sides: StudioSide[]; design: Design; w: number; h: number; side: string; sd: SideDesign; sel: Layer[]; uploads: Uploaded[]; brandColors: string[];
+  product: StudioProduct; sides: StudioSide[]; design: Design; w: number; h: number; side: string; sd: SideDesign; stock?: string; sel: Layer[]; uploads: Uploaded[]; brandColors: string[];
   brand: Brand; setBrand: (b: Brand) => void; copy: Record<string, string>; session: string; uploading: number;
   add: (l: Layer | Layer[]) => void; update: (l: Layer, mode?: 'now' | 'later') => void; updateMany: (ls: Layer[], mode?: 'now' | 'later') => void;
   remove: (ids: string[]) => void; duplicate: (ids: string[]) => void; arrange: (ids: string[], to: 'front' | 'back' | 'up' | 'down') => void;
@@ -86,7 +86,7 @@ function UploadPanel({ api }: { api: EditorApi }) {
           </div>
         </div>
       )}
-      <p className="rounded-xl bg-[#F6F7FB] p-3.5 text-[12.5px] leading-[1.55] text-[#4B5563]">After adding a picture, use <b>Remove background</b> on the right to cut out your logo or photo, and <b>Crop</b> to trim it.</p>
+      <p className="rounded-xl bg-[#F6F7FB] p-3.5 text-[12.5px] leading-[1.55] text-[#4B5563]">After adding a picture, select it and use <b>Remove background</b> in the toolbar above your design to cut out your logo or photo, and <b>Crop</b> to trim it.</p>
       <p className="rounded-xl bg-[#F6F7FB] p-3.5 text-[12.5px] leading-[1.55] text-[#4B5563]">{api.copy['studio.upload.noArt']}</p>
     </div>
   );
@@ -147,8 +147,9 @@ function TemplatesPanel({ api }: { api: EditorApi }) {
 }
 
 /* ---------------- Text ---------------- */
-export const textLayer = (api: Pick<EditorApi, 'w' | 'h' | 'sd'>, t: Partial<TextProps>, sizeK: number): Layer => {
-  const dark = /^#(0B0D12|0A208C|111111|2B43F0|0F766E|15803D|7C3AED|78350F|DC2626|DB2777|C62828)$/i.test(api.sd.bg);
+export const textLayer = (api: Pick<EditorApi, 'w' | 'h' | 'sd'> & { stock?: string }, t: Partial<TextProps>, sizeK: number): Layer => {
+  const under = isPrinted(api.sd.bg) && /^#[0-9a-f]{6}$/i.test(api.sd.bg) ? api.sd.bg : stockOf(api.stock).color;
+  const n = parseInt(under.slice(1), 16), dark = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 128;
   const size = Math.max(0.1, Math.min(3, Math.min(api.w, api.h) * sizeK));
   const text: TextProps = { text: 'Your text', font: 'Plus Jakarta Sans Variable', size, color: dark ? '#FFFFFF' : '#0B0D12', bold: false, italic: false, align: 'center', spacing: 0, curve: 0, ...t };
   let l = fitText({ id: uid(), kind: 'text', x: api.w / 2, y: api.h / 2, w: 1, h: 1, rot: 0, opacity: 1, text } as Layer);
@@ -269,7 +270,7 @@ export function QrForm({ api, onDone, edit }: { api: EditorApi; onDone: () => vo
     <div className="mt-2.5 grid gap-2 rounded-xl border border-[#E6E8EF] p-3">
       <div className="flex flex-wrap gap-1.5">{kinds.map(([k, l]) => <button key={k} type="button" onClick={() => setF(x => ({ ...x, kind: k }))} className={cx('h-8 rounded-full border px-3 text-[12px] font-semibold', f.kind === k ? 'border-[#0A208C] bg-[#0A208C] text-white' : 'border-[#E3E6EE]')}>{l}</button>)}</div>
       {f.kind === 'url' && <input className={inp} placeholder="yourbrand.com" value={f.url ?? ''} onChange={set('url')} aria-label="Website" />}
-      {(f.kind === 'whatsapp' || f.kind === 'phone') && <input className={inp} placeholder="+92 300 1234567" value={f.phone ?? ''} onChange={set('phone')} aria-label="Phone number" />}
+      {(f.kind === 'whatsapp' || f.kind === 'phone') && <input className={inp} placeholder="Number with country code" value={f.phone ?? ''} onChange={set('phone')} aria-label="Phone number" />}
       {f.kind === 'email' && <input className={inp} placeholder="hello@yourbrand.com" value={f.email ?? ''} onChange={set('email')} aria-label="Email" />}
       {f.kind === 'text' && <input className={inp} placeholder="Any text" value={f.text ?? ''} onChange={set('text')} aria-label="Text" />}
       {f.kind === 'vcard' && <>
