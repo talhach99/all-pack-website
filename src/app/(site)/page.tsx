@@ -38,12 +38,12 @@ export default async function Home() {
 
       {/* Trust panel */}
       <section className="bg-white px-5 py-16 sm:py-20">
-        <div className="ap-rv mx-auto grid max-w-[1160px] gap-10 rounded-[20px] bg-[#F7F7F5] px-6 py-12 sm:grid-cols-3 sm:gap-6 sm:px-10 sm:py-14">
+        <div className="ap-rv mx-auto grid max-w-[1160px] gap-6 rounded-[20px] bg-[#F7F7F5] px-5 py-7 sm:grid-cols-3 sm:gap-6 sm:px-10 sm:py-14">
           {(['1', '2', '3'] as const).map(n => (
-            <div key={n} className="flex flex-col items-center text-center">
+            <div key={n} className="grid grid-cols-[44px_1fr] items-start gap-x-4 text-left sm:flex sm:flex-col sm:items-center sm:text-center">
               <TrustIcon n={n} />
-              <h3 className="mt-5 text-[18px] !font-bold !tracking-[-.01em]">{t[`home.trust.${n}.title`]}</h3>
-              <p className="mt-2 max-w-[300px] text-[15px] leading-[1.6] text-[#4A4D55]">{t[`home.trust.${n}.text`]}</p>
+              <h3 className="text-[17px] !font-bold !tracking-[-.01em] sm:mt-5 sm:text-[18px]">{t[`home.trust.${n}.title`]}</h3>
+              <p className="col-start-2 mt-1 max-w-[300px] text-[14px] leading-[1.55] text-[#4A4D55] sm:mt-2 sm:text-[15px]">{t[`home.trust.${n}.text`]}</p>
             </div>
           ))}
         </div>
@@ -121,10 +121,10 @@ export default async function Home() {
             </div>
           </div>
           <div className="mt-12 hidden grid-cols-4 gap-5 lg:grid" aria-hidden="true">{['1', '2', '3', '4'].map(n => <span key={n} className="h-[3px] rounded-full bg-[#0A208C]" />)}</div>
-          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-5 lg:grid-cols-4">
+          <ol className="ap-swipe -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 scroll-px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:mt-5 lg:grid-cols-4">
             {(['1', '2', '3', '4'] as const).map((n, i) => (
-              <li key={n} className="flex flex-col overflow-hidden rounded-[22px] border border-[#E8E6E1] bg-white">
-                <div className="relative aspect-[16/10] overflow-hidden bg-[#F3EEE4] sm:aspect-[4/3.4]">
+              <li key={n} className="flex w-[80%] flex-none snap-start flex-col overflow-hidden rounded-[22px] border border-[#E8E6E1] bg-white sm:w-auto">
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#F3EEE4] sm:aspect-[4/3.4]">
                   <img src={t[`home.how.s${n}.image`]} alt="" width={480} height={408} loading="lazy" className="h-full w-full object-cover" />
                   <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1.5 text-[12px] font-bold tracking-[.1em]">STEP 0{n}</span>
                 </div>
@@ -179,7 +179,7 @@ function StepIcon({ i }: { i: number }) {
 function TrustIcon({ n }: { n: '1' | '2' | '3' }) {
   const c = { fill: 'none', stroke: '#0A208C', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
-    <svg viewBox="0 0 48 48" className="h-12 w-12" aria-hidden="true">
+    <svg viewBox="0 0 48 48" className="row-span-2 h-11 w-11 sm:h-12 sm:w-12" aria-hidden="true">
       {n === '1' && (<><path d="M24 6l14 6v10c0 9-6 16.5-14 20-8-3.5-14-11-14-20V12z" fill="#CFF3FC" stroke="none" transform="translate(3 3) scale(.88)" /><path d="M24 5l15 6.5v10.5c0 9.5-6.4 17.4-15 21-8.6-3.6-15-11.5-15-21V11.5z" {...c} /><path d="M17 24.5l5 5 9.5-10" {...c} /></>)}
       {n === '2' && (<><circle cx="24" cy="20" r="11" fill="#CFF3FC" /><circle cx="24" cy="20" r="12" {...c} /><path d="M18.5 30l-3.5 13 9-5 9 5-3.5-13" {...c} /><path d="M19.5 20l3 3 6-6" {...c} /></>)}
       {n === '3' && (<><path d="M12 27v-4a12 12 0 0124 0v4" {...c} /><rect x="9" y="25" width="7" height="11" rx="3" {...c} fill="#CFF3FC" /><rect x="32" y="25" width="7" height="11" rx="3" {...c} fill="#CFF3FC" /><path d="M35.5 36c0 3.5-3 5.5-7.5 5.5h-3" {...c} /></>)}

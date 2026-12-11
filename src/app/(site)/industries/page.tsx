@@ -51,7 +51,7 @@ export default async function IndustriesPage() {
         const cards = i.products.map(p => byName.get(p.trim().toLowerCase())).filter(Boolean) as { item: CatalogItem; section: string; title: string }[];
         const extra = i.products.filter(p => !byName.has(p.trim().toLowerCase()));
         return (
-          <section key={i.id} id={i.id} className={`scroll-mt-24 px-5 py-16 sm:py-20 ${k % 2 ? 'bg-white' : 'ap-stone'}`} aria-labelledby={`h-${i.id}`}>
+          <section key={i.id} id={i.id} className={`scroll-mt-24 px-5 py-12 sm:py-20 ${k % 2 ? 'bg-white' : 'ap-stone'}`} aria-labelledby={`h-${i.id}`}>
             <div className="mx-auto max-w-[1200px]">
               <div className="ap-rv grid items-center gap-8 md:grid-cols-[.9fr_1.1fr] md:gap-14">
                 <div className="overflow-hidden rounded-[18px] bg-[#F3EEE4]"><img src={i.src} alt={`${i.name} packaging by ALL PACK`} width={720} height={540} loading="lazy" className={`aspect-[4/3] w-full ${i.fit === 'contain' ? 'object-contain p-6' : 'object-cover'}`} /></div>
@@ -71,12 +71,12 @@ export default async function IndustriesPage() {
               </div>
 
               {(cards.length > 0 || extra.length > 0) && (
-                <div className="mt-12">
+                <div className="mt-9 sm:mt-12">
                   <h3 className="text-[20px] !tracking-[-.01em]">{t['industries.products.title']}</h3>
                   {cards.length > 0 && (
-                    <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    <div className="ap-swipe -mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 scroll-px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-4">
                       {cards.slice(0, 4).map(({ item, section, title }) => (
-                        <Link key={item.name} href={`/products#${section}`} className="ap-card group flex flex-col gap-2 rounded-[18px] border border-[#E8E6E1] bg-white p-2.5 pb-3.5 transition-shadow hover:shadow-[0_10px_30px_rgba(16,24,40,.08)]">
+                        <Link key={item.name} href={`/products#${section}`} className="ap-card group flex w-[64%] flex-none snap-start flex-col gap-2 rounded-[18px] border sm:w-auto border-[#E8E6E1] bg-white p-2.5 pb-3.5 transition-shadow hover:shadow-[0_10px_30px_rgba(16,24,40,.08)]">
                           <div className="aspect-[4/3] overflow-hidden rounded-[12px] bg-[#F3EEE4]"><img src={item.src} alt={`ALL PACK ${item.name}`} width={480} height={360} loading="lazy" className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${item.fit === 'contain' ? 'object-contain p-3' : 'object-cover'}`} /></div>
                           <span className="px-1 pt-1 text-[11px] font-bold uppercase tracking-[.08em] text-[#6B7180]">{title}</span>
                           <span className="px-1 text-[15px] font-bold leading-snug">{item.name}</span>

@@ -19,9 +19,9 @@ export async function Footer() {
     { name: 'LinkedIn', href: company.linkedin, icon: ICONS.linkedin },
   ].filter(s => /^https?:\/\//.test(s.href));
   return (
-    <footer className="ap border-t border-[#E6E3DD] bg-[#F7F7F5] pb-8 pt-16">
-      <div className="ap-wrap grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
-        <div className="flex flex-col gap-3">
+    <footer className="ap border-t border-[#E6E3DD] bg-[#F7F7F5] pb-24 pt-12 sm:pb-8 sm:pt-16">
+      <div className="ap-wrap grid grid-cols-2 gap-x-6 gap-y-9 sm:gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
+        <div className="col-span-2 flex flex-col gap-3 lg:col-span-1">
           <img src={copy['site.logoDark']} alt={company.name} width={160} height={48} className="h-10 w-auto self-start" />
           <p className="max-w-[270px] text-[14px] leading-[1.7] text-[#4A4D55]">{company.tagline}. Custom packaging, offset and DTF printing, from sample to full production.</p>
           <div className="mt-1 flex flex-col items-start gap-1.5 text-[14px] text-[#4A4D55]">

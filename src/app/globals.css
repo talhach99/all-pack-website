@@ -283,3 +283,7 @@ html.menu-open .chat-pill { display: none; }
 .ap-sbtn-black { background: #0B0D12; border-color: #0B0D12; color: #fff; }
 .ap-sbtn-black:hover { background: #26282E; border-color: #26282E; }
 }
+
+/* Phone swipe rows (Dec 2026): horizontal scroll-snap rows on small screens; grids from sm up. */
+.ap-swipe { scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.ap-swipe::-webkit-scrollbar { display: none; }

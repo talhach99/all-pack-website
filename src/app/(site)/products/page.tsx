@@ -22,7 +22,7 @@ export default async function ProductsPage() {
   // Sections with no photo yet stay hidden until the owner adds one in the admin.
   const CATALOG = ALL.filter(s => s.items.some(x => x.src));
   return (
-    <main className="ap ap-stone px-5 pb-20 sm:pb-24 pt-12">
+    <main className="ap ap-stone px-5 pb-20 pt-8 sm:pb-24 sm:pt-12">
       <div className="mx-auto flex max-w-[1320px] flex-wrap items-start gap-14">
         <aside className="sticky top-24 hidden max-w-[250px] flex-[1_1_220px] flex-col lg:flex">
           <a href="#shopby" className="py-2 text-[15px] font-bold transition-colors hover:text-[#2B43F0]">Shop by category</a>
@@ -33,17 +33,14 @@ export default async function ProductsPage() {
         </aside>
 
         <div className="min-w-0 flex-[999_1_640px]">
-          <h1 id="shopby" className="ap-rise scroll-mt-28 text-[32px]">Shop by</h1>
-          <nav aria-label="Categories" className="mt-3 flex flex-wrap gap-2 lg:hidden">
-            {CATALOG.map(s => <a key={s.id} href={`#${s.id}`} className="rounded-full border border-[#DCD9D2] bg-white px-3.5 py-2 text-[14px] font-semibold">{s.title}</a>)}
-          </nav>
-          <div className="mt-6 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 xl:grid-cols-6">
+          <h1 id="shopby" className="ap-rise scroll-mt-28 text-[28px] sm:text-[32px]">Shop by</h1>
+          <div className="ap-swipe -mx-5 mt-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 scroll-px-5 sm:mx-0 sm:mt-6 sm:grid sm:grid-cols-4 sm:gap-x-3 sm:gap-y-5 sm:overflow-visible sm:px-0 xl:grid-cols-6">
             {CATALOG.map((s, i) => {
               const shown = s.items.filter(x => x.src);
               return (
-                <a key={s.id} href={`#${s.id}`} className="ap-card ap-rise group flex flex-col items-center gap-2 text-center" style={{ animationDelay: `${i * .04}s` }}>
+                <a key={s.id} href={`#${s.id}`} className="ap-card ap-rise group flex w-[30%] flex-none snap-start flex-col items-center gap-2 text-center sm:w-auto" style={{ animationDelay: `${i * .04}s` }}>
                   <div className="w-full transition-transform duration-200 group-hover:-translate-y-1"><Thumb item={shown[0]} eager={i < 12} /></div>
-                  <span className="px-1 text-[14px] font-bold leading-tight">{s.title}</span>
+                  <span className="px-1 text-[13px] font-bold leading-tight sm:text-[14px]">{s.title}</span>
                   <span className="text-[12px] font-semibold text-[#6B7180]">{shown.length} {shown.length === 1 ? 'product' : 'products'}</span>
                 </a>
               );
@@ -53,7 +50,7 @@ export default async function ProductsPage() {
           <Arrivals items={NEW_ARRIVALS} />
 
           {CATALOG.map(s => (
-            <section key={s.id} id={s.id} className="mt-24 scroll-mt-28" aria-labelledby={`h-${s.id}`}>
+            <section key={s.id} id={s.id} className="mt-14 scroll-mt-24 sm:mt-24 sm:scroll-mt-28" aria-labelledby={`h-${s.id}`}>
               {s.banner ? (
                 <div className="ap-rv relative mb-7 h-[240px] overflow-hidden rounded-3xl">
                   <img src={s.banner} alt="" width={1400} height={480} loading="lazy" className="h-full w-full object-cover" />
@@ -61,14 +58,14 @@ export default async function ProductsPage() {
                   <div className="absolute bottom-8 left-9 max-w-[420px] text-white"><h2 id={`h-${s.id}`} className="text-[32px] !text-white">{s.title}</h2><p className="mt-1.5 text-[15px] text-[#DDE3F5]">{s.desc}</p></div>
                 </div>
               ) : (
-                <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-                  <div className="max-w-[560px]"><h2 id={`h-${s.id}`} className="text-[30px]">{s.title}</h2><p className="mt-2 text-[15px] leading-[1.55] text-[#3B4256]">{s.desc}</p></div>
+                <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:mb-6">
+                  <div className="max-w-[560px]"><h2 id={`h-${s.id}`} className="text-[24px] sm:text-[30px]">{s.title}</h2><p className="mt-1.5 text-[14px] leading-[1.55] text-[#3B4256] sm:mt-2 sm:text-[15px]">{s.desc}</p></div>
                   <Link href="/contact" className="text-[15px] font-bold text-[#2B43F0]">Get a quote →</Link>
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+              <div className="ap-swipe -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 scroll-px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 xl:grid-cols-4">
                 {s.items.filter(it => it.src).map(it => (
-                  <div key={it.name} className="group flex flex-col gap-2 rounded-[22px] bg-white p-2.5 pb-3 transition-shadow hover:shadow-[0_10px_30px_rgba(16,24,40,.08)]">
+                  <div key={it.name} className="group flex w-[66%] flex-none snap-start flex-col gap-2 rounded-[22px] bg-white p-2.5 pb-3 transition-shadow sm:w-auto hover:shadow-[0_10px_30px_rgba(16,24,40,.08)]">
                     <div className="transition-transform duration-200 group-hover:-translate-y-0.5"><Thumb item={it} /></div>
                     <span className="px-1 pt-1 text-[11px] font-bold uppercase tracking-[.08em] text-[#6B7180]">{s.title}</span>
                     <span className="px-1 text-[15px] font-bold leading-snug">{it.name}</span>

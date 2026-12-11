@@ -77,7 +77,7 @@ export function CapabilityTabs({ rows }: { rows: PrintRow[] }) {
       </div>
       <div key={i} role="tabpanel" className="ap-rise grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-[1.4fr_1fr_1fr] lg:grid-rows-[280px_280px]">
         {big && (
-          <div className="ap-card relative col-span-2 h-[340px] overflow-hidden rounded-[24px] bg-white sm:h-[460px] lg:col-span-1 lg:row-span-2 lg:h-auto">
+          <div className="ap-card relative col-span-2 h-[300px] overflow-hidden rounded-[24px] bg-white sm:h-[460px] lg:col-span-1 lg:row-span-2 lg:h-auto">
             <img src={big.src} alt={`ALL PACK ${big.name}`} width={900} height={900} loading="lazy" className={`ap-img absolute inset-0 h-full w-full ${big.fit === 'contain' ? 'object-contain p-10' : 'object-cover'}`} />
             <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-3 sm:inset-x-6 sm:bottom-6">
               <span className="rounded-xl bg-white/95 px-4 py-2.5 text-[15px] font-bold">{big.name}</span>
@@ -85,12 +85,14 @@ export function CapabilityTabs({ rows }: { rows: PrintRow[] }) {
             </div>
           </div>
         )}
+        <div className="ap-swipe col-span-2 -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 scroll-px-5 sm:contents">
         {rest.map((c, k) => (
-          <Link key={`${c.name}-${k}`} href={row.href || '/products'} className="ap-card relative h-[190px] overflow-hidden rounded-[24px] bg-white sm:h-[300px] lg:h-auto">
+          <Link key={`${c.name}-${k}`} href={row.href || '/products'} className="ap-card relative h-[210px] w-[62%] flex-none snap-start overflow-hidden rounded-[24px] bg-white sm:h-[300px] sm:w-auto lg:h-auto">
             <img src={c.src} alt={`ALL PACK ${c.name}`} width={600} height={600} loading="lazy" className={`ap-img absolute inset-0 h-full w-full ${c.fit === 'contain' ? 'object-contain px-6 pb-14 pt-6 sm:px-8 sm:pb-16 sm:pt-8' : 'object-cover'}`} />
             <span className="ap-chip absolute bottom-3 left-3 max-w-[calc(100%-24px)] rounded-xl bg-white/95 px-3 py-2 text-[13px] font-bold leading-tight sm:bottom-5 sm:left-5 sm:px-4 sm:py-2.5 sm:text-[15px]">{c.name}</span>
           </Link>
         ))}
+        </div>
       </div>
       {row.text && <p className="mx-auto mt-8 max-w-[640px] text-center text-[16px] leading-[1.6] text-[#4A4D55]">{row.text}</p>}
     </div>
