@@ -151,7 +151,7 @@ export default async function Home() {
       {/* Closing CTA: navy banner, foil photo fading in from the right (owner picked sample D, Dec 2026) */}
       <section className="ap-stone px-4 py-16 sm:px-5 sm:py-24">
         <div className="ap-rv ap-cta relative mx-auto max-w-[1160px] overflow-hidden rounded-[28px] bg-[#0E1528] text-white sm:rounded-[34px]">
-          {t['home.cta.photo'] && <img src={t['home.cta.photo']} alt="Navy box with gold foil stamping by ALL PACK" width={1200} height={800} loading="lazy" className="ap-cta-img" />}
+          {t['home.cta.photo'] && <img src={t['home.cta.photo']} alt="ALL PACK navy, black and cream rigid gift boxes with gold foil logos" width={1200} height={800} loading="lazy" className="ap-cta-img" />}
           <div className="relative flex flex-col gap-5 px-7 pb-10 pt-[260px] sm:px-14 sm:pb-14 sm:pt-[340px] lg:min-h-[600px] lg:max-w-[640px] lg:justify-center lg:px-20 lg:py-20">
             {t['home.cta.kicker'] && <span className="text-[12px] font-bold uppercase tracking-[.14em] text-[#D9B26A] sm:text-[13px]">{t['home.cta.kicker']}</span>}
             <h2 className="max-w-[560px] text-[46px] leading-[.98] tracking-[-.035em] !text-white sm:text-[64px] lg:text-[76px]">{t['home.cta.title']}</h2>

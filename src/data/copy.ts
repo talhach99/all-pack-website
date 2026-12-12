@@ -56,7 +56,7 @@ export const COPY: CopyField[] = [
   f('Homepage', 'home.cta.title', 'Closing section: heading', 'Let’s make your box.'),
   f('Homepage', 'home.cta.text', 'Closing section: text', 'Tell us about your product. We will come back with a structure, a proof and a price.', 'long'),
   f('Homepage', 'home.cta.kicker', 'Closing section: small label above the heading', 'Bespoke packaging', 'text', 'Leave empty to hide it.'),
-  f('Homepage', 'home.cta.photo', 'Closing section: picture (shown on the right, fading into the navy)', '/photos/finish-foil-v2.webp', 'image', 'A dark, close-up picture works best. Leave empty for a plain navy banner.'),
+  f('Homepage', 'home.cta.photo', 'Closing section: picture (shown on the right, fading into the navy)', '/photos/cta-gift-boxes-v1.webp', 'image', 'A dark, close-up picture works best. Leave empty for a plain navy banner.'),
   f('Homepage', 'home.cta.step1', 'Closing section: step 1', 'Structure', 'text', 'The three steps under the buttons. Leave all three empty to hide the row.'),
   f('Homepage', 'home.cta.step2', 'Closing section: step 2', 'Proof'),
   f('Homepage', 'home.cta.step3', 'Closing section: step 3', 'Price'),

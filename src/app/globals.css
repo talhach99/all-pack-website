@@ -289,7 +289,7 @@ html.menu-open .chat-pill { display: none; }
 .ap-swipe::-webkit-scrollbar { display: none; }
 
 /* Closing CTA (sample D): photo on the right fading into the navy; on phones it sits on top and fades downwards. */
-.ap-cta-img { position: absolute; inset: 0 0 auto 0; height: 320px; width: 100%; object-fit: cover; object-position: 70% 50%; -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 45%, transparent 100%); }
+.ap-cta-img { position: absolute; inset: 0 0 auto 0; height: 320px; width: 100%; object-fit: cover; object-position: 62% 50%; -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 45%, transparent 100%); }
 @media (min-width: 640px) { .ap-cta-img { height: 420px; } }
 @media (min-width: 1024px) { .ap-cta-img { inset: 0 0 0 auto; height: 100%; width: 64%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 35%); mask-image: linear-gradient(90deg, transparent 0, #000 35%); } }
 
