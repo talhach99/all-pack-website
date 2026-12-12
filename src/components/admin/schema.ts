@@ -126,6 +126,15 @@ export const COLLECTIONS: CollectionDef[] = [
     fields: [{ k: 'q', label: 'Question', t: 'text' }, { k: 'a', label: 'Answer', t: 'long' }],
   },
   {
+    key: 'productTiles', title: 'Homepage: product grid', itemName: 'tile', titleOf: 'name',
+    intro: 'Photo tiles next to the navy “See all products” card on the homepage. Each tile opens a section of the Products page. Ten tiles fill the grid exactly.',
+    fields: [
+      { k: 'name', label: 'Label on the tile', t: 'text' },
+      { k: 'image', label: 'Picture', t: 'image', hint: 'A square-ish product photo on the cream background looks best.' },
+      { k: 'link', label: 'Opens (for example /products#rigid)', t: 'text' },
+    ],
+  },
+  {
     key: 'clients', title: 'Clients', itemName: 'client', titleOf: 'name',
     intro: 'Logos in the “Trusted by” strip on the homepage and the About page.',
     fields: [

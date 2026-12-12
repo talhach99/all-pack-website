@@ -11,11 +11,12 @@ import { rs } from '@/lib/img';
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('home', '/'); }
 
 export default async function Home() {
-  const { clients, links, copy, heroSlides: allSlides, homeFaqs, printRows: PRINT_ROWS, benefits } = await getSite();
+  const { clients, links, copy, heroSlides: allSlides, homeFaqs, printRows: PRINT_ROWS, benefits, productTiles } = await getSite();
   const t = copy;
   const HERO_SLIDES = allSlides.filter(s => !s.hidden && s.image);
   const heroSeconds = Math.min(60, Math.max(2, Number.parseFloat(t['home.hero.seconds']) || 6));
   const logos = clients.filter(c => c.logo);
+  const tiles = productTiles.filter(x => x.image && x.name);
   const showClients = t['clients.visible']?.trim().toLowerCase() !== 'no' && logos.length > 0;
   const wa = links.whatsappLink();
   if (HERO_SLIDES[0]) preload(HERO_SLIDES[0].image, { as: 'image', fetchPriority: 'high', ...(HERO_SLIDES[0].srcSet ? { imageSrcSet: HERO_SLIDES[0].srcSet, imageSizes: '(max-width: 640px) 320px, (max-width: 1024px) 100vw, 62vw' } : {}) });
@@ -98,29 +99,25 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Warehouse banner: from sample to scale */}
-      {t['home.scale.title'] && (
-        <section className="relative overflow-hidden bg-white lg:px-5">
-          <img {...rs(t['home.scale.image'], '(max-width: 1024px) 100vw, 60vw')} alt="ALL PACK warehouse with packed orders ready to ship" width={1600} height={1067} loading="lazy" className="h-[240px] w-full object-cover sm:h-[340px] lg:absolute lg:inset-0 lg:h-full" />
-          <div className="absolute inset-0 hidden lg:block lg:bg-[linear-gradient(90deg,#fff_0,rgba(255,255,255,.96)_44%,rgba(255,255,255,.6)_62%,rgba(255,255,255,0)_82%)]" />
-          <div className="ap-rv relative mx-auto flex max-w-[1160px] flex-col gap-5 px-5 py-14 sm:py-20 lg:px-0 lg:py-24 lg:min-h-[560px] lg:justify-center">
-            <span className="text-[13px] font-bold uppercase tracking-[.14em] text-[#2B43F0]">{t['home.scale.kicker']}</span>
-            <h2 className="max-w-[580px] text-[36px] leading-[1.03] !text-[#0B0D12] sm:text-[52px]">{t['home.scale.title']}</h2>
-            <ol className="mt-3 grid max-w-[840px] border-t border-[#E2DFD8] sm:grid-cols-3">
-              {(t['home.scale.points'] || '').split('\n').map(x => x.trim()).filter(Boolean).map((x, i) => (
-                <li key={x} className="flex gap-4 border-b border-[#E2DFD8] py-4 sm:block sm:border-b-0 sm:py-0 sm:pr-6 sm:pt-5 [&:not(:first-child)]:sm:border-l [&:not(:first-child)]:sm:border-[#E2DFD8] [&:not(:first-child)]:sm:pl-6">
-                  <span className="w-6 flex-none text-[13px] font-bold text-[#2B43F0] sm:mb-1.5 sm:block sm:w-auto">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="text-[16px] font-semibold leading-[1.45] text-[#24262C]">{x}</span>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <Link href="/contact" className="ap-btn ap-dark">{t['home.scale.cta']} <span className="ap-go" aria-hidden="true">›</span></Link>
-              {t['home.scale.badges'] && <ul className="flex flex-wrap gap-x-5 gap-y-2">{t['home.scale.badges'].split(',').map(x => x.trim()).filter(Boolean).map(x => <li key={x} className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[.06em] text-[#3B4256]"><span className="text-[#2B43F0]" aria-hidden="true">✓</span>{x}</li>)}</ul>}
+      {/* Product grid (owner pick A, Dec 2026, Printful-style): navy card + photo tiles, each opening its Products section. Replaced the warehouse banner. */}
+      {tiles.length > 0 && <section className="bg-white px-5 py-16 sm:py-24">
+        <div className="ap-rv mx-auto grid max-w-[1160px] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+          <div className="col-span-2 flex flex-col justify-between gap-7 rounded-[18px] bg-[#0A1433] p-7 text-white sm:p-10 lg:aspect-[2.035/1] lg:gap-4 lg:p-10">
+            <div>
+              <span className="text-[12px] font-bold uppercase tracking-[.16em] text-[#22C3EE]">{t['home.grid.kicker']}</span>
+              <h2 className="mt-3 max-w-[480px] text-[26px] leading-[1.1] !text-white sm:text-[34px]">{t['home.grid.title']}</h2>
+              {t['home.grid.text'] && <p className="mt-3 max-w-[440px] text-[15px] leading-[1.55] text-[#B9C0D8] sm:text-[16px] lg:hidden">{t['home.grid.text']}</p>}
             </div>
+            <Link href="/products" className="ap-btn ap-white self-start">{t['home.grid.cta']} <span className="ap-go" aria-hidden="true">&rarr;</span></Link>
           </div>
-        </section>
-      )}
+          {tiles.map(x => (
+            <Link key={x.name + x.link} href={x.link || '/products'} className="group relative block aspect-square overflow-hidden rounded-[18px] bg-[#F5EFE4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A1433]">
+              <img {...rs(x.image, '(max-width: 1024px) 50vw, 290px')} alt={`ALL PACK ${x.name.toLowerCase()}`} width={600} height={600} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+              <span className="absolute bottom-2.5 left-2.5 rounded-[10px] bg-white px-2.5 py-1.5 text-[13px] font-semibold text-[#0A1433] shadow-[0_1px_2px_rgba(10,20,51,.06)] sm:bottom-3.5 sm:left-3.5 sm:px-3.5 sm:py-2 sm:text-[15px]">{x.name}</span>
+            </Link>
+          ))}
+        </div>
+      </section>}
 
       {/* How it works: four steps on a line */}
       <section className="ap-defer bg-[#0A1433] px-5 py-20 text-white sm:py-28">

@@ -6,7 +6,7 @@ import { PAGE_SEO, ARTICLE_SEO, type Seo } from '@/data/seo';
 import { COPY_DEFAULTS } from '@/data/copy';
 import { STUDIO_PRODUCTS, type StudioProduct } from '@/data/studio';
 import { BOT_FACTS, type BotFact } from '@/data/chatbot';
-import { HERO_SLIDES, CATALOG, NEW_ARRIVALS, INDUSTRIES, STEPS, HOME_FAQ, HOW_FAQ, PRINT_ROWS, BENEFITS, MATERIALS, type HeroSlide, type CatalogSection, type CatalogItem, type Industry, type OrderStep, type PrintRow, type Benefit, type Material } from '@/data/home';
+import { PRODUCT_TILES, type ProductTile, HERO_SLIDES, CATALOG, NEW_ARRIVALS, INDUSTRIES, STEPS, HOME_FAQ, HOW_FAQ, PRINT_ROWS, BENEFITS, MATERIALS, type HeroSlide, type CatalogSection, type CatalogItem, type Industry, type OrderStep, type PrintRow, type Benefit, type Material } from '@/data/home';
 import { rs } from './img';
 
 export type Faq = { q: string; a: string };
@@ -18,7 +18,7 @@ export type CompanyKey = (typeof COMPANY_KEYS)[number];
 export type Collections = {
   heroSlides: HeroSlide[]; printRows: PrintRow[]; benefits: Benefit[];
   catalog: CatalogSection[]; newArrivals: CatalogItem[]; industries: Industry[]; materials: Material[]; steps: OrderStep[];
-  homeFaqs: Faq[]; howFaqs: Faq[]; clients: Client[]; articles: Article[]; studioProducts: StudioProduct[]; botFacts: BotFact[];
+  homeFaqs: Faq[]; howFaqs: Faq[]; clients: Client[]; articles: Article[]; studioProducts: StudioProduct[]; botFacts: BotFact[]; productTiles: ProductTile[];
 };
 /** Client strip (owner, Dec 2026): drop retired clients, use the black logo files, keep the owner's order for known names. */
 function fixClients(list: Client[]): Client[] {
@@ -29,7 +29,7 @@ function fixClients(list: Client[]): Client[] {
     .map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map(x => x.c);
 }
 
-export const COLLECTION_KEYS: (keyof Collections)[] = ['heroSlides', 'printRows', 'benefits', 'catalog', 'newArrivals', 'industries', 'materials', 'steps', 'homeFaqs', 'howFaqs', 'clients', 'articles', 'studioProducts', 'botFacts'];
+export const COLLECTION_KEYS: (keyof Collections)[] = ['heroSlides', 'printRows', 'benefits', 'catalog', 'newArrivals', 'industries', 'materials', 'steps', 'homeFaqs', 'howFaqs', 'clients', 'articles', 'studioProducts', 'botFacts', 'productTiles'];
 export type SeoMap = Record<string, { title: string; description: string }>;
 
 /** What the owner has changed in the admin panel. Anything missing falls back to the built-in default. */
@@ -37,7 +37,7 @@ export type Overrides = { company?: Partial<Record<CompanyKey, string>>; copy?: 
 
 export const defaultCollections = (): Collections => ({
   heroSlides: HERO_SLIDES, printRows: PRINT_ROWS, benefits: BENEFITS, materials: MATERIALS, catalog: CATALOG, newArrivals: NEW_ARRIVALS, industries: INDUSTRIES, steps: STEPS,
-  homeFaqs: HOME_FAQ, howFaqs: HOW_FAQ, clients: CLIENTS, articles: defArticles, studioProducts: STUDIO_PRODUCTS, botFacts: BOT_FACTS,
+  homeFaqs: HOME_FAQ, howFaqs: HOW_FAQ, clients: CLIENTS, articles: defArticles, studioProducts: STUDIO_PRODUCTS, botFacts: BOT_FACTS, productTiles: PRODUCT_TILES,
 });
 export const defaultSeo = (): SeoMap => {
   const m: SeoMap = {};
@@ -113,7 +113,7 @@ export function buildSite(o: Overrides): Site {
     heroSlides: fixSlides(c.heroSlides ?? d.heroSlides), printRows: (c.printRows ?? d.printRows).map(r => (r.cover ? r : { ...r, ...pick(PRINT_ROWS.find(x => x.kicker === r.kicker), ['cover', 'coverPos', 'tagline']) })),
     benefits: c.benefits ?? d.benefits, materials: c.materials ?? d.materials, catalog: c.catalog ?? d.catalog, newArrivals: c.newArrivals ?? d.newArrivals,
     industries: c.industries ?? d.industries, steps: c.steps ?? d.steps, homeFaqs: c.homeFaqs ?? d.homeFaqs, howFaqs: c.howFaqs ?? d.howFaqs,
-    clients: fixClients(c.clients ?? d.clients), articles: c.articles ?? d.articles, studioProducts: c.studioProducts ?? d.studioProducts, botFacts: c.botFacts ?? d.botFacts,
+    clients: fixClients(c.clients ?? d.clients), articles: c.articles ?? d.articles, studioProducts: c.studioProducts ?? d.studioProducts, botFacts: c.botFacts ?? d.botFacts, productTiles: c.productTiles ?? d.productTiles,
     seoFor: key => {
       const s = seo[key.startsWith('article:') ? key : `page:${key}`] ?? { title: '', description: '' };
       return { title: s.title, description: s.description, ...(absolute.has(key) ? { absolute: true } : {}) };

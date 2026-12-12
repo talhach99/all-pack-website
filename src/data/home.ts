@@ -151,3 +151,18 @@ export const HOW_FAQ = [
   { q: 'Do you help with design?', a: 'Yes. If you do not have print-ready artwork, our team can place your logo and brand colors on the dieline for you.' },
   { q: 'Do you ship to my area?', a: 'Send us your delivery address with your specs and we will confirm shipping options, time and cost in your quote.' },
 ];
+
+/** Homepage product grid (owner pick A, Dec 2026, Printful-style): navy card + photo tiles with a label; each opens its Products section. */
+export type ProductTile = { name: string; image: string; link: string };
+export const PRODUCT_TILES: ProductTile[] = [
+  { name: 'Rigid gift boxes', image: '/photos/prod-gift-box-lid.webp', link: '/products#rigid' },
+  { name: 'Shipping boxes', image: '/photos/prod-shipping-box-open.webp', link: '/products#mailer' },
+  { name: 'Pharma cartons', image: '/photos/prod-pharma-vitamin-c-v2.webp', link: '/products#pharma' },
+  { name: 'Cosmetic boxes', image: '/photos/prod-cosmetic-gift-box.webp', link: '/products#rigid' },
+  { name: 'Food boxes', image: '/photos/prod-food-box.webp', link: '/products#food' },
+  { name: 'Pouches', image: '/photos/prod-pouches-trio.webp', link: '/products#pouches' },
+  { name: 'Labels and stickers', image: '/photos/prod-roll-labels.webp', link: '/products#labels' },
+  { name: 'Paper bags', image: '/photos/prod-paper-bags.webp', link: '/products#bags' },
+  { name: 'Stationery', image: '/photos/prod-notebook.webp', link: '/products#stationery' },
+  { name: 'DTF apparel', image: '/photos/prod-hoodie.webp', link: '/products#apparel' },
+];
