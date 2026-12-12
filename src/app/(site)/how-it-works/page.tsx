@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getSite, pageMeta } from '@/lib/site';
-import { ARTWORK, ORDERING } from '@/data/home';
+import { ORDERING } from '@/data/home';
 import { PhotoBanner, heroTitle } from '@/components/PageHero';
 import { FaqAccordion } from '@/components/FaqAccordion';
 
@@ -15,7 +15,7 @@ export default async function HowItWorksPage() {
     <main className="ap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
       <PhotoBanner image={t['hero.how.banner']} crumb="How it works" title={heroTitle(t, 'how')} lead={t['hero.how.lead']}>
-        <Link href="/contact" className="ap-btn ap-white">Get a quote</Link><a href="#artwork" className="ap-btn ap-ghost-light">Artwork guide</a>
+        <Link href="/contact" className="ap-btn ap-white">Get a quote</Link>
       </PhotoBanner>
 
       <section className="px-5 py-20 sm:py-24">
@@ -29,24 +29,6 @@ export default async function HowItWorksPage() {
                 <div><p className="mb-2.5 text-[13px] font-bold tracking-[.08em] text-[#8A93A8]">YOU GET</p><ul className="flex flex-col gap-2">{s.get.map(x => <li key={x} className="flex gap-2 text-[15px]"><span className="text-[#16A34A]">✓</span>{x}</li>)}</ul></div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="artwork" className="scroll-mt-24 bg-[#F7F7F5] px-5 py-20 sm:py-24">
-        <div className="ap-rv mx-auto grid max-w-[1200px] gap-5 lg:grid-cols-2">
-          <div className="flex flex-col gap-4 rounded-3xl bg-white p-8 sm:p-10">
-            <span className="ap-kicker">Sizing guide</span><h3 className="text-[30px]">How to measure your box</h3>
-            <svg viewBox="0 0 360 230" className="mx-auto w-full max-w-[420px]" role="img" aria-label="Box showing length, width and height">
-              <polygon points="80,90 240,90 290,55 130,55" fill="#F1EFEB" stroke="#0A208C" strokeWidth="2" /><polygon points="240,90 290,55 290,165 240,200" fill="#D5DBFA" stroke="#0A208C" strokeWidth="2" /><rect x="80" y="90" width="160" height="110" fill="#FFFFFF" stroke="#0A208C" strokeWidth="2" />
-              <text x="160" y="222" textAnchor="middle" fontSize="13" fontWeight="800" fill="#2B43F0">Length (L)</text><text x="298" y="78" fontSize="13" fontWeight="800" fill="#2B43F0">Width (W)</text><text x="72" y="150" textAnchor="end" fontSize="13" fontWeight="800" fill="#2B43F0">Height (H)</text>
-            </svg>
-            <ul className="flex flex-col gap-2.5 text-[15px] leading-[1.6] text-[#4A5060]"><li>• Measure the <b>inside</b> of the box in inches or millimeters: Length × Width × Height.</li><li>• Add a little space for inserts or padding.</li><li>• Not sure? Send us your product and we will size it for you.</li></ul>
-          </div>
-          <div className="flex flex-col gap-4 rounded-3xl bg-white p-8 sm:p-10">
-            <span className="ap-kicker">Artwork guide</span><h3 className="text-[30px]">Getting your files print-ready</h3>
-            <dl className="border-t border-[#E8E6E1]">{ARTWORK.map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-[#E8E6E1] py-3.5 text-[15px]"><dt className="text-[#5C6272]">{k}</dt><dd className="text-right font-bold">{v}</dd></div>)}</dl>
-            <Link href="/contact" className="ap-btn ap-dark self-start">Request dieline templates</Link>
           </div>
         </div>
       </section>
