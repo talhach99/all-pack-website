@@ -59,7 +59,11 @@ export const COPY: CopyField[] = [
   f('Homepage', 'home.faq.title', 'FAQ: heading', 'Questions, answered'),
   f('Homepage', 'home.cta.title', 'Closing section: heading', 'Let’s make your box.'),
   f('Homepage', 'home.cta.text', 'Closing section: text', 'Tell us about your product. We will come back with a structure, a proof and a price.', 'long'),
-  f('Homepage', 'home.cta.image', 'Closing section: picture', '/photos/hero-offset-md.webp', 'image'),
+  f('Homepage', 'home.cta.kicker', 'Closing section: small label above the heading', 'Bespoke packaging', 'text', 'Leave empty to hide it.'),
+  f('Homepage', 'home.cta.photo', 'Closing section: picture (shown on the right, fading into the navy)', '/photos/finish-foil-v2.webp', 'image', 'A dark, close-up picture works best. Leave empty for a plain navy banner.'),
+  f('Homepage', 'home.cta.step1', 'Closing section: step 1', 'Structure', 'text', 'The three steps under the buttons. Leave all three empty to hide the row.'),
+  f('Homepage', 'home.cta.step2', 'Closing section: step 2', 'Proof'),
+  f('Homepage', 'home.cta.step3', 'Closing section: step 3', 'Price'),
 
   f('Industries page', 'hero.industries.title', 'Banner heading', 'Packaging for every industry'),
   f('Industries page', 'hero.industries.accent', 'Banner heading: words in navy (shown after the heading)', 'we serve.'),
@@ -141,8 +145,8 @@ export const COPY: CopyField[] = [
 
   f('Footer and site', 'site.description', 'Business description (search engines)', 'ALL PACK makes custom printed packaging, labels and DTF apparel for brands that want premium packaging and print, from sample to full production.', 'long'),
   f('Footer and site', 'site.ogImage', 'Share picture (WhatsApp, Facebook, Google)', '/og-image.png', 'image', 'Shown when your site link is shared. Use a wide picture, about 1200 × 630.'),
-  f('Footer and site', 'site.logoDark', 'Logo (header and footer)', '/brand/allpack-logo.webp', 'image'),
-  f('Footer and site', 'site.logo', 'Logo on dark backgrounds (spare)', '/brand/allpack-logo-light.webp', 'image'),
+  f('Footer and site', 'site.logoDark', 'Logo (header)', '/brand/allpack-logo.webp', 'image'),
+  f('Footer and site', 'site.logo', 'Logo on dark backgrounds (footer)', '/brand/allpack-logo-light.webp', 'image'),
 
   f('Chatbot', 'chat.enabled', 'Show the chat assistant (yes or no)', 'yes', 'text', 'Write no to hide the assistant; the round WhatsApp button comes back instead.'),
   f('Chatbot', 'chat.label', 'Button text (bottom-right corner)', 'Ask ALL PACK'),

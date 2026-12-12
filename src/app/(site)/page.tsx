@@ -147,18 +147,26 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Closing CTA */}
+      {/* Closing CTA: navy banner, foil photo fading in from the right (owner picked sample D, Dec 2026) */}
       <section className="ap-stone px-4 py-16 sm:px-5 sm:py-24">
-        <div className="ap-rv mx-auto grid max-w-[1160px] overflow-hidden rounded-[28px] bg-[#0B0D12] text-white sm:rounded-[34px] lg:grid-cols-2">
-          <div className="flex flex-col justify-center gap-5 p-8 sm:p-14 lg:p-20">
-            <h2 className="text-[40px] leading-[1.02] !text-white sm:text-[40px]">{t['home.cta.title']}</h2>
-            <p className="max-w-[460px] text-[17px] leading-[1.6] text-[#B9BCC6] sm:text-[16px]">{t['home.cta.text']}</p>
-            <div className="mt-2 flex flex-wrap gap-3">
-              <Link href="/contact" className="ap-btn ap-white">Get a quote</Link>
+        <div className="ap-rv ap-cta relative mx-auto max-w-[1160px] overflow-hidden rounded-[28px] bg-[#0E1528] text-white sm:rounded-[34px]">
+          {t['home.cta.photo'] && <img src={t['home.cta.photo']} alt="Navy box with gold foil stamping by ALL PACK" width={1200} height={800} loading="lazy" className="ap-cta-img" />}
+          <div className="relative flex flex-col gap-5 px-7 pb-10 pt-[260px] sm:px-14 sm:pb-14 sm:pt-[340px] lg:min-h-[600px] lg:max-w-[640px] lg:justify-center lg:px-20 lg:py-20">
+            {t['home.cta.kicker'] && <span className="text-[12px] font-bold uppercase tracking-[.14em] text-[#D9B26A] sm:text-[13px]">{t['home.cta.kicker']}</span>}
+            <h2 className="max-w-[560px] text-[46px] leading-[.98] tracking-[-.035em] !text-white sm:text-[64px] lg:text-[76px]">{t['home.cta.title']}</h2>
+            <p className="max-w-[460px] text-[17px] leading-[1.6] text-[#C3C8D6] sm:text-[19px]">{t['home.cta.text']}</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href="/contact" className="ap-btn ap-white">Get a quote <span aria-hidden="true">&rarr;</span></Link>
               {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-btn ap-ghost-light">Chat on WhatsApp</a>}
             </div>
+            {[t['home.cta.step1'], t['home.cta.step2'], t['home.cta.step3']].some(Boolean) && (
+              <ol className="mt-6 flex flex-wrap gap-x-9 gap-y-2 border-t border-white/[.18] pt-6 text-[14px] text-[#C3C8D6]">
+                {[t['home.cta.step1'], t['home.cta.step2'], t['home.cta.step3']].filter(Boolean).map((step, i) => (
+                  <li key={i}><b className="mr-1.5 font-bold text-white">{String(i + 1).padStart(2, '0')}</b>{step}</li>
+                ))}
+              </ol>
+            )}
           </div>
-          {t['home.cta.image'] && <div className="relative h-[280px] sm:h-[380px] lg:h-auto"><img src={t['home.cta.image']} alt="ALL PACK printed packaging" width={900} height={620} loading="lazy" className="absolute inset-0 h-full w-full object-cover" /></div>}
         </div>
       </section>
     </main>

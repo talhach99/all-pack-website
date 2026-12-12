@@ -19,20 +19,20 @@ export async function Footer() {
     { name: 'LinkedIn', href: company.linkedin, icon: ICONS.linkedin },
   ].filter(s => /^https?:\/\//.test(s.href));
   return (
-    <footer className="ap border-t border-[#E6E3DD] bg-[#F7F7F5] pb-24 pt-12 sm:pb-8 sm:pt-16">
+    <footer className="ap bg-[#0A1433] pb-24 pt-12 text-white sm:pb-8 sm:pt-16">
       <div className="ap-wrap grid grid-cols-2 gap-x-6 gap-y-9 sm:gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
         <div className="col-span-2 flex flex-col gap-3 lg:col-span-1">
-          <img src={copy['site.logoDark']} alt={company.name} width={160} height={48} className="h-10 w-auto self-start" />
-          <p className="max-w-[270px] text-[14px] leading-[1.7] text-[#4A4D55]">{company.tagline}. Custom packaging, offset and DTF printing, from sample to full production.</p>
-          <div className="mt-1 flex flex-col items-start gap-1.5 text-[14px] text-[#4A4D55]">
+          <img src={copy['site.logo'] || copy['site.logoDark']} alt={company.name} width={160} height={48} loading="lazy" decoding="async" className="h-10 w-auto self-start" />
+          <p className="max-w-[270px] text-[14px] leading-[1.7] text-[#B8C0D9]">{company.tagline}. Custom packaging, offset and DTF printing, from sample to full production.</p>
+          <div className="mt-1 flex flex-col items-start gap-1.5 text-[14px] text-[#B8C0D9]">
             <a href={links.emailLink()} className="ap-ul">{company.email}</a>
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-ul">Chat on WhatsApp</a>}
           </div>
         </div>
         {COLS.map(c => (
           <div key={c.h} className="flex flex-col gap-2.5">
-            <span className="text-[14px] font-bold">{c.h}</span>
-            {c.links.map(([t, h]) => <Link key={t} href={h} className="ap-ul self-start text-[14px] text-[#4A4D55] hover:text-[#0B0D12]">{t}</Link>)}
+            <span className="text-[14px] font-bold text-white">{c.h}</span>
+            {c.links.map(([t, h]) => <Link key={t} href={h} className="ap-ul self-start text-[14px] text-[#B8C0D9] hover:text-white">{t}</Link>)}
           </div>
         ))}
       </div>
@@ -40,7 +40,7 @@ export async function Footer() {
         <div className="ap-wrap mt-10 flex justify-center gap-3" aria-label="ALL PACK on social media">
           {socials.map(s => (
             <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`ALL PACK on ${s.name}`} title={s.name}
-              className="grid h-11 w-11 place-items-center rounded-full border border-[#E2DFD8] bg-white text-[#0B0D12] transition-colors hover:border-[#0B0D12] hover:bg-[#0B0D12] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]">
+              className="grid h-11 w-11 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-white hover:bg-white hover:text-[#0A1433] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22C3EE]">
               <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d={s.icon} /></svg>
             </a>
           ))}
@@ -59,7 +59,7 @@ export async function Footer() {
           <span>Powered by <strong>GetServices.ai</strong></span>
         </a>
       </div>
-      <div className="ap-wrap mt-6 flex flex-wrap justify-between gap-3 border-t border-[#E6E3DD] pt-6 text-[13px] text-[#4A4D55]">
+      <div className="ap-wrap mt-6 flex flex-wrap justify-between gap-3 border-t border-white/[.12] pt-6 text-[13px] text-[#B8C0D9]">
         <span>© {new Date().getFullYear()} {company.name}. All rights reserved.</span>
         <span className="flex gap-4"><Link href="/privacy" className="ap-ul">Privacy</Link><Link href="/terms" className="ap-ul">Terms</Link><Link href="/shipping" className="ap-ul">Shipping</Link></span>
       </div>
