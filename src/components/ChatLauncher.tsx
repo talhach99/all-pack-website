@@ -29,21 +29,13 @@ export const ChatLauncher = forwardRef<HTMLButtonElement | null, Props>(function
   useImperativeHandle(ref, () => btn.current as HTMLButtonElement);
   const [pos, setPos] = useState<Pos>({ side: 'right', bottom: 24 });
   const [dragging, setDragging] = useState(false);
-  const [hint, setHint] = useState(false);
   const drag = useRef<{ id: number; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
   const justDragged = useRef(false);
 
-  // Restore the visitor's spot; introduce the button once per browser session.
+  // Restore the visitor's spot.
   useEffect(() => {
     const p = readPos();
     if (p) setPos({ side: p.side, bottom: Math.min(p.bottom, window.innerHeight - 96) });
-    let seen = false;
-    try { seen = sessionStorage.getItem('ap-chat-hint') === '1'; sessionStorage.setItem('ap-chat-hint', '1'); } catch { /* ignore */ }
-    if (!seen) {
-      const a = setTimeout(() => setHint(true), 2200);
-      const b = setTimeout(() => setHint(false), 7500);
-      return () => { clearTimeout(a); clearTimeout(b); };
-    }
   }, []);
   useEffect(() => { onSide?.(pos.side); }, [pos.side, onSide]);
 
@@ -65,7 +57,7 @@ export const ChatLauncher = forwardRef<HTMLButtonElement | null, Props>(function
     const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
     if (!d.moved) {
       if (Math.hypot(dx, dy) < DRAG_PX) return;
-      d.moved = true; setDragging(true); setHint(false);
+      d.moved = true; setDragging(true);
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
     }
     const el = e.currentTarget, w = el.offsetWidth;
@@ -102,10 +94,9 @@ export const ChatLauncher = forwardRef<HTMLButtonElement | null, Props>(function
   return (
     <button
       ref={btn} type="button"
-      onClick={() => { if (!justDragged.current) { setHint(false); onToggle(); } }}
+      onClick={() => { if (!justDragged.current) onToggle(); }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={finish} onPointerCancel={finish} onKeyDown={onKey}
       aria-expanded={open} aria-label={open ? 'Close chat' : `${label} (drag to move)`}
-      title={open ? 'Close chat' : `${label} · drag to move`}
       className={`chat-pill cl group fixed z-[58] h-[60px] w-[60px] touch-none select-none rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#22C3EE] sm:h-[66px] sm:w-[66px] ${dragging ? 'cl-drag' : ''} ${open ? 'cl-open' : ''}`}
       style={{ [pos.side]: GAP + (pos.side === 'right' ? 4 : 0), bottom: pos.bottom }}
     >
@@ -137,11 +128,6 @@ export const ChatLauncher = forwardRef<HTMLButtonElement | null, Props>(function
         </g>
         <g className="cl-x" stroke="#fff" strokeWidth="5" strokeLinecap="round"><path d="M38 38l24 24M62 38L38 62" /></g>
       </svg>
-      {!open && (
-        <span className={`cl-tip ${pos.side === 'left' ? 'cl-tip-r' : 'cl-tip-l'} ${hint ? 'cl-tip-on' : ''}`} aria-hidden="true">
-          <b>{label}</b><small>Drag me anywhere</small>
-        </span>
-      )}
     </button>
   );
 });
