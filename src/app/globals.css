@@ -297,7 +297,7 @@ html.menu-open .chat-pill { display: none; }
 .cl:active { cursor: grabbing; }
 .cl-drag { transform: scale(1.12) rotate(-4deg) !important; cursor: grabbing; filter: drop-shadow(0 22px 30px rgba(10,20,51,.4)); transition: transform .15s, filter .15s; }
 .cl-art { display: block; width: 100%; height: 100%; overflow: visible; }
-.cl-ring { position: absolute; inset: -5px; border-radius: 50%; border: 2px solid transparent; border-top-color: #22C3EE; border-left-color: #22C3EE; animation: clSpin 7s linear infinite; opacity: .9; }
+.cl-ring { position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; border-top-color: #22C3EE; border-left-color: #22C3EE; animation: clSpin 7s linear infinite; opacity: .9; }
 .cl-x { opacity: 0; transform: scale(.6) rotate(-45deg); transform-origin: 50px 50px; transition: opacity .2s, transform .3s cubic-bezier(.22,1,.36,1); }
 .cl-face { transform-origin: 50px 50px; transform: translate(-1px,-2px) scale(1.12); transition: opacity .2s, transform .3s cubic-bezier(.22,1,.36,1); }
 .cl-open .cl-face { opacity: 0; transform: scale(.7); }

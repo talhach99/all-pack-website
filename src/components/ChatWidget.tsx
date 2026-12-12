@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowUp, ChevronRight, Minus, RotateCcw, X } from 'lucide-react';
+import { ArrowUp, ChevronRight, MessageCircle, Minus, MoreVertical, RotateCcw, X } from 'lucide-react';
 import { matchInstant, smallTalk, type Instant } from '@/lib/chat-instant';
 import { ChatLauncher, type LauncherSide } from '@/components/ChatLauncher';
 
@@ -68,6 +68,7 @@ function Rich({ text }: { text: string }) {
 export function ChatWidget({ copy, wa, instant }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [side, setSide] = useState<LauncherSide>('right');
   // Other parts of the page (for example the homepage FAQ card) can open the chat.
   useEffect(() => { const o = () => setOpen(true); window.addEventListener('ap:open-chat', o); return () => window.removeEventListener('ap:open-chat', o); }, []);
@@ -179,21 +180,22 @@ export function ChatWidget({ copy, wa, instant }: Props) {
         role="dialog" aria-modal="false" aria-label={copy['chat.title']}
         className={`chat-panel fixed z-[60] flex flex-col overflow-hidden bg-white text-[#10142E] shadow-[0_24px_60px_-18px_rgba(15,23,42,.45)] ring-1 ring-black/5
           inset-x-0 bottom-0 h-[72dvh] max-h-[640px] rounded-t-[20px]
-          sm:inset-x-auto sm:bottom-[100px] ${side === 'left' ? 'sm:left-6 chat-panel-l' : 'sm:right-6'} sm:h-[min(640px,calc(100dvh-120px))] sm:w-[390px] sm:rounded-[20px]`}
+          sm:inset-x-auto sm:bottom-[92px] ${side === 'left' ? 'sm:left-6 chat-panel-l' : 'sm:right-6'} sm:h-[min(640px,calc(100dvh-120px))] sm:w-[390px] sm:rounded-[20px]`}
       >
-        <header className="flex items-center gap-3 bg-[#0A1433] px-4 py-3.5 text-white">
-          <LogoMark className="h-10 w-10 rounded-[12px]" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[16px] font-bold leading-tight text-white">{copy['chat.title']}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-[#9FB0D8]"><span className="h-[7px] w-[7px] flex-none rounded-full bg-[#2ED47A]" aria-hidden="true" />{copy['chat.subtitle']}</p>
-          </div>
-          {msgs.length > 0 && <button type="button" onClick={restart} aria-label="Start a new conversation" title="New conversation" className="grid h-9 w-9 place-items-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22C3EE]"><RotateCcw size={17} /></button>}
-          <button type="button" onClick={() => { setOpen(false); pillRef.current?.focus(); }} aria-label="Minimise chat" title="Minimise" className="grid h-9 w-9 place-items-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22C3EE]"><Minus size={20} /></button>
-          <button type="button" onClick={() => { setOpen(false); pillRef.current?.focus(); }} aria-label="Close chat" className="grid h-9 w-9 place-items-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22C3EE]"><X size={20} /></button>
+        <header className="relative flex items-center gap-2 bg-white px-3 pb-2 pt-3">
+          <button type="button" onClick={() => setMenu(m => !m)} aria-label="Chat options" aria-expanded={menu} className={iconBtn}><MoreVertical size={20} /></button>
+          {menu && <div className="absolute left-3 top-[52px] z-10 w-56 overflow-hidden rounded-xl border border-[#E8E6E1] bg-white py-1 text-[14px] shadow-[0_12px_30px_-12px_rgba(15,23,42,.35)]">
+            <button type="button" onClick={() => { setMenu(false); restart(); }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left font-medium text-[#0A1433] hover:bg-[#F7F7F5]"><RotateCcw size={16} />New conversation</button>
+            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => setMenu(false)} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 font-medium text-[#0A1433] hover:bg-[#F7F7F5]"><MessageCircle size={16} />Talk to a person on WhatsApp</a>}
+          </div>}
+          <Avatar className="h-9 w-9" />
+          <p className="min-w-0 flex-1 truncate pl-1 text-[17px] font-semibold text-[#0A1433]">{copy['chat.title']}</p>
+          <button type="button" onClick={() => { setOpen(false); pillRef.current?.focus(); }} aria-label="Minimise chat" title="Minimise" className={iconBtn}><Minus size={22} /></button>
+          <button type="button" onClick={() => { setOpen(false); pillRef.current?.focus(); }} aria-label="Close chat" className={iconBtn}><X size={22} /></button>
         </header>
 
-        <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain bg-[#FBFBFA] px-4 py-5" aria-live="polite">
-          <div className="flex flex-col gap-4">
+        <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain bg-white px-4 pb-5 pt-3" aria-live="polite">
+          <div className="flex flex-col gap-5">
             <Bubble><Rich text={copy['chat.greeting']} /></Bubble>
             {msgs.length === 0 && tiles.length > 0 && (
               <div className="grid grid-cols-2 gap-2 pl-[42px]">
@@ -207,7 +209,7 @@ export function ChatWidget({ copy, wa, instant }: Props) {
             )}
             {msgs.length === 0 && starters.length > 0 && <div className="pl-[42px]"><Chips items={starters} onPick={send} /></div>}
             {msgs.map((m, i) => m.role === 'user'
-              ? <p key={i} className="ml-auto max-w-[82%] whitespace-pre-wrap rounded-[22px] bg-[#0A1433] px-4 py-2.5 text-[15px] leading-relaxed text-white [overflow-wrap:anywhere]">{m.content}</p>
+              ? <p key={i} className="ml-auto max-w-[82%] whitespace-pre-wrap rounded-[24px] bg-[#0A1433] px-[18px] py-3 text-[15px] leading-relaxed text-white [overflow-wrap:anywhere]">{m.content}</p>
               : (
                 <div key={i} className="flex flex-col gap-2.5">
                   <Bubble><Rich text={m.content} />{m.streaming && <span className="chat-caret" aria-hidden="true" />}</Bubble>
@@ -220,12 +222,12 @@ export function ChatWidget({ copy, wa, instant }: Props) {
                   {i === lastBot && !busy && !m.streaming && m.lead !== 'form' && !!m.suggestions?.length && <div className="pl-[42px]"><Chips items={m.suggestions} onPick={send} /></div>}
                 </div>
               ))}
-            {busy && <div className="flex items-center gap-3 self-start" aria-label="Typing"><LogoMark className="h-[30px] w-[30px] rounded-[9px]" /><span className="flex items-center gap-1.5 py-2"><i className="chat-dot" /><i className="chat-dot [animation-delay:.15s]" /><i className="chat-dot [animation-delay:.3s]" /></span></div>}
+            {busy && <div className="flex items-center gap-3 self-start" aria-label="Typing"><Avatar className="h-8 w-8" /><span className="flex items-center gap-1.5 py-2"><i className="chat-dot" /><i className="chat-dot [animation-delay:.15s]" /><i className="chat-dot [animation-delay:.3s]" /></span></div>}
           </div>
         </div>
 
-        <form onSubmit={e => { e.preventDefault(); send(input); }} className="bg-[#FBFBFA] px-3 pb-2 pt-2.5">
-          <div className="flex items-end gap-2 rounded-[26px] border border-[#DCD9D2] bg-white py-1.5 pl-4 pr-1.5 transition-colors focus-within:border-[#0A1433] focus-within:ring-2 focus-within:ring-[#0A1433]/10">
+        <form onSubmit={e => { e.preventDefault(); send(input); }} className="bg-white px-3 pb-1.5 pt-2">
+          <div className="flex items-end gap-2 rounded-[28px] border border-[#D9D7D1] bg-white py-1.5 pl-5 pr-1.5 transition-[border-color,box-shadow] focus-within:border-[#0A1433] focus-within:shadow-[0_0_0_3px_rgba(10,20,51,.12)]">
           <label htmlFor="ap-chat-input" className="sr-only">Your message</label>
           <textarea
             id="ap-chat-input" ref={inputRef} rows={1} value={input} style={{ height: 40 }} maxLength={700} placeholder={copy['chat.placeholder']}
@@ -233,12 +235,11 @@ export function ChatWidget({ copy, wa, instant }: Props) {
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(input); } }}
             className="max-h-[120px] min-h-[40px] flex-1 resize-none bg-transparent py-[9px] text-[16px] leading-snug text-[#0A1433] outline-none placeholder:text-[#8A90A6] sm:text-[15px]"
           />
-          <button type="submit" disabled={busy || !input.trim()} aria-label="Send message" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0A1433] text-white transition-colors hover:bg-[#16224D] disabled:bg-[#C9CDD8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]"><ArrowUp size={19} strokeWidth={2.4} /></button>
+          <button type="submit" disabled={busy || !input.trim()} aria-label="Send message" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0A1433] text-white transition-colors hover:bg-[#16224D] disabled:bg-[#ECEBE8] disabled:text-[#9A9DAB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]"><ArrowUp size={19} strokeWidth={2.4} /></button>
           </div>
         </form>
-        <p className="bg-[#FBFBFA] px-4 pb-3 text-center text-[11.5px] text-[#8A90A6]">
- AI assistant
-          {wa && <> · <a href={wa} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0A1433] underline underline-offset-2">Talk to a person on WhatsApp</a></>}
+        <p className="bg-white px-4 pb-3 pt-1 text-center text-[13px] text-[#80859A]">
+          <a href="/privacy" className="hover:text-[#0A1433] hover:underline">Privacy</a>
         </p>
       </section>}
 
@@ -259,23 +260,27 @@ function Chips({ items, onPick }: { items: string[]; onPick: (s: string) => void
 function Bubble({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3 self-start">
-      <LogoMark className="mt-0.5 h-[30px] w-[30px] rounded-[9px]" />
+      <Avatar className="h-8 w-8" />
       <div className="min-w-0 pt-[3px] text-[15px] leading-[1.6] text-[#14182B] [overflow-wrap:anywhere]">{children}</div>
     </div>
   );
 }
 
-/** The ALL PACK app icon (same artwork as src/app/icon.svg). */
-function LogoMark({ className }: { className: string }) {
+/** Round avatar with the ALL PACK mark (Sparky-style shape, owner Dec 2026). */
+function Avatar({ className }: { className: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={`flex-none ${className}`} aria-hidden="true">
-      <rect width="64" height="64" rx="14" fill="#0B1F4D" />
-      <path fill="#fff" fillRule="evenodd" d="M32 10 52 44H12Zm0 19.5-5.6 9.5h11.2Z" />
-      <rect x="12" y="49" width="16" height="4" rx="2" fill="#22C3EE" />
-      <rect x="26" y="49" width="26" height="4" rx="2" fill="#5B74FF" />
-    </svg>
+    <span className={`grid flex-none place-items-center rounded-full border border-[#E8E6E1] bg-white ${className}`} aria-hidden="true">
+      <svg viewBox="8 6 48 50" className="h-[55%] w-[55%]">
+        <path fill="#0B1F4D" fillRule="evenodd" d="M32 10 52 44H12Zm0 19.5-5.6 9.5h11.2Z" />
+        <rect x="12" y="49" width="16" height="4" rx="2" fill="#22C3EE" />
+        <rect x="26" y="49" width="26" height="4" rx="2" fill="#2B43F0" />
+      </svg>
+    </span>
   );
 }
+
+const iconBtn = 'grid h-10 w-10 flex-none place-items-center rounded-full text-[#14182B] transition-colors hover:bg-[#F3F2EF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0]';
+
 
 const btnBase = 'inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]';
 const btnSolid = `${btnBase} bg-[#0A1433] text-white hover:bg-[#16224D]`;

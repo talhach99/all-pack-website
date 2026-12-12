@@ -97,7 +97,7 @@ export const ChatLauncher = forwardRef<HTMLButtonElement | null, Props>(function
       onClick={() => { if (!justDragged.current) onToggle(); }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={finish} onPointerCancel={finish} onKeyDown={onKey}
       aria-expanded={open} aria-label={open ? 'Close chat' : `${label} (drag to move)`}
-      className={`chat-pill cl group fixed z-[58] h-[60px] w-[60px] touch-none select-none rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#22C3EE] sm:h-[66px] sm:w-[66px] ${dragging ? 'cl-drag' : ''} ${open ? 'cl-open' : ''}`}
+      className={`chat-pill cl group fixed z-[58] h-[52px] w-[52px] touch-none select-none rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#22C3EE] sm:h-[56px] sm:w-[56px] ${dragging ? 'cl-drag' : ''} ${open ? 'cl-open' : ''}`}
       style={{ [pos.side]: GAP + (pos.side === 'right' ? 4 : 0), bottom: pos.bottom }}
     >
       <span className="cl-ring" aria-hidden="true" />
