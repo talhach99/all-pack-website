@@ -101,21 +101,24 @@ export default async function Home() {
 
       {/* Product grid (owner pick A, Dec 2026, Printful-style): navy card + photo tiles, each opening its Products section. Replaced the warehouse banner. */}
       {tiles.length > 0 && <section className="bg-white px-5 py-16 sm:py-24">
-        <div className="ap-rv mx-auto grid max-w-[1160px] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-          <div className="col-span-2 flex flex-col justify-between gap-7 rounded-[18px] bg-[#0A1433] p-7 text-white sm:p-10 lg:aspect-[2.035/1] lg:gap-4 lg:p-10">
+        <div className="ap-rv mx-auto flex max-w-[1160px] flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-4 lg:gap-5">
+          <div className="col-span-2 flex flex-col justify-between gap-5 rounded-[18px] bg-[#0A1433] p-6 text-white sm:gap-7 sm:p-10 lg:aspect-[2.035/1] lg:gap-4 lg:p-10">
             <div>
               <span className="text-[12px] font-bold uppercase tracking-[.16em] text-[#22C3EE]">{t['home.grid.kicker']}</span>
               <h2 className="mt-3 max-w-[480px] text-[26px] leading-[1.1] !text-white sm:text-[34px]">{t['home.grid.title']}</h2>
-              {t['home.grid.text'] && <p className="mt-3 max-w-[440px] text-[15px] leading-[1.55] text-[#B9C0D8] sm:text-[16px] lg:hidden">{t['home.grid.text']}</p>}
+              {t['home.grid.text'] && <p className="mt-3 max-w-[440px] text-[15px] leading-[1.55] text-[#B9C0D8] hidden sm:block sm:text-[16px] lg:hidden">{t['home.grid.text']}</p>}
             </div>
             <Link href="/products" className="ap-btn ap-white self-start">{t['home.grid.cta']} <span className="ap-go" aria-hidden="true">&rarr;</span></Link>
           </div>
+          {/* Phones and tablets: one swipeable row; computers: tiles join the 4-column grid (lg:contents) */}
+          <div className="ap-swipe -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 scroll-px-5 sm:gap-4 lg:contents">
           {tiles.map(x => (
-            <Link key={x.name + x.link} href={x.link || '/products'} className="group relative block aspect-square overflow-hidden rounded-[18px] bg-[#F5EFE4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A1433]">
-              <img {...rs(x.image, '(max-width: 1024px) 50vw, 290px')} alt={`ALL PACK ${x.name.toLowerCase()}`} width={600} height={600} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+            <Link key={x.name + x.link} href={x.link || '/products'} className="group relative block aspect-square w-[64vw] max-w-[300px] flex-none snap-start overflow-hidden rounded-[18px] bg-[#F5EFE4] sm:w-[38vw] lg:w-auto lg:max-w-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A1433]">
+              <img {...rs(x.image, '(max-width: 640px) 64vw, (max-width: 1024px) 38vw, 290px')} alt={`ALL PACK ${x.name.toLowerCase()}`} width={600} height={600} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
               <span className="absolute bottom-2.5 left-2.5 rounded-[10px] bg-white px-2.5 py-1.5 text-[13px] font-semibold text-[#0A1433] shadow-[0_1px_2px_rgba(10,20,51,.06)] sm:bottom-3.5 sm:left-3.5 sm:px-3.5 sm:py-2 sm:text-[15px]">{x.name}</span>
             </Link>
           ))}
+          </div>
         </div>
       </section>}
 
