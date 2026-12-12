@@ -93,11 +93,11 @@ export function Header({ logo, products, industries, feature, search }: Props) {
           {/* Products: picture menu */}
           {menu === 'products' && (
             <div className="ap-mega absolute left-1/2 top-[calc(100%+10px)] hidden w-[min(940px,calc(100vw-48px))] -translate-x-1/2 lg:block" onMouseEnter={() => show('products')} onMouseLeave={hide}>
-              <div className="grid grid-cols-[1fr_1fr_270px] gap-2 rounded-[22px] bg-white p-5 shadow-[0_30px_70px_-20px_rgba(10,20,51,.35)] ring-1 ring-[#0A1433]/5">
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_260px] gap-2 rounded-[22px] bg-white p-5 shadow-[0_30px_70px_-20px_rgba(10,20,51,.35)] ring-1 ring-[#0A1433]/5">
                 {[0, 1].map(col => (
-                  <div key={col} className="flex flex-col gap-1">
+                  <div key={col} className="flex min-w-0 flex-col gap-1">
                     {products.filter((_, k) => k % 2 === col).map(p => (
-                      <Link key={p.href} href={p.href} className="group flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-[#F4F3F0]">
+                      <Link key={p.href} href={p.href} className="group flex min-w-0 items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-[#F4F3F0]">
                         <span className="h-14 w-14 flex-none overflow-hidden rounded-xl bg-[#F4F3F0]">{p.img && <img src={p.img} alt="" width={112} height={112} loading="lazy" className="h-full w-full object-cover" />}</span>
                         <span className="min-w-0"><b className="block text-[14.5px] font-bold text-[#0A1433]">{p.title}</b><span className="block truncate text-[12.5px] text-[#6A6D76]">{p.text}</span></span>
                       </Link>
@@ -119,9 +119,9 @@ export function Header({ logo, products, industries, feature, search }: Props) {
           {/* Industries: picture list */}
           {menu === 'industries' && (
             <div className="ap-mega absolute left-1/2 top-[calc(100%+10px)] hidden w-[min(640px,calc(100vw-48px))] -translate-x-1/2 lg:block" onMouseEnter={() => show('industries')} onMouseLeave={hide}>
-              <div className="grid grid-cols-2 gap-1 rounded-[22px] bg-white p-4 shadow-[0_30px_70px_-20px_rgba(10,20,51,.35)] ring-1 ring-[#0A1433]/5">
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-1 rounded-[22px] bg-white p-4 shadow-[0_30px_70px_-20px_rgba(10,20,51,.35)] ring-1 ring-[#0A1433]/5">
                 {industries.map(p => (
-                  <Link key={p.href} href={p.href} className="flex items-center gap-3.5 rounded-2xl p-2.5 transition-colors hover:bg-[#F4F3F0]">
+                  <Link key={p.href} href={p.href} className="flex min-w-0 items-center gap-3.5 rounded-2xl p-2.5 transition-colors hover:bg-[#F4F3F0]">
                     <span className="h-12 w-12 flex-none overflow-hidden rounded-xl bg-[#F4F3F0]">{p.img && <img src={p.img} alt="" width={96} height={96} loading="lazy" className="h-full w-full object-cover" />}</span>
                     <span className="min-w-0"><b className="block text-[14px] font-bold text-[#0A1433]">{p.title}</b><span className="block truncate text-[12.5px] text-[#6A6D76]">{p.text}</span></span>
                   </Link>
