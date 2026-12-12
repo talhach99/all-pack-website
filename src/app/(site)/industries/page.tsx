@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { getSite, pageMeta } from '@/lib/site';
 import { heroTitle } from '@/components/PageHero';
 import type { CatalogItem } from '@/data/home';
+import { rs } from '@/lib/img';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('industries', '/industries'); }
 
@@ -22,7 +23,7 @@ export default async function IndustriesPage() {
     <main className="ap">
       {/* Banner */}
       <section className="relative overflow-hidden bg-[#0B0D12] px-5">
-        <img src={t['hero.industries.banner']} alt="" width={1600} height={700} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-45" />
+        <img {...rs(t['hero.industries.banner'], '100vw')} alt="" width={1600} height={700} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-45" />
         <div className="absolute inset-0 bg-gradient-to-r from-[rgba(11,13,18,.85)] via-[rgba(11,13,18,.55)] to-[rgba(11,13,18,.15)]" />
         <div className="relative mx-auto flex max-w-[1200px] flex-col gap-5 py-20 sm:py-28">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-[#C9CCD4]">
@@ -38,7 +39,7 @@ export default async function IndustriesPage() {
         <div className="mx-auto flex max-w-[1320px] snap-x gap-2 overflow-x-auto py-4 [scrollbar-width:none] lg:grid lg:grid-cols-6 lg:gap-2 lg:overflow-visible">
           {INDUSTRIES.map(i => (
             <a key={i.id} href={`#${i.id}`} className="group flex min-w-[220px] snap-start items-center gap-3 rounded-[14px] p-2 transition-colors hover:bg-[#F7F7F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0] lg:min-w-0">
-              <img src={i.src} alt="" width={64} height={64} className="h-[52px] w-[52px] flex-none rounded-[10px] object-cover" />
+              <img {...rs(i.src, '64px')} alt="" width={64} height={64} className="h-[52px] w-[52px] flex-none rounded-[10px] object-cover" />
               <span className="flex-1 text-[14.5px] font-bold leading-tight">{i.name.replace(/-/g, '\u2011')}</span>
               <svg viewBox="0 0 20 20" className="h-4 w-4 flex-none text-[#6B7180] transition-transform group-hover:translate-y-0.5" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </a>
@@ -54,7 +55,7 @@ export default async function IndustriesPage() {
           <section key={i.id} id={i.id} className={`scroll-mt-24 px-5 py-12 sm:py-20 ${k % 2 ? 'bg-white' : 'ap-stone'}`} aria-labelledby={`h-${i.id}`}>
             <div className="mx-auto max-w-[1200px]">
               <div className="ap-rv grid items-center gap-8 md:grid-cols-[.9fr_1.1fr] md:gap-14">
-                <div className="overflow-hidden rounded-[18px] bg-[#F3EEE4]"><img src={i.src} alt={`${i.name} packaging by ALL PACK`} width={720} height={540} loading="lazy" className={`aspect-[4/3] w-full ${i.fit === 'contain' ? 'object-contain p-6' : 'object-cover'}`} /></div>
+                <div className="overflow-hidden rounded-[18px] bg-[#F3EEE4]"><img {...rs(i.src, '(max-width: 1024px) 100vw, 560px')} alt={`${i.name} packaging by ALL PACK`} width={720} height={540} loading="lazy" className={`aspect-[4/3] w-full ${i.fit === 'contain' ? 'object-contain p-6' : 'object-cover'}`} /></div>
                 <div>
                   <span className="ap-kicker">{i.kicker}</span>
                   <h2 id={`h-${i.id}`} className="mt-3 text-[32px] leading-[1.06] sm:text-[40px]">{i.name}</h2>
@@ -77,7 +78,7 @@ export default async function IndustriesPage() {
                     <div className="ap-swipe -mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 scroll-px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-4">
                       {cards.slice(0, 4).map(({ item, section, title }) => (
                         <Link key={item.name} href={`/products#${section}`} className="ap-card group flex w-[64%] flex-none snap-start flex-col gap-2 rounded-[18px] border sm:w-auto border-[#E8E6E1] bg-white p-2.5 pb-3.5 transition-shadow hover:shadow-[0_10px_30px_rgba(16,24,40,.08)]">
-                          <div className="aspect-[4/3] overflow-hidden rounded-[12px] bg-[#F3EEE4]"><img src={item.src} alt={`ALL PACK ${item.name}`} width={480} height={360} loading="lazy" className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${item.fit === 'contain' ? 'object-contain p-3' : 'object-cover'}`} /></div>
+                          <div className="aspect-[4/3] overflow-hidden rounded-[12px] bg-[#F3EEE4]"><img {...rs(item.src, '(max-width: 640px) 50vw, 240px')} alt={`ALL PACK ${item.name}`} width={480} height={360} loading="lazy" className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${item.fit === 'contain' ? 'object-contain p-3' : 'object-cover'}`} /></div>
                           <span className="px-1 pt-1 text-[11px] font-bold uppercase tracking-[.08em] text-[#6B7180]">{title}</span>
                           <span className="px-1 text-[15px] font-bold leading-snug">{item.name}</span>
                         </Link>

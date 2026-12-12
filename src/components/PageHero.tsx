@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
+import { rs } from '@/lib/img';
 
 export type HeroImage = { src: string; alt: string; label?: string; cover?: boolean };
 
@@ -60,13 +61,13 @@ function Collage({ images }: { images: HeroImage[] }) {
   return (
     <div className="grid h-[300px] grid-cols-[1.15fr_1fr] gap-3 sm:h-[440px] sm:gap-4">
       <div className="ap-float relative overflow-hidden rounded-[22px] bg-white shadow-[0_30px_60px_-35px_rgba(60,45,20,.35)]">
-        <img src={a.src} alt={a.alt} width={640} height={800} fetchPriority="high" className={fit(a)} />
+        <img {...rs(a.src, '(max-width: 1024px) 70vw, 640px')} alt={a.alt} width={640} height={800} fetchPriority="high" className={fit(a)} />
         {a.label && <span className={chip}>{a.label}</span>}
       </div>
       <div className="grid h-full min-h-0 grid-rows-2 gap-3 pt-8 sm:gap-4 sm:pt-12">
         {[b, c].map((im, i) => (
           <div key={im.src} className="ap-float relative min-h-0 overflow-hidden rounded-[22px] bg-white shadow-[0_30px_60px_-35px_rgba(60,45,20,.35)]" style={{ animationDelay: `${(i + 1) * 1.2}s` }}>
-            <img src={im.src} alt={im.alt} width={640} height={480} loading="lazy" className={fit(im)} />
+            <img {...rs(im.src, '320px')} alt={im.alt} width={640} height={480} loading="lazy" className={fit(im)} />
             {im.label && <span className={chip}>{im.label}</span>}
           </div>
         ))}
@@ -95,7 +96,7 @@ export function PhotoBanner({ image, crumb, title, lead, children, stats }: {
 }) {
   return (
     <section className="ap relative overflow-hidden bg-[#0B0D12] px-5">
-      {image && <img src={image} alt="" width={1600} height={700} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-45" />}
+      {image && <img {...rs(image, '100vw')} alt="" width={1600} height={700} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-45" />}
       <div className="absolute inset-0 bg-gradient-to-r from-[rgba(11,13,18,.85)] via-[rgba(11,13,18,.55)] to-[rgba(11,13,18,.15)]" />
       <div className="relative mx-auto flex max-w-[1200px] flex-col gap-5 py-20 sm:py-28">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-[#C9CCD4]">

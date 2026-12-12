@@ -14,6 +14,7 @@ import { ChatMark } from '@/components/ChatLauncher';
 export function HeroSlider({ slides: HERO_SLIDES, seconds = 6 }: { slides: HeroSlide[]; seconds?: number }) {
   const [i, setI] = useState(0);
   const t = useRef<ReturnType<typeof setInterval> | null>(null);
+  const moved = useRef(false);
   const start = useCallback(() => { if (t.current) clearInterval(t.current); if (HERO_SLIDES.length < 2) return; t.current = setInterval(() => setI(v => (v + 1) % HERO_SLIDES.length), seconds * 1000); }, [HERO_SLIDES.length, seconds]);
   useEffect(() => {
     // Autoplay only while the tab is visible, so background tabs don't keep re-rendering.
@@ -22,6 +23,7 @@ export function HeroSlider({ slides: HERO_SLIDES, seconds = 6 }: { slides: HeroS
     start(); document.addEventListener('visibilitychange', onVis);
     return () => { stop(); document.removeEventListener('visibilitychange', onVis); };
   }, [start]);
+  if (i !== 0) moved.current = true;
   const s = HERO_SLIDES[i % HERO_SLIDES.length];
   const ink = s.ink || '#0A1433';
   const theme = {
@@ -31,14 +33,14 @@ export function HeroSlider({ slides: HERO_SLIDES, seconds = 6 }: { slides: HeroS
   return (
     <section aria-roledescription="carousel" aria-label="Highlights" className="ap-hero relative overflow-hidden" style={theme}>
       {/* picture */}
-      <div key={`i${i}`} className={`ap-heroimg ap-hero-media ${s.cutout ? 'ap-hero-cut' : 'ap-hero-fade'}`}>
-        <img src={s.image} srcSet={s.srcSet || undefined} sizes="(max-width: 1024px) 100vw, 62vw" alt={s.alt} width={1600} height={1000}
+      <div key={`i${i}`} className={`${i === 0 && !moved.current ? '' : 'ap-heroimg '}ap-hero-media ${s.cutout ? 'ap-hero-cut' : 'ap-hero-fade'}`}>
+        <img src={s.image} srcSet={s.srcSet || undefined} sizes="(max-width: 640px) 320px, (max-width: 1024px) 100vw, 62vw" alt={s.alt} width={1600} height={1000}
           fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async" style={s.pos ? { objectPosition: s.pos } : undefined} />
       </div>
       {/* text */}
       <div className="relative mx-auto max-w-[1160px] px-5 sm:px-8 xl:px-0">
         <div className="flex min-h-[400px] flex-col pb-8 pt-2 sm:min-h-[380px] sm:pb-10 lg:min-h-[560px] lg:justify-center lg:py-20">
-          <div key={`t${i}`} className="flex max-w-[560px] flex-col gap-5">
+          <div key={`t${i}`} className={`flex max-w-[560px] flex-col gap-5${i === 0 && !moved.current ? ' ap-still' : ''}`}>
             <span className="ap-rise text-[13px] font-bold uppercase tracking-[.14em]" style={{ color: 'var(--h-accent)' }}>{s.kicker}</span>
             <h1 className="ap-rise ap-d1 text-[40px] leading-[.98] tracking-[-.035em] sm:text-[54px] lg:text-[64px] xl:text-[72px]" style={{ color: 'var(--h-ink)' }}>{s.title}</h1>
             <p className="ap-rise ap-d2 max-w-[470px] text-[16px] leading-[1.6] sm:text-[18px]" style={{ color: 'var(--h-muted)' }}>{s.text}</p>

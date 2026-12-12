@@ -7,6 +7,7 @@ import { COPY_DEFAULTS } from '@/data/copy';
 import { STUDIO_PRODUCTS, type StudioProduct } from '@/data/studio';
 import { BOT_FACTS, type BotFact } from '@/data/chatbot';
 import { HERO_SLIDES, CATALOG, NEW_ARRIVALS, INDUSTRIES, STEPS, HOME_FAQ, HOW_FAQ, PRINT_ROWS, BENEFITS, MATERIALS, type HeroSlide, type CatalogSection, type CatalogItem, type Industry, type OrderStep, type PrintRow, type Benefit, type Material } from '@/data/home';
+import { rs } from './img';
 
 export type Faq = { q: string; a: string };
 
@@ -68,7 +69,7 @@ const OLD_SLIDE = /\/photos\/hero[23](-md|-sm)?\.webp/;
 function fixSlides(list: HeroSlide[]): HeroSlide[] {
   // Dec 2026: the cosmetic slide photo was extended to the hero frame's shape (v3), so the whole picture shows.
   list = list.map(sl => (sl.image === '/photos/hero-cosmetic-v2.webp' ? { ...sl, image: '/photos/hero-cosmetic-v3.webp' } : sl));
-  return list.map(sl => ({ ...sl, srcSet: HERO_SLIDES.find(h => h.image === sl.image)?.srcSet ?? '', bg: sl.bg || '#F7F7F5', ink: sl.ink || '#0A1433', muted: sl.muted || '#4A4D55', accent: sl.accent || '#2B43F0', button: sl.button || '#0A1433', buttonInk: sl.buttonInk || '#FFFFFF', tab: sl.tab || sl.kicker }));
+  return list.map(sl => ({ ...sl, srcSet: rs(sl.image, '').srcSet || HERO_SLIDES.find(h => h.image === sl.image)?.srcSet || '', bg: sl.bg || '#F7F7F5', ink: sl.ink || '#0A1433', muted: sl.muted || '#4A4D55', accent: sl.accent || '#2B43F0', button: sl.button || '#0A1433', buttonInk: sl.buttonInk || '#FFFFFF', tab: sl.tab || sl.kicker }));
 }
 
 /** Copy only the named fields that exist on `src` (used to give older saved items the new photo-card fields). */

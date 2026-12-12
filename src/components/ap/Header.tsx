@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react';
+import { rs } from '@/lib/img';
 
 export const NAV = [
   { text: 'Home', href: '/' },
@@ -98,14 +99,14 @@ export function Header({ logo, products, industries, feature, search }: Props) {
                   <div key={col} className="flex min-w-0 flex-col gap-1">
                     {products.filter((_, k) => k % 2 === col).map(p => (
                       <Link key={p.href} href={p.href} className="group flex min-w-0 items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-[#F4F3F0]">
-                        <span className="h-14 w-14 flex-none overflow-hidden rounded-xl bg-[#F4F3F0]">{p.img && <img src={p.img} alt="" width={112} height={112} loading="lazy" className="h-full w-full object-cover" />}</span>
+                        <span className="h-14 w-14 flex-none overflow-hidden rounded-xl bg-[#F4F3F0]">{p.img && <img {...rs(p.img, '112px')} alt="" width={112} height={112} loading="lazy" className="h-full w-full object-cover" />}</span>
                         <span className="min-w-0"><b className="block text-[14.5px] font-bold text-[#0A1433]">{p.title}</b><span className="block truncate text-[12.5px] text-[#6A6D76]">{p.text}</span></span>
                       </Link>
                     ))}
                   </div>
                 ))}
                 <Link href={feature.href} className="group relative row-span-1 flex min-h-[250px] flex-col justify-end overflow-hidden rounded-2xl bg-[#0A1433] p-5 text-white">
-                  {feature.img && <img src={feature.img} alt="" width={540} height={500} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105" />}
+                  {feature.img && <img {...rs(feature.img, '540px')} alt="" width={540} height={500} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105" />}
                   <span className="ap-mega-shade absolute inset-0" aria-hidden="true" />
                   <span className="relative text-[17px] font-bold leading-snug">{feature.title}</span>
                   <span className="relative mt-1.5 text-[13px] leading-relaxed text-[#C3CAE0]">{feature.text}</span>
@@ -122,7 +123,7 @@ export function Header({ logo, products, industries, feature, search }: Props) {
               <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-1 rounded-[22px] bg-white p-4 shadow-[0_30px_70px_-20px_rgba(10,20,51,.35)] ring-1 ring-[#0A1433]/5">
                 {industries.map(p => (
                   <Link key={p.href} href={p.href} className="flex min-w-0 items-center gap-3.5 rounded-2xl p-2.5 transition-colors hover:bg-[#F4F3F0]">
-                    <span className="h-12 w-12 flex-none overflow-hidden rounded-xl bg-[#F4F3F0]">{p.img && <img src={p.img} alt="" width={96} height={96} loading="lazy" className="h-full w-full object-cover" />}</span>
+                    <span className="h-12 w-12 flex-none overflow-hidden rounded-xl bg-[#F4F3F0]">{p.img && <img {...rs(p.img, '112px')} alt="" width={96} height={96} loading="lazy" className="h-full w-full object-cover" />}</span>
                     <span className="min-w-0"><b className="block text-[14px] font-bold text-[#0A1433]">{p.title}</b><span className="block truncate text-[12.5px] text-[#6A6D76]">{p.text}</span></span>
                   </Link>
                 ))}
@@ -143,7 +144,7 @@ export function Header({ logo, products, industries, feature, search }: Props) {
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {products.map(p => (
                   <Link key={p.href} href={p.href} className="flex items-center gap-2.5 rounded-xl border border-[#EDEBE6] p-2 text-[13px] font-semibold text-[#0A1433]">
-                    <span className="h-9 w-9 flex-none overflow-hidden rounded-lg bg-[#F4F3F0]">{p.img && <img src={p.img} alt="" width={72} height={72} loading="lazy" className="h-full w-full object-cover" />}</span>
+                    <span className="h-9 w-9 flex-none overflow-hidden rounded-lg bg-[#F4F3F0]">{p.img && <img {...rs(p.img, '112px')} alt="" width={72} height={72} loading="lazy" className="h-full w-full object-cover" />}</span>
                     <span className="leading-tight">{p.title}</span>
                   </Link>
                 ))}

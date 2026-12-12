@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { CatalogItem } from '@/data/home';
+import { rs } from '@/lib/img';
 
 /** "New arrivals" carousel, four products per page. */
 export function Arrivals({ items }: { items: CatalogItem[] }) {
@@ -23,7 +24,7 @@ export function Arrivals({ items }: { items: CatalogItem[] }) {
         {items.map(it => (
           <Link key={'m' + it.name} href={`/contact?product=${encodeURIComponent(it.name)}`} className="flex w-[58%] flex-none snap-start flex-col gap-2">
             <div className="aspect-[4/3] overflow-hidden rounded-[18px] border border-[#E8E6E1] bg-white">
-              <img src={it.src} alt={`ALL PACK ${it.name}`} width={480} height={360} loading="lazy" className={`ap-img h-full w-full ${it.fit === 'contain' ? 'object-contain p-4' : 'object-cover'}`} />
+              <img {...rs(it.src, '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px')} alt={`ALL PACK ${it.name}`} width={480} height={360} loading="lazy" className={`ap-img h-full w-full ${it.fit === 'contain' ? 'object-contain p-4' : 'object-cover'}`} />
             </div>
             <span className="px-1 text-[14px] font-bold leading-snug">{it.name}</span>
           </Link>
@@ -34,7 +35,7 @@ export function Arrivals({ items }: { items: CatalogItem[] }) {
           <Link key={pg + it.name} href={`/contact?product=${encodeURIComponent(it.name)}`} className="ap-card ap-rise flex flex-col gap-2">
             <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] border border-[#E8E6E1] bg-white">
               <span className="absolute left-3 top-3 z-[1] rounded-full bg-[#22C3EE] px-2.5 py-1 text-[11px] font-bold text-[#0A208C]">NEW</span>
-              <img src={it.src} alt={`ALL PACK ${it.name}`} width={480} height={360} loading="lazy" className={`ap-img h-full w-full ${it.fit === 'contain' ? 'object-contain p-4' : 'object-cover'}`} />
+              <img {...rs(it.src, '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px')} alt={`ALL PACK ${it.name}`} width={480} height={360} loading="lazy" className={`ap-img h-full w-full ${it.fit === 'contain' ? 'object-contain p-4' : 'object-cover'}`} />
             </div>
             <span className="px-1 pt-1 text-[15px] font-bold">{it.name}</span>
           </Link>

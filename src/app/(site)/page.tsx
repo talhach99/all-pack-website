@@ -6,6 +6,7 @@ import { getSite, pageMeta } from '@/lib/site';
 import { logoHeight } from '@/lib/company';
 import { HeroSlider, AskButton } from '@/components/ap/HomeClient';
 import { FaqAccordion } from '@/components/FaqAccordion';
+import { rs } from '@/lib/img';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('home', '/'); }
 
@@ -17,7 +18,7 @@ export default async function Home() {
   const logos = clients.filter(c => c.logo);
   const showClients = t['clients.visible']?.trim().toLowerCase() !== 'no' && logos.length > 0;
   const wa = links.whatsappLink();
-  if (HERO_SLIDES[0]) preload(HERO_SLIDES[0].image, { as: 'image', fetchPriority: 'high', ...(HERO_SLIDES[0].srcSet ? { imageSrcSet: HERO_SLIDES[0].srcSet, imageSizes: '(max-width: 1024px) 100vw, 62vw' } : {}) });
+  if (HERO_SLIDES[0]) preload(HERO_SLIDES[0].image, { as: 'image', fetchPriority: 'high', ...(HERO_SLIDES[0].srcSet ? { imageSrcSet: HERO_SLIDES[0].srcSet, imageSizes: '(max-width: 640px) 320px, (max-width: 1024px) 100vw, 62vw' } : {}) });
   return (
     <main className="ap">
       {HERO_SLIDES.length > 0 && <HeroSlider slides={HERO_SLIDES} seconds={heroSeconds} />}
@@ -26,8 +27,7 @@ export default async function Home() {
       {showClients && <section aria-label="Our clients" className="border-b border-[#E8E6E1] bg-white">
         <div className="mx-auto flex max-w-[1440px] flex-col items-stretch gap-5 py-8 sm:flex-row sm:items-center sm:gap-0 sm:py-12">
           <div className="shrink-0 px-5 text-center sm:w-[290px] sm:border-r sm:border-[#0A1433] sm:py-5 sm:pl-10 sm:pr-8 sm:text-left">
-            <p className="text-[20px] font-bold leading-tight tracking-[-0.02em] text-[#0A1433] sm:text-[28px]">{t['home.clients.big'].replace('{n}', String(logos.length))}</p>
-            <p className="mt-1 text-[13px] leading-snug text-[#5C6272] sm:text-[14px]">{t['home.clients.small']}</p>
+            <p className="mx-auto max-w-[300px] text-[17px] font-bold leading-snug tracking-[-0.01em] text-[#0A1433] sm:mx-0 sm:max-w-none sm:text-[21px]">{t['home.clients.big']}</p>
           </div>
           <div className="ap-loopwrap ap-fade min-w-0 flex-1 overflow-hidden">
             <div className="ap-loop items-center gap-12 pl-12 sm:gap-[72px] sm:pl-16" style={{ animationDuration: `${Math.max(30, logos.length * 5)}s` }}>
@@ -61,7 +61,7 @@ export default async function Home() {
               const cover = r.cover || r.cards.find(c => c.src)?.src;
               return (
                 <Link key={`${r.kicker}-${k}`} href={r.href || '/products'} className="group relative flex h-[440px] w-[78%] flex-none snap-start flex-col justify-end overflow-hidden rounded-[26px] bg-[#0A1433] p-6 sm:w-auto lg:h-[500px]">
-                  {cover && <img src={cover} alt={r.title} width={600} height={800} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" style={r.coverPos ? { objectPosition: r.coverPos } : undefined} />}
+                  {cover && <img {...rs(cover, '(max-width: 640px) 72vw, (max-width: 1024px) 50vw, 290px')} alt={r.title} width={600} height={800} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" style={r.coverPos ? { objectPosition: r.coverPos } : undefined} />}
                   <span className="ap-card-shade absolute inset-0" aria-hidden="true" />
                   <span className="relative text-[12px] font-bold uppercase tracking-[.12em] text-white/85">{r.kicker}</span>
                   <span className="relative mt-2 text-[24px] font-bold leading-[1.12] tracking-[-.02em] text-white">{r.tagline || r.title}</span>
@@ -76,7 +76,7 @@ export default async function Home() {
       {/* Why brands choose us: the one navy band on the page */}
       <section className="bg-[#0A1433] px-5 py-20 text-white sm:py-28">
         <div className="ap-rv mx-auto grid max-w-[1160px] items-center gap-10 lg:grid-cols-2 lg:gap-[72px]">
-          {t['home.why.image'] && <div className="overflow-hidden rounded-[28px]"><img src={t['home.why.image']} alt="ALL PACK box with gold foil stamping" width={1200} height={800} loading="lazy" className="aspect-[4/3] h-full w-full object-cover lg:aspect-[1/1.05]" /></div>}
+          {t['home.why.image'] && <div className="overflow-hidden rounded-[28px]"><img {...rs(t['home.why.image'], '(max-width: 1024px) 100vw, 50vw')} alt="ALL PACK box with gold foil stamping" width={1200} height={800} loading="lazy" className="aspect-[4/3] h-full w-full object-cover lg:aspect-[1/1.05]" /></div>}
           <div>
             <span className="text-[13px] font-bold uppercase tracking-[.14em] text-[#22C3EE]">{t['home.why.kicker']}</span>
             <h2 className="mt-3 text-[32px] leading-[1.06] !text-white sm:text-[44px]">{t['home.why.heading']}</h2>
@@ -96,7 +96,7 @@ export default async function Home() {
       {/* Warehouse banner: from sample to scale */}
       {t['home.scale.title'] && (
         <section className="relative overflow-hidden bg-white lg:px-5">
-          <img src={t['home.scale.image']} alt="ALL PACK warehouse with packed orders ready to ship" width={1600} height={1067} loading="lazy" className="h-[240px] w-full object-cover sm:h-[340px] lg:absolute lg:inset-0 lg:h-full" />
+          <img {...rs(t['home.scale.image'], '(max-width: 1024px) 100vw, 60vw')} alt="ALL PACK warehouse with packed orders ready to ship" width={1600} height={1067} loading="lazy" className="h-[240px] w-full object-cover sm:h-[340px] lg:absolute lg:inset-0 lg:h-full" />
           <div className="absolute inset-0 hidden lg:block lg:bg-[linear-gradient(90deg,#fff_0,rgba(255,255,255,.96)_44%,rgba(255,255,255,.6)_62%,rgba(255,255,255,0)_82%)]" />
           <div className="ap-rv relative mx-auto flex max-w-[1160px] flex-col gap-5 px-5 py-14 sm:py-20 lg:px-0 lg:py-24 lg:min-h-[560px] lg:justify-center">
             <span className="text-[13px] font-bold uppercase tracking-[.14em] text-[#2B43F0]">{t['home.scale.kicker']}</span>
@@ -156,7 +156,7 @@ export default async function Home() {
       {/* Closing CTA: navy banner, foil photo fading in from the right (owner picked sample D, Dec 2026) */}
       <section className="ap-stone px-4 py-16 sm:px-5 sm:py-24">
         <div className="ap-rv ap-cta relative mx-auto max-w-[1160px] overflow-hidden rounded-[28px] bg-[#0E1528] text-white sm:rounded-[34px]">
-          {t['home.cta.photo'] && <img src={t['home.cta.photo']} alt="ALL PACK navy, black and cream rigid gift boxes with gold foil logos" width={1200} height={800} loading="lazy" className="ap-cta-img" />}
+          {t['home.cta.photo'] && <img {...rs(t['home.cta.photo'], '(max-width: 640px) 320px, (max-width: 1024px) 100vw, 55vw')} alt="ALL PACK navy, black and cream rigid gift boxes with gold foil logos" width={1200} height={800} loading="lazy" className="ap-cta-img" />}
           <div className="relative flex flex-col gap-5 px-7 pb-10 pt-[260px] sm:px-14 sm:pb-14 sm:pt-[340px] lg:min-h-[600px] lg:max-w-[640px] lg:justify-center lg:px-20 lg:py-20">
             {t['home.cta.kicker'] && <span className="text-[12px] font-bold uppercase tracking-[.14em] text-[#D9B26A] sm:text-[13px]">{t['home.cta.kicker']}</span>}
             <h2 className="max-w-[560px] text-[46px] leading-[.98] tracking-[-.035em] !text-white sm:text-[64px] lg:text-[76px]">{t['home.cta.title']}</h2>

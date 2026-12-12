@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getSite, pageMeta } from '@/lib/site';
 import { PhotoBanner, heroTitle } from '@/components/PageHero';
+import { rs } from '@/lib/img';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('about', '/about'); }
 
@@ -22,7 +23,7 @@ export default async function AboutPage() {
 
       <section className="px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap items-center gap-14">
-          <div className="h-[460px] flex-[1_1_440px] overflow-hidden rounded-[28px]"><img src={t['about.story.image']} alt="ALL PACK printed products in a studio" width={1200} height={800} className="h-full w-full object-cover" /></div>
+          <div className="h-[460px] flex-[1_1_440px] overflow-hidden rounded-[28px]"><img {...rs(t['about.story.image'], '(max-width: 1024px) 100vw, 600px')} alt="ALL PACK printed products in a studio" width={1200} height={800} className="h-full w-full object-cover" /></div>
           <div className="flex flex-[1_1_440px] flex-col gap-4">
             <span className="ap-kicker">Our story</span>
             <h2 className="text-[32px] leading-[1.05] sm:text-[40px]">{t['about.story.title']}</h2>

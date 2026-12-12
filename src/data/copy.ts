@@ -13,8 +13,7 @@ export const COPY: CopyField[] = [
 
   f('Homepage', 'home.hero.seconds', 'Slides: seconds before the next slide', '6', 'text', 'A number from 2 to 60. Slide order, pictures and text are in the Homepage slides tab.'),
   f('Homepage', 'clients.visible', 'Show client logos on the website (yes or no)', 'yes', 'text', 'Write no to hide the client logos on the homepage and About page (the chat assistant then stops naming clients too).'),
-  f('Homepage', 'home.clients.big', 'Client logos: big line on the left (write {n} for the number of logos)', '25+ years', 'text', 'Write {n} where the number of client logos should appear.'),
-  f('Homepage', 'home.clients.small', 'Client logos: small line under it', 'trusted by brands in pharma, food and healthcare'),
+  f('Homepage', 'home.clients.big', 'Client logos: line on the left', 'Trusted by brands in pharma, food and healthcare'),
   f('Homepage', 'home.print.kicker', 'What we make: small label', 'What we make'),
   f('Homepage', 'home.print.title', 'What we make: heading', 'Everything your brand needs, printed by one team.'),
   f('Homepage', 'home.trust.1.title', 'Trust line: item 1 title', 'Trusted for 25+ years'),

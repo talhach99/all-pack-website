@@ -5,6 +5,7 @@ import { SlideRow } from '@/components/ap/SlideRow';
 import { getSite, pageMeta } from '@/lib/site';
 import { type CatalogItem } from '@/data/home';
 import { Arrivals } from '@/components/ap/Arrivals';
+import { rs } from '@/lib/img';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('products', '/products'); }
 
@@ -13,7 +14,7 @@ function Thumb({ item, eager }: { item: CatalogItem; eager?: boolean }) {
   const contain = item.fit === 'contain';
   return (
     <div className={`aspect-[4/3] overflow-hidden rounded-[20px] border border-[#E8E6E1] bg-white`}>
-      <img src={item.src} alt={`ALL PACK ${item.name}`} width={480} height={360} loading={eager ? 'eager' : 'lazy'} className={`ap-img h-full w-full ${contain ? 'object-contain p-4' : 'object-cover'}`} />
+      <img {...rs(item.src, '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px')} alt={`ALL PACK ${item.name}`} width={480} height={360} loading={eager ? 'eager' : 'lazy'} className={`ap-img h-full w-full ${contain ? 'object-contain p-4' : 'object-cover'}`} />
     </div>
   );
 }
@@ -54,7 +55,7 @@ export default async function ProductsPage() {
             <section key={s.id} id={s.id} className="mt-14 scroll-mt-24 sm:mt-24 sm:scroll-mt-28" aria-labelledby={`h-${s.id}`}>
               {s.banner ? (
                 <div className="ap-rv relative mb-7 h-[240px] overflow-hidden rounded-3xl">
-                  <img src={s.banner} alt="" width={1400} height={480} loading="lazy" className="h-full w-full object-cover" />
+                  <img {...rs(s.banner, '100vw')} alt="" width={1400} height={480} loading="lazy" className="h-full w-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-r from-[rgba(7,11,31,.72)] to-transparent" />
                   <div className="absolute bottom-8 left-9 max-w-[420px] text-white"><h2 id={`h-${s.id}`} className="text-[32px] !text-white">{s.title}</h2><p className="mt-1.5 text-[15px] text-[#DDE3F5]">{s.desc}</p></div>
                 </div>

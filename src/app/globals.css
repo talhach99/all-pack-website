@@ -239,8 +239,8 @@ html.menu-open .wa-float { display: none; }
 @keyframes ap-pulse { 0% { box-shadow: 0 0 0 0 rgba(127,140,255,.55); } 100% { box-shadow: 0 0 0 22px rgba(127,140,255,0); } } .ap-pulse { animation: ap-pulse 2s ease-out infinite; }
 /* Reveal: rises in once when it enters the screen (ScrollReveal.tsx adds .ap-in). Not tied to scroll frames. */
 @media (prefers-reduced-motion: no-preference) {
-  html.rv-js .ap-rv:not(.ap-in) { opacity: 0; transform: translate3d(0, 24px, 0); }
-  html.rv-js .ap-rv.ap-in { animation: ap-rise .8s cubic-bezier(.16,.84,.3,1) backwards; }
+  html.rv-js .ap-rv:not(.ap-in) { opacity: 0; transform: translate3d(0, 12px, 0); }
+  html.rv-js .ap-rv.ap-in { animation: ap-rv .4s cubic-bezier(.2,.8,.3,1) backwards; }
 }
 @media (prefers-reduced-motion: reduce) { .ap *, .ap { animation: none !important; transition: none !important; } }
 
@@ -374,3 +374,7 @@ html.menu-open .chat-pill { display: none; }
 /* Client strip (owner, Dec 2026): black logos sized by area; a little smaller on phones */
 .ap-client { height: calc(var(--h) * .78); }
 @media (min-width: 640px) { .ap-client { height: var(--h); } }
+
+/* Speed (owner, Dec 2026): quick, short reveal; first hero slide shows instantly with no entrance animation */
+@keyframes ap-rv { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+.ap-still .ap-rise { animation: none; }
