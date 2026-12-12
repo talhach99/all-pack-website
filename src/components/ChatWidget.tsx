@@ -68,6 +68,8 @@ export function ChatWidget({ copy, wa, instant }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [side, setSide] = useState<LauncherSide>('right');
+  // Other parts of the page (for example the homepage FAQ card) can open the chat.
+  useEffect(() => { const o = () => setOpen(true); window.addEventListener('ap:open-chat', o); return () => window.removeEventListener('ap:open-chat', o); }, []);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [session, setSession] = useState('');
   const [input, setInput] = useState('');

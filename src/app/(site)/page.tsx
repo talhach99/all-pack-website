@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { preload } from 'react-dom';
 import { getSite, pageMeta } from '@/lib/site';
-import { HeroSlider, CapabilityTabs } from '@/components/ap/HomeClient';
+import { HeroSlider, AskButton } from '@/components/ap/HomeClient';
 import { FaqAccordion } from '@/components/FaqAccordion';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('home', '/'); }
@@ -36,60 +36,65 @@ export default async function Home() {
         </div>
       </section>}
 
-      {/* Trust panel */}
-      <section className="bg-white px-5 py-16 sm:py-20">
-        <div className="ap-rv mx-auto grid max-w-[1160px] gap-6 rounded-[20px] bg-[#F7F7F5] px-5 py-7 sm:grid-cols-3 sm:gap-6 sm:px-10 sm:py-14">
-          {(['1', '2', '3'] as const).map(n => (
-            <div key={n} className="grid grid-cols-[44px_1fr] items-start gap-x-4 text-left sm:flex sm:flex-col sm:items-center sm:text-center">
-              <TrustIcon n={n} />
-              <h3 className="text-[17px] !font-bold !tracking-[-.01em] sm:mt-5 sm:text-[18px]">{t[`home.trust.${n}.title`]}</h3>
-              <p className="col-start-2 mt-1 max-w-[300px] text-[14px] leading-[1.55] text-[#4A4D55] sm:mt-2 sm:text-[15px]">{t[`home.trust.${n}.text`]}</p>
-            </div>
+      {/* Trust line: four items in one slim row (owner picked homepage B2, Dec 2026) */}
+      <section className="border-b border-[#ECEAE5] bg-white px-5">
+        <ul className="mx-auto grid max-w-[1160px] grid-cols-2 gap-x-4 gap-y-6 py-7 lg:grid-cols-4 lg:gap-0 lg:py-8">
+          {(['1', '2', '3', '4'] as const).filter(n => t[`home.trust.${n}.title`]).map((n, k) => (
+            <li key={n} className={`flex items-center gap-3.5 ${k ? 'lg:border-l lg:border-[#ECEAE5] lg:pl-6' : ''}`}>
+              <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-[#F2F4FE]"><TrustIcon n={n} /></span>
+              <span className="min-w-0"><b className="block text-[15px] font-bold leading-snug text-[#0A1433]">{t[`home.trust.${n}.title`]}</b><span className="line-clamp-2 block text-[13px] leading-snug text-[#6A6D76]">{t[`home.trust.${n}.text`]}</span></span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      {/* What we make */}
-      <section className="ap-stone px-5 py-20 sm:py-24">
-        <div className="mx-auto max-w-[1160px]">
-          <div className="ap-rv mx-auto mb-10 max-w-[820px] text-center"><span className="ap-kicker">{t['home.print.kicker']}</span><h2 className="mt-3 text-[32px] leading-[1.03] sm:text-[40px]">{t['home.print.title']}</h2><p className="mx-auto mt-4 max-w-[560px] text-[17px] leading-[1.6] text-[#4A4D55] sm:text-[16px]">{t['home.print.text']}</p></div>
-          <CapabilityTabs rows={PRINT_ROWS} />
-        </div>
-      </section>
-
-      {/* Why brands choose us: alternating picture rows */}
+      {/* What we make: four tall photo cards */}
       <section className="bg-white px-5 py-20 sm:py-24">
         <div className="mx-auto max-w-[1160px]">
-          <div className="ap-rv mx-auto mb-14 max-w-[720px] text-center sm:mb-16"><h2 className="text-[30px] leading-[1.1] sm:text-[40px]">{t['home.why.title']}</h2><p className="mt-4 text-[16px] leading-[1.6] text-[#4A4D55] sm:text-[18px]">{t['home.why.text']}</p></div>
-          <div className="flex flex-col gap-16 sm:gap-24">
-            {benefits.map((b, bi) => (
-              <div key={`${b.title}-${bi}`} className="ap-rv grid items-center gap-8 md:grid-cols-2 md:gap-14">
-                {b.image && <div className={`overflow-hidden rounded-[16px] bg-[#F7F7F5] ${bi % 2 ? 'md:order-2' : ''}`}><img src={b.image} alt={`ALL PACK: ${b.kicker || b.title}`} width={960} height={640} loading="lazy" className="aspect-[3/2] h-full w-full object-cover" /></div>}
-                <div className="max-w-[480px]">
-                  {b.kicker && <span className="ap-kicker">{b.kicker}</span>}
-                  <h3 className={`${b.kicker ? 'mt-3 ' : ''}text-[24px] leading-[1.2] sm:text-[30px]`}>{b.title}</h3>
-                  <p className="mt-4 text-[16px] leading-[1.7] text-[#4A4D55] sm:text-[17px]">{b.text}</p>
-                  {b.chips && <div className="mt-5 flex flex-wrap gap-2">{b.chips.split(',').map(x => x.trim()).filter(Boolean).map(x => <span key={x} className="rounded-full border border-[#E2DFD8] bg-white px-3.5 py-1.5 text-[13px] font-semibold">{x}</span>)}</div>}
-                  {b.points && (
-                    <ul className="mt-6 flex flex-col gap-3">
-                      {b.points.split('\n').map(x => x.trim()).filter(Boolean).map(x => (
-                        <li key={x} className="flex items-start gap-3 text-[15px] leading-[1.5] text-[#24262C] sm:text-[16px]">
-                          <Tick />{x}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {b.cta && <Link href={b.href || '/contact'} className={`ap-btn mt-7 inline-flex ${bi % 2 ? 'ap-ghost' : 'ap-dark'}`}>{b.cta} <span className="ap-go">›</span></Link>}
-                </div>
-              </div>
-            ))}
+          <div className="ap-rv flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-[640px]"><span className="ap-kicker">{t['home.print.kicker']}</span><h2 className="mt-3 text-[32px] leading-[1.04] sm:text-[46px]">{t['home.print.title']}</h2></div>
+            <Link href="/products" className="ap-btn bg-[#0A1433] text-white hover:bg-[#16224D]">{t['home.print.cta']} <span className="ap-go" aria-hidden="true">&rarr;</span></Link>
+          </div>
+          <div className="ap-rv ap-swipe -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 scroll-px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4 lg:gap-5">
+            {PRINT_ROWS.map((r, k) => {
+              const cover = r.cover || r.cards.find(c => c.src)?.src;
+              return (
+                <Link key={`${r.kicker}-${k}`} href={r.href || '/products'} className="group relative flex h-[440px] w-[78%] flex-none snap-start flex-col justify-end overflow-hidden rounded-[26px] bg-[#0A1433] p-6 sm:w-auto lg:h-[500px]">
+                  {cover && <img src={cover} alt={r.title} width={600} height={800} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" style={r.coverPos ? { objectPosition: r.coverPos } : undefined} />}
+                  <span className="ap-card-shade absolute inset-0" aria-hidden="true" />
+                  <span className="relative text-[12px] font-bold uppercase tracking-[.12em] text-white/85">{r.kicker}</span>
+                  <span className="relative mt-2 text-[24px] font-bold leading-[1.12] tracking-[-.02em] text-white">{r.tagline || r.title}</span>
+                  <span className="relative mt-4 inline-flex self-start rounded-full bg-white px-4 py-2 text-[14px] font-bold text-[#0A1433] transition-colors group-hover:bg-[#E9EDF7]">{r.link || 'Explore'} <span className="ml-1.5" aria-hidden="true">&rarr;</span></span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Why brands choose us: the one navy band on the page */}
+      <section className="bg-[#0A1433] px-5 py-20 text-white sm:py-28">
+        <div className="ap-rv mx-auto grid max-w-[1160px] items-center gap-10 lg:grid-cols-2 lg:gap-[72px]">
+          {t['home.why.image'] && <div className="overflow-hidden rounded-[28px]"><img src={t['home.why.image']} alt="ALL PACK box with gold foil stamping" width={1200} height={800} loading="lazy" className="aspect-[4/3] h-full w-full object-cover lg:aspect-[1/1.05]" /></div>}
+          <div>
+            <span className="text-[13px] font-bold uppercase tracking-[.14em] text-[#22C3EE]">{t['home.why.kicker']}</span>
+            <h2 className="mt-3 text-[32px] leading-[1.06] !text-white sm:text-[44px]">{t['home.why.heading']}</h2>
+            <ol className="mt-8">
+              {benefits.slice(0, 4).map((b, k) => (
+                <li key={`${b.title}-${k}`} className="flex gap-6 border-t border-white/[.12] py-6">
+                  <span className="min-w-[52px] text-[34px] font-extrabold leading-none tracking-[-.04em] text-[#22C3EE] sm:text-[40px]">{String(k + 1).padStart(2, '0')}</span>
+                  <span><b className="block text-[19px] font-bold text-white sm:text-[21px]">{b.title}</b><span className="mt-1.5 block text-[15px] leading-[1.6] text-[#B8C0D9]">{b.text}</span></span>
+                </li>
+              ))}
+            </ol>
+            <Link href="/contact" className="ap-btn mt-4 inline-flex bg-white text-[#0A1433] hover:bg-[#E9EDF7]">{t['home.why.cta']} <span className="ap-go" aria-hidden="true">&rarr;</span></Link>
           </div>
         </div>
       </section>
 
       {/* Warehouse banner: from sample to scale */}
       {t['home.scale.title'] && (
-        <section className="bg-white px-5 pb-20 sm:pb-24">
+        <section className="bg-white px-5 py-20 sm:py-24">
           <div className="ap-rv relative mx-auto max-w-[1160px] overflow-hidden rounded-[20px] bg-[#0B0D12]">
             <img src={t['home.scale.image']} alt="ALL PACK warehouse with packed orders ready to ship" width={1600} height={600} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             <div className="relative p-4 sm:p-10 md:py-14">
@@ -107,42 +112,38 @@ export default async function Home() {
         </section>
       )}
 
-      {/* How it works: photo step cards (owner picked sample A2, Dec 2026) */}
+      {/* How it works: four steps on a line */}
       <section className="ap-defer ap-stone px-5 py-20 sm:py-28">
         <div className="ap-rv mx-auto max-w-[1160px]">
-          <div className="grid items-end gap-8 md:grid-cols-[1.2fr_1fr] md:gap-12">
-            <div><span className="ap-kicker">{t['home.how.kicker']}</span><h2 className="mt-3 text-[34px] leading-[1.05] sm:text-[46px]">{t['home.how.title']}</h2></div>
-            <div>
-              <p className="max-w-[440px] text-[17px] leading-[1.6] text-[#4A4D55]">{t['home.how.text']}</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/contact" className="ap-btn ap-dark">{t['home.how.quote']} <span className="ap-go">›</span></Link>
-                <Link href="/how-it-works" className="ap-btn ap-ghost">{t['home.how.cta']}</Link>
-              </div>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div><span className="ap-kicker">{t['home.how.kicker']}</span><h2 className="mt-3 max-w-[560px] text-[32px] leading-[1.05] sm:text-[46px]">{t['home.how.title']}</h2></div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/contact" className="ap-btn bg-[#0A1433] text-white hover:bg-[#16224D]">{t['home.how.quote']} <span className="ap-go" aria-hidden="true">&rarr;</span></Link>
+              <Link href="/how-it-works" className="ap-btn ap-ghost">{t['home.how.cta']}</Link>
             </div>
           </div>
-          <div className="mt-12 hidden grid-cols-4 gap-5 lg:grid" aria-hidden="true">{['1', '2', '3', '4'].map(n => <span key={n} className="h-[3px] rounded-full bg-[#0A208C]" />)}</div>
-          <ol className="ap-swipe -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 scroll-px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:mt-5 lg:grid-cols-4">
-            {(['1', '2', '3', '4'] as const).map((n, i) => (
-              <li key={n} className="flex w-[80%] flex-none snap-start flex-col overflow-hidden rounded-[22px] border border-[#E8E6E1] bg-white sm:w-auto">
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#F3EEE4] sm:aspect-[4/3.4]">
-                  <img src={t[`home.how.s${n}.image`]} alt="" width={480} height={408} loading="lazy" className="h-full w-full object-cover" />
-                  <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1.5 text-[12px] font-bold tracking-[.1em]">STEP 0{n}</span>
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="flex items-center gap-2.5"><StepIcon i={i} /><h3 className="text-[20px] leading-tight !tracking-[-.01em]">{t[`home.how.s${n}.title`]}</h3></div>
-                  <p className="mt-3 text-[15px] leading-[1.6] text-[#4A4D55]">{t[`home.how.s${n}.text`]}</p>
-                  {t[`home.how.s${n}.note`] && <p className="mt-auto flex items-center gap-2 pt-5 text-[13px] font-semibold text-[#0A208C]"><span className="h-1.5 w-1.5 rounded-full bg-[#22C3EE]" aria-hidden="true" />{t[`home.how.s${n}.note`]}</p>}
-                </div>
+          <ol className="mt-14 grid gap-10 border-t border-[#DEDBD4] sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+            {(['1', '2', '3', '4'] as const).map(n => (
+              <li key={n} className="relative pt-8 lg:pr-8">
+                <span className="absolute -top-[5px] left-0 h-[9px] w-[9px] rounded-full bg-[#0A1433]" aria-hidden="true" />
+                <span className="text-[13px] font-extrabold tracking-[.1em] text-[#2B43F0]">STEP 0{n}</span>
+                <h3 className="mt-3 text-[21px] leading-tight !tracking-[-.01em]">{t[`home.how.s${n}.title`]}</h3>
+                <p className="mt-2 text-[15px] leading-[1.6] text-[#5C6070]">{t[`home.how.s${n}.text`]}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="bg-white px-5 py-20 sm:py-24">
-        <div className="ap-rv mx-auto max-w-[860px]">
-          <div className="mb-10 text-center"><span className="ap-kicker">{t['home.faq.kicker']}</span><h2 className="mt-2.5 text-[32px] leading-none sm:text-[38px]">{t['home.faq.title']}</h2></div>
+      {/* FAQ: heading and help card on the left, questions on the right */}
+      <section className="bg-white px-5 py-20 sm:py-28">
+        <div className="ap-rv mx-auto grid max-w-[1160px] gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
+          <div>
+            <span className="ap-kicker">{t['home.faq.kicker']}</span>
+            <h2 className="mt-3 text-[32px] leading-[1.04] sm:text-[46px]">{t['home.faq.title']}</h2>
+            {t['home.faq.text'] && <p className="mt-4 max-w-[400px] text-[16px] leading-[1.6] text-[#5C6070]">{t['home.faq.text']}</p>}
+            <AskButton label={t['home.faq.ask']} sub={t['home.faq.askText']} />
+          </div>
           <FaqAccordion faqs={homeFaqs} />
         </div>
       </section>
@@ -173,23 +174,15 @@ export default async function Home() {
   );
 }
 
-const STEP_ICONS = [
-  'M4 6h16v10H8l-4 4z',
-  'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
-  'M5 12l4 4 10-10',
-  'M3 7h11v9H3zM14 10h4l3 3v3h-7zM5.4 18a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0M15.4 18a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0',
-];
-function StepIcon({ i }: { i: number }) {
-  return <svg viewBox="0 0 24 24" className="h-5 w-5 flex-none" fill="none" stroke="#0A208C" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={STEP_ICONS[i]} /></svg>;
-}
 
 /** Line icons for the trust panel: navy outline with a cyan accent. */
-function TrustIcon({ n }: { n: '1' | '2' | '3' }) {
+function TrustIcon({ n }: { n: '1' | '2' | '3' | '4' }) {
   const c = { fill: 'none', stroke: '#0A208C', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
-    <svg viewBox="0 0 48 48" className="row-span-2 h-11 w-11 sm:h-12 sm:w-12" aria-hidden="true">
+    <svg viewBox="0 0 48 48" className="h-7 w-7" aria-hidden="true">
       {n === '1' && (<><path d="M24 6l14 6v10c0 9-6 16.5-14 20-8-3.5-14-11-14-20V12z" fill="#CFF3FC" stroke="none" transform="translate(3 3) scale(.88)" /><path d="M24 5l15 6.5v10.5c0 9.5-6.4 17.4-15 21-8.6-3.6-15-11.5-15-21V11.5z" {...c} /><path d="M17 24.5l5 5 9.5-10" {...c} /></>)}
       {n === '2' && (<><circle cx="24" cy="20" r="11" fill="#CFF3FC" /><circle cx="24" cy="20" r="12" {...c} /><path d="M18.5 30l-3.5 13 9-5 9 5-3.5-13" {...c} /><path d="M19.5 20l3 3 6-6" {...c} /></>)}
+      {n === '4' && (<><rect x="11" y="6" width="26" height="36" rx="4" {...c} fill="#CFF3FC" /><path d="M17 16h14M17 23h14M17 30h8" {...c} /></>)}
       {n === '3' && (<><path d="M12 27v-4a12 12 0 0124 0v4" {...c} /><rect x="9" y="25" width="7" height="11" rx="3" {...c} fill="#CFF3FC" /><rect x="32" y="25" width="7" height="11" rx="3" {...c} fill="#CFF3FC" /><path d="M35.5 36c0 3.5-3 5.5-7.5 5.5h-3" {...c} /></>)}
     </svg>
   );

@@ -36,24 +36,25 @@ export const BENEFITS: Benefit[] = [
 
 export type PrintCard = { name: string; src: string; desc?: string; fit: 'cover' | 'contain' };
 /** Homepage "Everything your brand needs" section: one tab per row; the first card is the large photo. */
-export type PrintRow = { kicker: string; title: string; text: string; link: string; href?: string; bg?: string; cards: PrintCard[] };
+/** `cover` = the tall photo card on the homepage (falls back to the first picture), `coverPos` = which part stays in view, `tagline` = the card heading. `cards` feed the chat assistant's knowledge. */
+export type PrintRow = { kicker: string; title: string; text: string; link: string; href?: string; bg?: string; cover?: string; coverPos?: string; tagline?: string; cards: PrintCard[] };
 export const PRINT_ROWS: PrintRow[] = [
-  { kicker: 'Packaging', title: 'Custom packaging', text: 'Folding cartons, rigid gift boxes and mailers, made to your size and finished with foil, embossing or soft-touch.', link: 'Explore packaging', href: '/products', cards: [
+  { kicker: 'Packaging', tagline: 'Custom boxes and cartons', cover: '/photos/hero-packaging-studio-v1-md.webp', coverPos: '62% 50%', title: 'Custom packaging', text: 'Folding cartons, rigid gift boxes and mailers, made to your size and finished with foil, embossing or soft-touch.', link: 'Explore', href: '/products', cards: [
     { name: 'Cosmetic cartons', src: '/photos/feat-cosmetic-carton-v1.webp', fit: 'cover' },
     { name: 'Rigid gift boxes', src: '/photos/prod-gift-box-lid.webp', fit: 'cover' }, { name: 'Mailer boxes', src: '/photos/prod-kraft-mailer.webp', fit: 'cover' },
     { name: 'Pharmaceutical cartons', src: '/photos/prod-pharma-immune-v2.webp', fit: 'cover' }, { name: 'Shipping boxes', src: '/photos/prod-shipping-boxes-stacked.webp', fit: 'cover' },
   ] },
-  { kicker: 'Offset printing', title: 'Offset printing', text: 'Sharp, consistent CMYK and Pantone color on cartons, labels and leaflets, ideal for longer runs.', link: 'Explore offset printing', href: '/products#pharma', cards: [
+  { kicker: 'Offset printing', tagline: 'Print that matches, every run', cover: '/photos/hero-offset-marble-v1-md.webp', coverPos: '55% 50%', title: 'Offset printing', text: 'Sharp, consistent CMYK and Pantone color on cartons, labels and leaflets, ideal for longer runs.', link: 'Explore', href: '/products#pharma', cards: [
     { name: 'Printed pharmaceutical cartons', src: '/photos/feat-pharma-carton-v1.webp', fit: 'cover' },
     { name: 'Business cards', src: '/photos/prod-business-cards.webp', fit: 'cover' }, { name: 'Thank-you cards', src: '/photos/prod-thank-you-cards.webp', fit: 'cover' },
     { name: 'Printed paper bags', src: '/photos/prod-paper-bags.webp', fit: 'cover' }, { name: 'Hang tags', src: '/photos/prod-hang-tags.webp', fit: 'cover' },
   ] },
-  { kicker: 'DTF printing', title: 'DTF printing', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps, soft to the touch and built to last.', link: 'Explore DTF printing', href: '/products#apparel', cards: [
+  { kicker: 'DTF printing', tagline: 'Apparel with your artwork', cover: '/photos/hero-dtf-rack-v1-md.webp', coverPos: '62% 50%', title: 'DTF printing', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps, soft to the touch and built to last.', link: 'Explore', href: '/products#apparel', cards: [
     { name: 'Polo shirts', src: '/photos/feat-polo-v1.webp', fit: 'cover' },
     { name: 'T-shirts', src: '/photos/prod-tshirt.webp', fit: 'cover' }, { name: 'Hoodies', src: '/photos/prod-hoodie.webp', fit: 'cover' },
     { name: 'Tote bags', src: '/photos/prod-tote-bag.webp', fit: 'cover' }, { name: 'Team and brand apparel', src: '/photos/hero-dtf-md.webp', fit: 'cover' },
   ] },
-  { kicker: 'Labels and pouches', title: 'Labels and pouches', text: 'Product labels on rolls or sheets and printed flexible pouches for food, powders and liquids.', link: 'Explore labels and pouches', href: '/products#labels', cards: [
+  { kicker: 'Labels and pouches', tagline: 'Labels, pouches and tags', cover: '/photos/feat-pouch-v1.webp', title: 'Labels and pouches', text: 'Product labels on rolls or sheets and printed flexible pouches for food, powders and liquids.', link: 'Explore', href: '/products#labels', cards: [
     { name: 'Stand-up pouches', src: '/photos/feat-pouch-v1.webp', fit: 'cover' },
     { name: 'Roll labels', src: '/photos/prod-roll-labels.webp', fit: 'cover' }, { name: 'Pouch with handle', src: '/photos/prod-pouch-handle.webp', fit: 'cover' },
     { name: 'Kraft, white and color pouches', src: '/photos/prod-pouches-trio.webp', fit: 'cover' }, { name: 'Eyelet hang tags', src: '/photos/prod-eyelet-tags.webp', fit: 'cover' },

@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { HeroSlide, PrintRow } from '@/data/home';
+import type { HeroSlide } from '@/data/home';
 
 /**
  * Homepage hero (Dec 2026, owner pick): full-width banner whose colour theme changes with each slide
@@ -70,44 +70,17 @@ export function HeroSlider({ slides: HERO_SLIDES, seconds = 6 }: { slides: HeroS
   );
 }
 
-/** "Everything your brand needs": pill tabs, each showing one large photo and four tiles (admin: Homepage: what we make). */
-export function CapabilityTabs({ rows }: { rows: PrintRow[] }) {
-  const list = rows.filter(r => (r.cards ?? []).some(c => c.src));
-  const [i, setI] = useState(0);
-  const row = list[Math.min(i, list.length - 1)];
-  if (!row) return null;
-  const cards = row.cards.filter(c => c.src).slice(0, 5);
-  const [big, ...rest] = cards;
+/** "Ask ALL PACK" card in the homepage FAQ: opens the chat assistant (ChatWidget listens for the `ap:open-chat` event). */
+export function AskButton({ label, sub }: { label: string; sub: string }) {
+  if (!label) return null;
   return (
-    <div>
-      <div role="tablist" aria-label="What we make" className="-mx-5 mb-10 flex gap-2.5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:justify-center sm:px-0">
-        {list.map((r, k) => (
-          <button key={`${r.kicker}-${k}`} role="tab" type="button" aria-selected={k === i} onClick={() => setI(k)}
-            className={`shrink-0 whitespace-nowrap rounded-full px-5 py-3 text-[15px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0] ${k === i ? 'bg-[#0B0D12] text-white' : 'bg-white text-[#0B0D12] hover:bg-[#EFEDE8]'}`}>
-            {r.kicker}
-          </button>
-        ))}
-      </div>
-      <div key={i} role="tabpanel" className="ap-rise grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-[1.4fr_1fr_1fr] lg:grid-rows-[280px_280px]">
-        {big && (
-          <div className="ap-card relative col-span-2 h-[300px] overflow-hidden rounded-[24px] bg-white sm:h-[460px] lg:col-span-1 lg:row-span-2 lg:h-auto">
-            <img src={big.src} alt={`ALL PACK ${big.name}`} width={900} height={900} loading="lazy" className={`ap-img absolute inset-0 h-full w-full ${big.fit === 'contain' ? 'object-contain p-10' : 'object-cover'}`} />
-            <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-3 sm:inset-x-6 sm:bottom-6">
-              <span className="rounded-xl bg-white/95 px-4 py-2.5 text-[15px] font-bold">{big.name}</span>
-              {row.href && <Link href={row.href} className="ap-btn ap-dark !min-h-[44px] !px-5 text-[14px]">{row.link || 'Explore'} <span className="ap-go">›</span></Link>}
-            </div>
-          </div>
-        )}
-        <div className="ap-swipe col-span-2 -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 scroll-px-5 sm:contents">
-        {rest.map((c, k) => (
-          <Link key={`${c.name}-${k}`} href={row.href || '/products'} className="ap-card relative h-[210px] w-[62%] flex-none snap-start overflow-hidden rounded-[24px] bg-white sm:h-[300px] sm:w-auto lg:h-auto">
-            <img src={c.src} alt={`ALL PACK ${c.name}`} width={600} height={600} loading="lazy" className={`ap-img absolute inset-0 h-full w-full ${c.fit === 'contain' ? 'object-contain px-6 pb-14 pt-6 sm:px-8 sm:pb-16 sm:pt-8' : 'object-cover'}`} />
-            <span className="ap-chip absolute bottom-3 left-3 max-w-[calc(100%-24px)] rounded-xl bg-white/95 px-3 py-2 text-[13px] font-bold leading-tight sm:bottom-5 sm:left-5 sm:px-4 sm:py-2.5 sm:text-[15px]">{c.name}</span>
-          </Link>
-        ))}
-        </div>
-      </div>
-      {row.text && <p className="mx-auto mt-8 max-w-[640px] text-center text-[16px] leading-[1.6] text-[#4A4D55]">{row.text}</p>}
-    </div>
+    <button type="button" onClick={() => window.dispatchEvent(new Event('ap:open-chat'))}
+      className="mt-8 flex w-full max-w-[400px] items-center gap-4 rounded-[20px] border border-[#ECEAE5] bg-[#F7F7F5] p-4 text-left transition-colors hover:border-[#0A1433] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]">
+      <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-[#0A1433] text-white" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z" /></svg>
+      </span>
+      <span><b className="block text-[15.5px] font-bold text-[#0A1433]">{label}</b>{sub && <span className="block text-[13.5px] text-[#6A6D76]">{sub}</span>}</span>
+      <span className="ml-auto text-[18px] text-[#0A1433]" aria-hidden="true">&rarr;</span>
+    </button>
   );
 }

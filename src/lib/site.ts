@@ -62,6 +62,13 @@ function fixSlides(list: HeroSlide[]): HeroSlide[] {
   return list.map(sl => ({ ...sl, srcSet: HERO_SLIDES.find(h => h.image === sl.image)?.srcSet ?? '', bg: sl.bg || '#F7F7F5', ink: sl.ink || '#0A1433', muted: sl.muted || '#4A4D55', accent: sl.accent || '#2B43F0', button: sl.button || '#0A1433', buttonInk: sl.buttonInk || '#FFFFFF', tab: sl.tab || sl.kicker }));
 }
 
+/** Copy only the named fields that exist on `src` (used to give older saved items the new photo-card fields). */
+function pick<T extends object>(src: T | undefined, keys: (keyof T)[]): Partial<T> {
+  const out: Partial<T> = {};
+  if (src) for (const k of keys) if (src[k] !== undefined) out[k] = src[k];
+  return out;
+}
+
 export function buildSite(o: Overrides): Site {
   const company: Company = { ...COMPANY };
   for (const k of COMPANY_KEYS) { const v = o.company?.[k]; if (typeof v === 'string' && v.trim() !== '') (company as Record<string, string>)[k] = v.trim(); }
@@ -87,7 +94,7 @@ export function buildSite(o: Overrides): Site {
   const absolute = new Set(Object.entries(PAGE_SEO as Record<string, Seo>).filter(([, v]) => v.absolute).map(([k]) => k));
   return {
     company, links: makeLinks(company), copy, seo,
-    heroSlides: fixSlides(c.heroSlides ?? d.heroSlides), printRows: c.printRows ?? d.printRows,
+    heroSlides: fixSlides(c.heroSlides ?? d.heroSlides), printRows: (c.printRows ?? d.printRows).map(r => (r.cover ? r : { ...r, ...pick(PRINT_ROWS.find(x => x.kicker === r.kicker), ['cover', 'coverPos', 'tagline']) })),
     benefits: c.benefits ?? d.benefits, materials: c.materials ?? d.materials, catalog: c.catalog ?? d.catalog, newArrivals: c.newArrivals ?? d.newArrivals,
     industries: c.industries ?? d.industries, steps: c.steps ?? d.steps, homeFaqs: c.homeFaqs ?? d.homeFaqs, howFaqs: c.howFaqs ?? d.howFaqs,
     clients: c.clients ?? d.clients, articles: c.articles ?? d.articles, studioProducts: c.studioProducts ?? d.studioProducts, botFacts: c.botFacts ?? d.botFacts,

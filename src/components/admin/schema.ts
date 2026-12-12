@@ -33,15 +33,18 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
   },
   {
-    key: 'printRows', title: 'Homepage: what we make (tabs)', itemName: 'tab', titleOf: 'kicker',
-    intro: 'The “Everything your brand needs” section on the homepage. Each item is one tab (Packaging, Offset printing, DTF printing …). The first picture of each tab is the large photo; the next four are the smaller tiles.',
+    key: 'printRows', title: 'Homepage: what we make (photo cards)', itemName: 'card', titleOf: 'kicker',
+    intro: 'The “What we make” section on the homepage: one tall photo card per item (Packaging, Offset printing, DTF printing …), in this order. The pictures list below is also used by the chat assistant.',
     fields: [
-      { k: 'kicker', label: 'Tab name (for example Offset printing)', t: 'text' },
-      { k: 'title', label: 'Heading shown with the pictures', t: 'text' },
-      { k: 'text', label: 'Text under the heading', t: 'long' },
-      { k: 'link', label: 'Link text', t: 'text', hint: 'For example Explore offset printing' },
+      { k: 'kicker', label: 'Small label on the card (for example Offset printing)', t: 'text' },
+      { k: 'tagline', label: 'Card heading', t: 'text', hint: 'For example Print that matches, every run' },
+      { k: 'cover', label: 'Card photo', t: 'image', hint: 'A tall or wide photo; the middle part is shown.' },
+      { k: 'coverPos', label: 'Which part of the photo stays in view', t: 'text', hint: 'For example 60% 50%. Leave empty for the middle.' },
+      { k: 'title', label: 'Service name (used by the chat assistant)', t: 'text' },
+      { k: 'text', label: 'Short description (used by the chat assistant)', t: 'long' },
+      { k: 'link', label: 'Button text on the card', t: 'text', hint: 'For example Explore' },
       { k: 'href', label: 'Link goes to', t: 'text', hint: 'For example /products#pharma' },
-      { k: 'cards', label: 'Pictures (first one is the large photo)', t: 'array', item: 'picture', fields: [
+      { k: 'cards', label: 'Products in this service (for the chat assistant)', t: 'array', item: 'picture', fields: [
         { k: 'name', label: 'Label on the picture', t: 'text' },
         { k: 'src', label: 'Picture', t: 'image', hint: imageHint },
         FIT,
@@ -49,17 +52,11 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
   },
   {
-    key: 'benefits', title: 'Homepage: why brands choose us', itemName: 'row', titleOf: 'title',
-    intro: 'The picture-and-text rows under “Why brands choose ALL PACK” on the homepage. Pictures alternate left and right.',
+    key: 'benefits', title: 'Homepage: why brands choose us', itemName: 'point', titleOf: 'title',
+    intro: 'The numbered points in the navy “Why brands choose us” band on the homepage (up to four). The heading and photo are in Page text → Homepage.',
     fields: [
-      { k: 'kicker', label: 'Small label above the heading (for example Offset printing)', t: 'text' },
       { k: 'title', label: 'Heading', t: 'text' },
       { k: 'text', label: 'Text', t: 'long' },
-      { k: 'chips', label: 'Small tags (comma separated, optional)', t: 'text', hint: 'For example: Foil, Embossing, Soft-touch' },
-      { k: 'points', label: 'Bullet points (one per line)', t: 'long' },
-      { k: 'image', label: 'Picture', t: 'image', hint: imageHint },
-      { k: 'cta', label: 'Button text (optional)', t: 'text' },
-      { k: 'href', label: 'Button link', t: 'text', hint: 'For example /contact or /products' },
     ],
   },
   {
