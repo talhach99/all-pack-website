@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getSite, pageMeta } from '@/lib/site';
 import { ARTWORK, ORDERING } from '@/data/home';
-import { PageHero, HeroCard, heroTitle } from '@/components/PageHero';
+import { PhotoBanner, heroTitle } from '@/components/PageHero';
 import { FaqAccordion } from '@/components/FaqAccordion';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('how', '/how-it-works'); }
@@ -14,21 +14,9 @@ export default async function HowItWorksPage() {
   return (
     <main className="ap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
-      <PageHero kicker="How it works" title={heroTitle(t, 'how')} description={t['hero.how.lead']} aside={
-        <HeroCard>
-          <p className="text-[12px] font-bold uppercase tracking-[.1em] text-[#0A208C]">Your order, step by step</p>
-          <ol className="relative mt-5 flex flex-col gap-5 before:absolute before:bottom-4 before:left-[19px] before:top-4 before:w-px before:bg-[#D9D3C5]">
-            {STEPS.map(s => (
-              <li key={s.n} className="relative flex items-center gap-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0A208C] text-[14px] font-bold text-white">{s.n}</span>
-                <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"><span className="text-[17px] font-bold">{s.title}</span><span className="text-[13px] text-[#6E685C]">{s.time}</span></span>
-              </li>
-            ))}
-          </ol>
-        </HeroCard>
-      }>
-        <Link href="/contact" className="ap-btn ap-dark">Get a quote</Link><a href="#artwork" className="ap-btn ap-ghost">Artwork guide</a>
-      </PageHero>
+      <PhotoBanner image={t['hero.how.banner']} crumb="How it works" title={heroTitle(t, 'how')} lead={t['hero.how.lead']}>
+        <Link href="/contact" className="ap-btn ap-white">Get a quote</Link><a href="#artwork" className="ap-btn ap-ghost-light">Artwork guide</a>
+      </PhotoBanner>
 
       <section className="px-5 py-20 sm:py-24">
         <div className="mx-auto max-w-[1200px]">

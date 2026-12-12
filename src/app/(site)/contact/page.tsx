@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getSite, pageMeta } from '@/lib/site';
-import { PageHero, HeroCard, heroTitle } from '@/components/PageHero';
+import { PhotoBanner, heroTitle } from '@/components/PageHero';
 import { EnquiryForm } from '@/components/EnquiryForm';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('contact', '/contact'); }
@@ -10,16 +10,11 @@ export default async function ContactPage() {
   const wa = links.whatsappLink();
   return (
     <main className="ap">
-      <PageHero kicker="Contact" title={heroTitle(t, 'contact')} description={t['hero.contact.lead']} aside={
-        <HeroCard className="flex flex-col gap-3">
-          <p className="text-[12px] font-bold uppercase tracking-[.1em] text-[#0A208C]">Message us on WhatsApp</p>
-          <p className="text-[15px] leading-relaxed text-[#4A4D55]">The fastest way to reach our team. Send your specs or a photo of your product and we will reply within one business day.</p>
-          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-btn ap-dark mt-1 w-full justify-center">Chat with us on WhatsApp</a>}
-          <a href={links.emailLink()} className="mt-1 text-[15px] text-[#4A4D55]">Or email <span className="ap-ul font-bold text-[#0B0D12] [overflow-wrap:anywhere]">{company.email}</span></a>
-        </HeroCard>
-      }>
-        <a href="#quote" className="ap-btn ap-dark">Request a quote</a>
-      </PageHero>
+      <PhotoBanner image={t['hero.contact.banner']} crumb="Contact" title={heroTitle(t, 'contact')} lead={t['hero.contact.lead']}>
+        <a href="#quote" className="ap-btn ap-white">Request a quote</a>
+        {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-btn ap-ghost-light">Chat on WhatsApp</a>}
+        <a href={links.emailLink()} className="ap-btn ap-ghost-light">Email us</a>
+      </PhotoBanner>
       <section className="px-5 py-16 sm:py-24">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-start gap-8">
           <div id="quote" className="min-w-0 flex-[999_1_560px] scroll-mt-28 rounded-[28px] border border-[#E8E6E1] p-7 sm:p-11">

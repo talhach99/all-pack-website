@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { getSite, pageMeta } from '@/lib/site';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { PageHero, heroImages, heroTitle } from '@/components/PageHero';
+import { PhotoBanner, heroTitle } from '@/components/PageHero';
 import { readMinutes } from '@/data/articles';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('insights', '/blog'); }
@@ -12,7 +12,7 @@ export default async function InsightsPage() {
   const { articles, copy: t } = await getSite();
   return (
     <main>
-      <PageHero kicker="Blog" crumbs={[{ text: 'Blog' }]} title={heroTitle(t, 'blog')} description={t['hero.blog.lead']} images={heroImages(t, 'blog')} />
+      <PhotoBanner image={t['hero.blog.banner']} crumb="Blog" title={heroTitle(t, 'blog')} lead={t['hero.blog.lead']} />
       <section className="container-x pb-20 sm:pb-24 pt-16">
         <div className="grid gap-6 md:grid-cols-3">
           {articles.map((a, i) => (

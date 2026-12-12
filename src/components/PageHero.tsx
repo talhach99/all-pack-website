@@ -85,3 +85,31 @@ export function heroTitle(copy: Record<string, string>, page: string): React.Rea
   const accent = copy[`hero.${page}.accent`];
   return <>{copy[`hero.${page}.title`]}{accent && <> <span className="ap-accent">{accent}</span></>}</>;
 }
+
+/**
+ * Dark photo banner (Dec 2026, owner: same as the Industries page on How it works, Blog, Contact and About).
+ * Wide photo from the admin (`hero.<page>.banner`), darkened from the left so the white heading stays readable.
+ */
+export function PhotoBanner({ image, crumb, title, lead, children, stats }: {
+  image: string; crumb: string; title: React.ReactNode; lead?: React.ReactNode; children?: React.ReactNode; stats?: [string, string][];
+}) {
+  return (
+    <section className="ap relative overflow-hidden bg-[#0B0D12] px-5">
+      {image && <img src={image} alt="" width={1600} height={700} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-45" />}
+      <div className="absolute inset-0 bg-gradient-to-r from-[rgba(11,13,18,.85)] via-[rgba(11,13,18,.55)] to-[rgba(11,13,18,.15)]" />
+      <div className="relative mx-auto flex max-w-[1200px] flex-col gap-5 py-20 sm:py-28">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-[#C9CCD4]">
+          <Link href="/" className="ap-ul">Home</Link><span aria-hidden="true">/</span><span aria-current="page" className="text-white">{crumb}</span>
+        </nav>
+        <h1 className="max-w-[760px] text-[38px] leading-[1.04] tracking-[-.03em] !text-white sm:text-[54px] [&_.ap-accent]:!text-[#7FD8F2]">{title}</h1>
+        {lead && <p className="max-w-[600px] text-[17px] leading-[1.6] text-[#DDE0E7]">{lead}</p>}
+        {children && <div className="mt-2 flex flex-wrap gap-3">{children}</div>}
+        {stats && stats.length > 0 && (
+          <dl className="mt-4 flex flex-wrap gap-x-12 gap-y-5 border-t border-white/15 pt-6">
+            {stats.map(([v, l]) => <div key={l}><dt className="sr-only">{l}</dt><dd className="text-[30px] font-bold leading-none text-white">{v}</dd><dd className="mt-1.5 text-[14px] text-[#C9CCD4]">{l}</dd></div>)}
+          </dl>
+        )}
+      </div>
+    </section>
+  );
+}
