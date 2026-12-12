@@ -337,3 +337,23 @@ html.menu-open .chat-pill { display: none; }
 .cl.chat-pill { animation: clIn .7s cubic-bezier(.22,1,.36,1) .8s backwards; }
 @keyframes clIn { from { opacity: 0; transform: translateY(18px) scale(.6) rotate(-20deg); } }
 @media (max-width: 639px) { .cl-open { display: none; } }
+
+/* Homepage hero with a colour theme per slide (Dec 2026). Colours come from the slide as CSS variables. */
+.ap-hero { background: var(--h-bg); transition: background-color .6s ease; }
+.ap-hero-tabs { background: var(--h-bg); transition: background-color .6s ease; }
+.ap-hero-main { background: var(--h-btn); color: var(--h-btn-ink); }
+.ap-hero-main:hover { filter: brightness(1.08); }
+.ap-hero-ghost { border: 1px solid color-mix(in srgb, var(--h-ink) 24%, transparent); color: var(--h-ink); }
+.ap-hero-ghost:hover { border-color: var(--h-ink); }
+.ap-hero-media { position: relative; height: 300px; }
+.ap-hero-media img { width: 100%; height: 100%; display: block; }
+.ap-hero-fade img { object-fit: cover; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+.ap-hero-cut { padding: 20px 20px 0; }
+.ap-hero-cut img { object-fit: contain; filter: drop-shadow(0 26px 30px rgba(10,20,51,.22)); }
+@media (min-width: 640px) { .ap-hero-media { height: 420px; } }
+@media (min-width: 1024px) {
+  .ap-hero-media { position: absolute; top: 0; right: 0; bottom: 74px; height: auto; }
+  .ap-hero-fade { width: 60%; }
+  .ap-hero-fade img { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%); mask-image: linear-gradient(90deg, transparent 0, #000 34%); }
+  .ap-hero-cut { width: 52%; padding: 6% 4% 3% 0; }
+}

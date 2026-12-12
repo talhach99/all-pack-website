@@ -59,7 +59,7 @@ const OLD_SLIDE = /\/photos\/hero[23](-md|-sm)?\.webp/;
 function fixSlides(list: HeroSlide[]): HeroSlide[] {
   // Dec 2026: the cosmetic slide photo was extended to the hero frame's shape (v3), so the whole picture shows.
   list = list.map(sl => (sl.image === '/photos/hero-cosmetic-v2.webp' ? { ...sl, image: '/photos/hero-cosmetic-v3.webp' } : sl));
-  return list.map(sl => ({ ...sl, srcSet: HERO_SLIDES.find(h => h.image === sl.image)?.srcSet ?? '', bg: sl.bg || '#EDE6DC', tab: sl.tab || sl.kicker }));
+  return list.map(sl => ({ ...sl, srcSet: HERO_SLIDES.find(h => h.image === sl.image)?.srcSet ?? '', bg: sl.bg || '#F7F7F5', ink: sl.ink || '#0A1433', muted: sl.muted || '#4A4D55', accent: sl.accent || '#2B43F0', button: sl.button || '#0A1433', buttonInk: sl.buttonInk || '#FFFFFF', tab: sl.tab || sl.kicker }));
 }
 
 export function buildSite(o: Overrides): Site {
@@ -70,6 +70,8 @@ export function buildSite(o: Overrides): Site {
   company.usWhatsapp = company.usWhatsapp.replace(/\D/g, '');
   const d = defaultCollections(), c = { ...(o.collections ?? {}) };
   if (c.heroSlides && c.heroSlides.some(sl => OLD_SLIDE.test(sl.image))) delete c.heroSlides;
+  // Dec 2026: slides got their own colour themes and new photos (owner pick); slides saved before that fall back to the new defaults.
+  if (c.heroSlides && !c.heroSlides.some(sl => sl.ink)) delete c.heroSlides;
   // Dec 2026 homepage redesign: the old Pouches / DTF / Offset rows ("01 · …") were replaced by the four tabs.
   if (c.printRows && c.printRows.some(r => /^\d\d\s·/.test(r.kicker))) delete c.printRows;
   // Dec 2026: Why choose us became picture rows; old saved items without pictures fall back to the new defaults.

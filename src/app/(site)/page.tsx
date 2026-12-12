@@ -16,10 +16,10 @@ export default async function Home() {
   const logos = clients.filter(c => c.logo);
   const showClients = t['clients.show']?.trim().toLowerCase() === 'yes' && logos.length > 0;
   const wa = links.whatsappLink();
-  if (HERO_SLIDES[0]) preload(HERO_SLIDES[0].image, { as: 'image', fetchPriority: 'high', ...(HERO_SLIDES[0].srcSet ? { imageSrcSet: HERO_SLIDES[0].srcSet, imageSizes: '(max-width: 1024px) 100vw, 800px' } : {}) });
+  if (HERO_SLIDES[0]) preload(HERO_SLIDES[0].image, { as: 'image', fetchPriority: 'high', ...(HERO_SLIDES[0].srcSet ? { imageSrcSet: HERO_SLIDES[0].srcSet, imageSizes: '(max-width: 1024px) 100vw, 62vw' } : {}) });
   return (
     <main className="ap">
-      {HERO_SLIDES.length > 0 && <HeroSlider slides={HERO_SLIDES} seconds={heroSeconds} chip={{ title: t['home.hero.chip.title'], text: t['home.hero.chip.text'] }} />}
+      {HERO_SLIDES.length > 0 && <HeroSlider slides={HERO_SLIDES} seconds={heroSeconds} />}
 
       {/* Client logos (hidden unless clients.show = yes) */}
       {showClients && <section className="border-y border-[#E8E6E1] bg-white px-5 py-8">

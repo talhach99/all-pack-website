@@ -15,8 +15,6 @@ export const COPY: CopyField[] = [
   f('Homepage', 'clients.show', 'Show client logos on the website (yes or no)', 'no', 'text', 'Write yes to show the client logos on the homepage and About page again (and let the chat assistant name clients).'),
   f('Homepage', 'home.clients.title', 'Client logos: first line (the number of logos is added automatically)', 'Trusted by {n}+ brands', 'text', 'Write {n} where the number of client logos should appear.'),
   f('Homepage', 'home.clients.text', 'Client logos: second line', 'in pharma, food, retail and healthcare'),
-  f('Homepage', 'home.hero.chip.title', 'Slides: badge on the picture (bold line)', 'Free digital proof', 'text', 'Leave empty to hide the badge.'),
-  f('Homepage', 'home.hero.chip.text', 'Slides: badge on the picture (second line)', 'Approve before anything prints'),
   f('Homepage', 'home.print.kicker', 'What we make: small label', 'What we make'),
   f('Homepage', 'home.print.title', 'What we make: heading', 'Everything your brand needs, printed by one team.'),
   f('Homepage', 'home.print.text', 'What we make: text', 'Packaging, offset print and DTF apparel, made to your size and finished to your standard.', 'long'),
