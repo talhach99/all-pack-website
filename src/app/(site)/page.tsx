@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { preload } from 'react-dom';
 import { getSite, pageMeta } from '@/lib/site';
+import { logoHeight } from '@/lib/company';
 import { HeroSlider, AskButton } from '@/components/ap/HomeClient';
 import { FaqAccordion } from '@/components/FaqAccordion';
 
@@ -14,23 +15,23 @@ export default async function Home() {
   const HERO_SLIDES = allSlides.filter(s => !s.hidden && s.image);
   const heroSeconds = Math.min(60, Math.max(2, Number.parseFloat(t['home.hero.seconds']) || 6));
   const logos = clients.filter(c => c.logo);
-  const showClients = t['clients.show']?.trim().toLowerCase() === 'yes' && logos.length > 0;
+  const showClients = t['clients.visible']?.trim().toLowerCase() !== 'no' && logos.length > 0;
   const wa = links.whatsappLink();
   if (HERO_SLIDES[0]) preload(HERO_SLIDES[0].image, { as: 'image', fetchPriority: 'high', ...(HERO_SLIDES[0].srcSet ? { imageSrcSet: HERO_SLIDES[0].srcSet, imageSizes: '(max-width: 1024px) 100vw, 62vw' } : {}) });
   return (
     <main className="ap">
       {HERO_SLIDES.length > 0 && <HeroSlider slides={HERO_SLIDES} seconds={heroSeconds} />}
 
-      {/* Client logos (hidden unless clients.show = yes) */}
-      {showClients && <section className="border-y border-[#E8E6E1] bg-white px-5 py-8">
-        <div className="mx-auto flex max-w-[1392px] items-center gap-8">
-          <div className="hidden shrink-0 border-r border-[#DEDBD4] pr-8 sm:block">
-            <p className="text-[15px] font-bold">{t['home.clients.title'].replace('{n}', String(logos.length))}</p>
-            <p className="text-[13px] text-[#5C6272]">{t['home.clients.text']}</p>
+      {/* Client logos: Printful-style strip (owner, Dec 2026). Black logos, equal visual weight, slow loop; hidden when clients.visible = no */}
+      {showClients && <section aria-label="Our clients" className="border-b border-[#E8E6E1] bg-white">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-stretch gap-5 py-8 sm:flex-row sm:items-center sm:gap-0 sm:py-12">
+          <div className="shrink-0 px-5 text-center sm:w-[290px] sm:border-r sm:border-[#0A1433] sm:py-5 sm:pl-10 sm:pr-8 sm:text-left">
+            <p className="text-[20px] font-bold leading-tight tracking-[-0.02em] text-[#0A1433] sm:text-[28px]">{t['home.clients.big'].replace('{n}', String(logos.length))}</p>
+            <p className="mt-1 text-[13px] leading-snug text-[#5C6272] sm:text-[14px]">{t['home.clients.small']}</p>
           </div>
           <div className="ap-loopwrap ap-fade min-w-0 flex-1 overflow-hidden">
-            <div className="ap-loop items-center gap-14" style={{ animationDuration: '45s' }}>
-              {[...logos, ...logos].map((c, i) => <img key={i} src={c.logo} alt={i < logos.length ? c.name : ''} width={130} height={44} loading="lazy" className="ap-mono h-11 w-auto max-w-[130px] shrink-0 object-contain" />)}
+            <div className="ap-loop items-center gap-12 pl-12 sm:gap-[72px] sm:pl-16" style={{ animationDuration: `${Math.max(30, logos.length * 5)}s` }}>
+              {[...logos, ...logos].map((c, i) => { const h = logoHeight(c); return <img key={i} src={c.logo} alt={i < logos.length ? c.name : ''} aria-hidden={i >= logos.length || undefined} height={h} loading="lazy" decoding="async" className="ap-client w-auto max-w-none shrink-0 object-contain" style={{ ['--h' as string]: `${h}px` }} />; })}
             </div>
           </div>
         </div>

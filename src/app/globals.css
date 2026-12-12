@@ -370,3 +370,7 @@ html.menu-open .chat-pill { display: none; }
 /* Products page: sections with more than four products scroll sideways, four cards in view on large screens. */
 @media (min-width: 640px) { .ap-row > .ap-rowcard { width: calc((100% - 2 * 1rem) / 3); } }
 @media (min-width: 1280px) { .ap-row > .ap-rowcard { width: calc((100% - 3 * 1rem) / 4); } }
+
+/* Client strip (owner, Dec 2026): black logos sized by area; a little smaller on phones */
+.ap-client { height: calc(var(--h) * .78); }
+@media (min-width: 640px) { .ap-client { height: var(--h); } }

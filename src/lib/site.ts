@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { COMPANY, CLIENTS, makeLinks, formatPhonePK, type Client, type Company } from './company';
+import { COMPANY, CLIENTS, RETIRED_CLIENTS, monoLogo, makeLinks, formatPhonePK, type Client, type Company } from './company';
 import { kvGet } from './db';
 import { articles as defArticles, type Article } from '@/data/articles';
 import { PAGE_SEO, ARTICLE_SEO, type Seo } from '@/data/seo';
@@ -19,6 +19,15 @@ export type Collections = {
   catalog: CatalogSection[]; newArrivals: CatalogItem[]; industries: Industry[]; materials: Material[]; steps: OrderStep[];
   homeFaqs: Faq[]; howFaqs: Faq[]; clients: Client[]; articles: Article[]; studioProducts: StudioProduct[]; botFacts: BotFact[];
 };
+/** Client strip (owner, Dec 2026): drop retired clients, use the black logo files, keep the owner's order for known names. */
+function fixClients(list: Client[]): Client[] {
+  const order = CLIENTS.map(c => c.name.toLowerCase());
+  const rank = (c: Client) => { const i = order.indexOf(c.name.toLowerCase()); return i < 0 ? order.length : i; };
+  return list.filter(c => !RETIRED_CLIENTS.includes(c.name.trim().toLowerCase()))
+    .map(c => ({ ...c, logo: monoLogo(c.logo) }))
+    .map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map(x => x.c);
+}
+
 export const COLLECTION_KEYS: (keyof Collections)[] = ['heroSlides', 'printRows', 'benefits', 'catalog', 'newArrivals', 'industries', 'materials', 'steps', 'homeFaqs', 'howFaqs', 'clients', 'articles', 'studioProducts', 'botFacts'];
 export type SeoMap = Record<string, { title: string; description: string }>;
 
@@ -101,7 +110,7 @@ export function buildSite(o: Overrides): Site {
     heroSlides: fixSlides(c.heroSlides ?? d.heroSlides), printRows: (c.printRows ?? d.printRows).map(r => (r.cover ? r : { ...r, ...pick(PRINT_ROWS.find(x => x.kicker === r.kicker), ['cover', 'coverPos', 'tagline']) })),
     benefits: c.benefits ?? d.benefits, materials: c.materials ?? d.materials, catalog: c.catalog ?? d.catalog, newArrivals: c.newArrivals ?? d.newArrivals,
     industries: c.industries ?? d.industries, steps: c.steps ?? d.steps, homeFaqs: c.homeFaqs ?? d.homeFaqs, howFaqs: c.howFaqs ?? d.howFaqs,
-    clients: c.clients ?? d.clients, articles: c.articles ?? d.articles, studioProducts: c.studioProducts ?? d.studioProducts, botFacts: c.botFacts ?? d.botFacts,
+    clients: fixClients(c.clients ?? d.clients), articles: c.articles ?? d.articles, studioProducts: c.studioProducts ?? d.studioProducts, botFacts: c.botFacts ?? d.botFacts,
     seoFor: key => {
       const s = seo[key.startsWith('article:') ? key : `page:${key}`] ?? { title: '', description: '' };
       return { title: s.title, description: s.description, ...(absolute.has(key) ? { absolute: true } : {}) };
