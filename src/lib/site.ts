@@ -72,6 +72,8 @@ export function buildSite(o: Overrides): Site {
   if (c.heroSlides && c.heroSlides.some(sl => OLD_SLIDE.test(sl.image))) delete c.heroSlides;
   // Dec 2026: slides got their own colour themes and new photos (owner pick); slides saved before that fall back to the new defaults.
   if (c.heroSlides && !c.heroSlides.some(sl => sl.ink)) delete c.heroSlides;
+  // Dec 2026: the offset slide moved from ivory to espresso (owner); a saved slide still on the old ivory takes the new colours.
+  if (c.heroSlides) c.heroSlides = c.heroSlides.map(sl => (sl.bg === '#F3EEE7' && sl.ink === '#0A1A5C' ? { ...sl, ...HERO_SLIDES[1], ...{ kicker: sl.kicker, title: sl.title, text: sl.text, cta: sl.cta, href: sl.href, tab: sl.tab, image: sl.image, alt: sl.alt, hidden: sl.hidden, pos: sl.pos } } : sl));
   // Dec 2026 homepage redesign: the old Pouches / DTF / Offset rows ("01 · …") were replaced by the four tabs.
   if (c.printRows && c.printRows.some(r => /^\d\d\s·/.test(r.kicker))) delete c.printRows;
   // Dec 2026: Why choose us became picture rows; old saved items without pictures fall back to the new defaults.
