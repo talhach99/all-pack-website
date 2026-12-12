@@ -357,3 +357,10 @@ html.menu-open .chat-pill { display: none; }
   .ap-hero-fade img { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%); mask-image: linear-gradient(90deg, transparent 0, #000 34%); }
   .ap-hero-cut { width: 52%; padding: 6% 4% 3% 0; }
 }
+
+/* Header 3B (Dec 2026): blue dot under the current page, picture menus. */
+.ap-nav-dot::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #2B43F0; }
+.ap-mega { animation: apMega .18s cubic-bezier(.22,1,.36,1) both; }
+@keyframes apMega { from { opacity: 0; transform: translate(var(--tx, -50%), 6px); } to { opacity: 1; transform: translate(var(--tx, -50%), 0); } }
+.ap-mega-shade { background: rgba(10,20,51,.45); }
+@media (prefers-reduced-motion: reduce) { .ap-mega { animation: none; } }

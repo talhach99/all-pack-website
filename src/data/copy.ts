@@ -143,6 +143,11 @@ export const COPY: CopyField[] = [
 
   f('Footer and site', 'site.description', 'Business description (search engines)', 'ALL PACK makes custom printed packaging, labels and DTF apparel for brands that want premium packaging and print, from sample to full production.', 'long'),
   f('Footer and site', 'site.ogImage', 'Share picture (WhatsApp, Facebook, Google)', '/og-image.png', 'image', 'Shown when your site link is shared. Use a wide picture, about 1200 × 630.'),
+  f('Header menu', 'nav.feature.title', 'Products menu: card heading', 'Not sure what you need?'),
+  f('Header menu', 'nav.feature.text', 'Products menu: card text', 'Tell us about your product and we will suggest a structure.', 'long'),
+  f('Header menu', 'nav.feature.link', 'Products menu: card link text', 'Get a free consultation'),
+  f('Header menu', 'nav.feature.href', 'Products menu: card link goes to', '/contact', 'text', 'For example /contact or /studio'),
+  f('Header menu', 'nav.feature.image', 'Products menu: card picture', '/photos/hero-packaging-studio-v1-md.webp', 'image'),
   f('Footer and site', 'site.logoDark', 'Logo (header)', '/brand/allpack-logo.webp', 'image'),
   f('Footer and site', 'site.logo', 'Logo on dark backgrounds (footer)', '/brand/allpack-logo-light.webp', 'image'),
 
