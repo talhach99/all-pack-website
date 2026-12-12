@@ -353,6 +353,12 @@ html.menu-open .chat-pill { display: none; }
   .ap-hero-fade { width: 60%; }
   .ap-hero-fade img { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%); mask-image: linear-gradient(90deg, transparent 0, #000 34%); }
   .ap-hero-cut { width: 52%; padding: 6% 4% 3% 0; }
+  /* Text sits near the left edge (owner, Dec 2026: it overlapped the photo while the left side was empty). It stays inside
+     the left ~40% of the screen, before the photo's fade turns solid. */
+  .ap-hero-text { max-width: none; margin: 0; padding-left: clamp(32px, 4.5vw, 96px); padding-right: 0; }
+  .ap-hero-copy { max-width: none; }
+  .ap-hero-h1 { font-size: clamp(48px, 4.4vw, 72px); max-width: min(560px, 37vw); }
+  .ap-hero-copy > p { max-width: min(470px, 36vw); }
 }
 
 /* Header 3B (Dec 2026): navy line under the current page (on the header's bottom edge), picture menus. */

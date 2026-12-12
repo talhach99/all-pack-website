@@ -38,11 +38,11 @@ export function HeroSlider({ slides: HERO_SLIDES, seconds = 6 }: { slides: HeroS
           fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async" style={s.pos ? { objectPosition: s.pos } : undefined} />
       </div>
       {/* text */}
-      <div className="relative mx-auto max-w-[1160px] px-5 sm:px-8 xl:px-0">
+      <div className="ap-hero-text relative mx-auto max-w-[1160px] px-5 sm:px-8 xl:px-0">
         <div className="flex min-h-[400px] flex-col pb-8 pt-2 sm:min-h-[380px] sm:pb-10 lg:min-h-[560px] lg:justify-center lg:py-20">
-          <div key={`t${i}`} className={`flex max-w-[560px] flex-col gap-5${i === 0 && !moved.current ? ' ap-still' : ''}`}>
+          <div key={`t${i}`} className={`ap-hero-copy flex max-w-[560px] flex-col gap-5${i === 0 && !moved.current ? ' ap-still' : ''}`}>
             <span className="ap-rise text-[13px] font-bold uppercase tracking-[.14em]" style={{ color: 'var(--h-accent)' }}>{s.kicker}</span>
-            <h1 className="ap-rise ap-d1 text-[40px] leading-[.98] tracking-[-.035em] sm:text-[54px] lg:text-[64px] xl:text-[72px]" style={{ color: 'var(--h-ink)' }}>{s.title}</h1>
+            <h1 className="ap-rise ap-d1 ap-hero-h1 text-[40px] leading-[.98] tracking-[-.035em] sm:text-[54px]" style={{ color: 'var(--h-ink)' }}>{s.title}</h1>
             <p className="ap-rise ap-d2 max-w-[470px] text-[16px] leading-[1.6] sm:text-[18px]" style={{ color: 'var(--h-muted)' }}>{s.text}</p>
             <div className="ap-rise ap-d3 mt-2 flex flex-wrap gap-3">
               <Link href={s.href} className="ap-btn ap-hero-main">{s.cta} <span className="ap-go" aria-hidden="true">&rarr;</span></Link>
