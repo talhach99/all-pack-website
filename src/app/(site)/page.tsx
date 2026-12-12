@@ -113,22 +113,22 @@ export default async function Home() {
       )}
 
       {/* How it works: four steps on a line */}
-      <section className="ap-defer ap-stone px-5 py-20 sm:py-28">
+      <section className="ap-defer bg-[#0A1433] px-5 py-20 text-white sm:py-28">
         <div className="ap-rv mx-auto max-w-[1160px]">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <div><span className="ap-kicker">{t['home.how.kicker']}</span><h2 className="mt-3 max-w-[560px] text-[32px] leading-[1.05] sm:text-[46px]">{t['home.how.title']}</h2></div>
+            <div><span className="text-[13px] font-bold uppercase tracking-[.14em] text-[#22C3EE]">{t['home.how.kicker']}</span><h2 className="mt-3 max-w-[560px] text-[32px] leading-[1.05] !text-white sm:text-[46px]">{t['home.how.title']}</h2></div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/contact" className="ap-btn bg-[#0A1433] text-white hover:bg-[#16224D]">{t['home.how.quote']} <span className="ap-go" aria-hidden="true">&rarr;</span></Link>
-              <Link href="/how-it-works" className="ap-btn ap-ghost">{t['home.how.cta']}</Link>
+              <Link href="/contact" className="ap-btn bg-white text-[#0A1433] hover:bg-[#E9EDF7]">{t['home.how.quote']} <span className="ap-go" aria-hidden="true">&rarr;</span></Link>
+              <Link href="/how-it-works" className="ap-btn ap-ghost-light">{t['home.how.cta']}</Link>
             </div>
           </div>
-          <ol className="mt-14 grid gap-10 border-t border-[#DEDBD4] sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+          <ol className="mt-14 grid gap-10 border-t border-white/[.16] sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
             {(['1', '2', '3', '4'] as const).map(n => (
               <li key={n} className="relative pt-8 lg:pr-8">
-                <span className="absolute -top-[5px] left-0 h-[9px] w-[9px] rounded-full bg-[#0A1433]" aria-hidden="true" />
-                <span className="text-[13px] font-extrabold tracking-[.1em] text-[#2B43F0]">STEP 0{n}</span>
-                <h3 className="mt-3 text-[21px] leading-tight !tracking-[-.01em]">{t[`home.how.s${n}.title`]}</h3>
-                <p className="mt-2 text-[15px] leading-[1.6] text-[#5C6070]">{t[`home.how.s${n}.text`]}</p>
+                <span className="absolute -top-[5px] left-0 h-[9px] w-[9px] rounded-full bg-[#22C3EE]" aria-hidden="true" />
+                <span className="text-[13px] font-extrabold tracking-[.1em] text-[#22C3EE]">STEP 0{n}</span>
+                <h3 className="mt-3 text-[21px] leading-tight !tracking-[-.01em] !text-white">{t[`home.how.s${n}.title`]}</h3>
+                <p className="mt-2 text-[15px] leading-[1.6] text-[#B8C0D9]">{t[`home.how.s${n}.text`]}</p>
               </li>
             ))}
           </ol>
