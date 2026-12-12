@@ -23,7 +23,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   { kicker: 'Offset printing', title: 'Color that holds, run after run.', text: 'Cartons, labels and leaflets printed in CMYK and Pantone, with the same sharp color on the last sheet as the first.', cta: 'See offset printing', href: '/products#pharma', image: '/photos/hero-offset-marble-v1.webp', srcSet: '/photos/hero-offset-marble-v1-md.webp 900w, /photos/hero-offset-marble-v1.webp 1600w', alt: 'ALL PACK printed gift boxes, cards, a hoodie, a tote and tumblers on a marble table with a gold shelf', tab: 'Offset printing', pos: '62% 50%',
     bg: '#EFEDE8', ink: '#0A1433', muted: '#565B6B', accent: '#2B43F0', button: '#0A1433', buttonInk: '#FFFFFF' },
   { kicker: 'DTF printing', title: 'Your artwork, on everything they wear.', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps. Soft to the touch, sharp at the edges and built to last wash after wash.', cta: 'See DTF printing', href: '/products#apparel', image: '/photos/hero-dtf-rack-v1.webp', srcSet: '/photos/hero-dtf-rack-v1-md.webp 900w, /photos/hero-dtf-rack-v1.webp 1600w', alt: 'DTF-printed tees, hoodies and a tote bag hanging on a rail, with folded printed garments on a table below', tab: 'DTF printing', pos: '70% 50%',
-    bg: '#262A20', ink: '#F4EEE2', muted: '#C9C3B2', accent: '#D9C29A', button: '#F4EEE2', buttonInk: '#262A20' },
+    bg: '#E5F1EF', ink: '#0F2C2B', muted: '#4C6463', accent: '#1F7C74', button: '#0F2C2B', buttonInk: '#FFFFFF' },
 ];
 
 /** Homepage "Why brands choose ALL PACK": alternating picture-and-text rows. `points` = one bullet per line. */
