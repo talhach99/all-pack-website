@@ -368,7 +368,4 @@ html.menu-open .chat-pill { display: none; }
 /* Homepage B2 (Dec 2026): darken the bottom of the "What we make" photo cards so the white text reads. */
 .ap-card-shade { background: linear-gradient(180deg, rgba(10,20,51,0) 42%, rgba(10,20,51,.72) 100%); }
 
-/* Homepage FAQ "Ask ALL PACK" card: the small plane takes off on hover. */
-.ap-ask-plane { transform-box: fill-box; transform-origin: center; transition: transform .45s cubic-bezier(.22,1,.36,1); }
-.ap-ask:hover .ap-ask-plane { transform: translate(4px,-4px); }
-@media (prefers-reduced-motion: reduce) { .ap-ask-plane { transition: none; } }
+

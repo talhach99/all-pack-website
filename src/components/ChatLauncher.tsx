@@ -102,32 +102,51 @@ export const ChatLauncher = forwardRef<HTMLButtonElement | null, Props>(function
     >
       <span className="cl-ring" aria-hidden="true" />
       <svg viewBox="0 0 100 100" className="cl-art" aria-hidden="true">
-        <circle cx="50" cy="50" r="50" fill="#0A1F5C" />
-        <g className="cl-face">
-          {/* typing dots */}
-          <g className="cl-dots" fill="#fff"><circle cx="22" cy="27.5" r="1.9" /><circle cx="28" cy="27.5" r="1.9" /><circle cx="34" cy="27.5" r="1.9" /></g>
-          {/* sparkle */}
-          <path className="cl-star" d="M77 10.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#7CC4F0" />
-          {/* open box */}
-          <g fill="#fff">
-            <path d="M20.6 42.3L43.1 36.5 50 43.3 27.5 49.2z" />
-            <path d="M57.3 36.5L79.4 42.3 72.5 49.2 50.4 43.3z" />
-            <path d="M29.2 49.8L50 43.9 70.4 49.8 50 55.6z" />
-            <path d="M20.3 57.3L27.5 49.8 49.6 56.5 42.5 64.2z" />
-            <path d="M50.4 56.5L72.5 49.8 79.7 57.3 57.3 64.2z" />
-            <path d="M27.9 60.8L42.7 65.6 49.6 57 49.6 82.3 27.9 75.6z" />
-            <path d="M50.4 57L57.3 65.6 72.1 60.6 72.1 75.6 50.4 82.3z" />
-          </g>
-          {/* dashed trail from the box to the plane */}
-          <path className="cl-trail" d="M42 50.2C51 51 56.5 45 55.2 39.5C54.2 35 48.3 34.6 48.4 38.6C48.5 42.6 56 43.4 62.5 38.6L66 35.4" fill="none" stroke="#9FB4E8" strokeWidth="0.9" strokeDasharray="1.8 1.6" strokeLinecap="round" />
-          {/* paper plane */}
-          <g className="cl-plane">
-            <path d="M82.3 17.3L60.2 24.4 65.4 27.3 67.7 33.8 70.2 30.6 76.3 33.4z" fill="#fff" />
-            <path d="M82.3 17.3L65.4 27.3M82.3 17.3L70.2 30.6" stroke="#0A1F5C" strokeWidth="0.7" fill="none" />
-          </g>
-        </g>
+        <ChatMarkArt />
         <g className="cl-x" stroke="#fff" strokeWidth="5" strokeLinecap="round"><path d="M38 38l24 24M62 38L38 62" /></g>
       </svg>
     </button>
   );
 });
+
+/** The launcher's box-and-plane drawing (navy circle, typing dots, sparkle, dashed trail, plane), shared with other buttons. */
+function ChatMarkArt() {
+  return (
+    <>
+        <circle cx="50" cy="50" r="50" fill="#0A1F5C" />
+      <g className="cl-face">
+        {/* typing dots */}
+        <g className="cl-dots" fill="#fff"><circle cx="22" cy="27.5" r="1.9" /><circle cx="28" cy="27.5" r="1.9" /><circle cx="34" cy="27.5" r="1.9" /></g>
+        {/* sparkle */}
+        <path className="cl-star" d="M77 10.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#7CC4F0" />
+        {/* open box */}
+        <g fill="#fff">
+          <path d="M20.6 42.3L43.1 36.5 50 43.3 27.5 49.2z" />
+          <path d="M57.3 36.5L79.4 42.3 72.5 49.2 50.4 43.3z" />
+          <path d="M29.2 49.8L50 43.9 70.4 49.8 50 55.6z" />
+          <path d="M20.3 57.3L27.5 49.8 49.6 56.5 42.5 64.2z" />
+          <path d="M50.4 56.5L72.5 49.8 79.7 57.3 57.3 64.2z" />
+          <path d="M27.9 60.8L42.7 65.6 49.6 57 49.6 82.3 27.9 75.6z" />
+          <path d="M50.4 57L57.3 65.6 72.1 60.6 72.1 75.6 50.4 82.3z" />
+        </g>
+        {/* dashed trail from the box to the plane */}
+        <path className="cl-trail" d="M42 50.2C51 51 56.5 45 55.2 39.5C54.2 35 48.3 34.6 48.4 38.6C48.5 42.6 56 43.4 62.5 38.6L66 35.4" fill="none" stroke="#9FB4E8" strokeWidth="0.9" strokeDasharray="1.8 1.6" strokeLinecap="round" />
+        {/* paper plane */}
+        <g className="cl-plane">
+          <path d="M82.3 17.3L60.2 24.4 65.4 27.3 67.7 33.8 70.2 30.6 76.3 33.4z" fill="#fff" />
+          <path d="M82.3 17.3L65.4 27.3M82.3 17.3L70.2 30.6" stroke="#0A1F5C" strokeWidth="0.7" fill="none" />
+        </g>
+      </g>
+    </>
+  );
+}
+
+/** The chat launcher's animated mark with its rotating cyan ring, for use inside other buttons (e.g. the homepage FAQ card). */
+export function ChatMark({ className = 'h-14 w-14' }: { className?: string }) {
+  return (
+    <span className={`relative inline-block flex-none ${className}`} aria-hidden="true">
+      <span className="cl-ring" />
+      <svg viewBox="0 0 100 100" className="cl-art"><ChatMarkArt /></svg>
+    </span>
+  );
+}
