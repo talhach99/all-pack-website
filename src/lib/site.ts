@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { COMPANY, CLIENTS, RETIRED_CLIENTS, monoLogo, makeLinks, formatPhonePK, type Client, type Company } from './company';
+import { COMPANY, CLIENTS, RETIRED_CLIENTS, colourLogo, makeLinks, formatPhonePK, type Client, type Company } from './company';
 import { kvGet } from './db';
 import { articles as defArticles, type Article } from '@/data/articles';
 import { PAGE_SEO, ARTICLE_SEO, type Seo } from '@/data/seo';
@@ -20,12 +20,12 @@ export type Collections = {
   catalog: CatalogSection[]; newArrivals: CatalogItem[]; industries: Industry[]; materials: Material[]; steps: OrderStep[];
   homeFaqs: Faq[]; howFaqs: Faq[]; clients: Client[]; articles: Article[]; studioProducts: StudioProduct[]; botFacts: BotFact[]; productTiles: ProductTile[];
 };
-/** Client strip (owner, Dec 2026): drop retired clients, use the black logo files, keep the owner's order for known names. */
+/** Client strip (owner, Dec 2026): drop retired clients, use the colour logo files, keep the owner's order for known names. */
 function fixClients(list: Client[]): Client[] {
   const order = CLIENTS.map(c => c.name.toLowerCase());
   const rank = (c: Client) => { const i = order.indexOf(c.name.toLowerCase()); return i < 0 ? order.length : i; };
   return list.filter(c => !RETIRED_CLIENTS.includes(c.name.trim().toLowerCase()))
-    .map(c => ({ ...c, logo: monoLogo(c.logo) }))
+    .map(c => ({ ...c, logo: colourLogo(c.logo) }))
     .map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map(x => x.c);
 }
 

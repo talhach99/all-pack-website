@@ -24,7 +24,7 @@ export default async function Home() {
     <main className="ap">
       {HERO_SLIDES.length > 0 && <HeroSlider slides={HERO_SLIDES} seconds={heroSeconds} />}
 
-      {/* Client logos: Printful-style strip (owner, Dec 2026). Black logos, equal visual weight, slow loop; hidden when clients.visible = no */}
+      {/* Client logos: Printful-style strip (owner, Dec 2026). Logos in their original colours, equal visual weight, slow loop; hidden when clients.visible = no */}
       {showClients && <section aria-label="Our clients" className="border-b border-[#E8E6E1] bg-white">
         <div className="mx-auto flex max-w-[1440px] flex-col items-stretch gap-5 py-8 sm:flex-row sm:items-center sm:gap-0 sm:py-12">
           <div className="shrink-0 px-5 text-center sm:w-[290px] sm:border-r sm:border-[#0A1433] sm:py-5 sm:pl-10 sm:pr-8 sm:text-left">
