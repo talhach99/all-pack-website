@@ -95,23 +95,23 @@ export default async function Home() {
 
       {/* Warehouse banner: from sample to scale */}
       {t['home.scale.title'] && (
-        <section className="relative overflow-hidden bg-[#0A1433] px-5">
-          <img src={t['home.scale.image']} alt="ALL PACK warehouse with packed orders ready to ship" width={1600} height={1067} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,20,51,.78),rgba(10,20,51,.9))] lg:bg-[linear-gradient(90deg,rgba(10,20,51,.93)_0,rgba(10,20,51,.76)_40%,rgba(10,20,51,.12)_78%)]" />
-          <div className="ap-rv relative mx-auto flex max-w-[1160px] flex-col gap-5 py-20 sm:py-24 lg:min-h-[560px] lg:justify-center">
-            <span className="text-[13px] font-bold uppercase tracking-[.14em] text-[#7FD8F2]">{t['home.scale.kicker']}</span>
-            <h2 className="max-w-[580px] text-[36px] leading-[1.03] !text-white sm:text-[52px]">{t['home.scale.title']}</h2>
-            <ol className="mt-3 grid max-w-[840px] border-t border-white/20 sm:grid-cols-3">
+        <section className="relative overflow-hidden bg-white lg:px-5">
+          <img src={t['home.scale.image']} alt="ALL PACK warehouse with packed orders ready to ship" width={1600} height={1067} loading="lazy" className="h-[240px] w-full object-cover sm:h-[340px] lg:absolute lg:inset-0 lg:h-full" />
+          <div className="absolute inset-0 hidden lg:block lg:bg-[linear-gradient(90deg,#fff_0,rgba(255,255,255,.96)_44%,rgba(255,255,255,.6)_62%,rgba(255,255,255,0)_82%)]" />
+          <div className="ap-rv relative mx-auto flex max-w-[1160px] flex-col gap-5 px-5 py-14 sm:py-20 lg:px-0 lg:py-24 lg:min-h-[560px] lg:justify-center">
+            <span className="text-[13px] font-bold uppercase tracking-[.14em] text-[#2B43F0]">{t['home.scale.kicker']}</span>
+            <h2 className="max-w-[580px] text-[36px] leading-[1.03] !text-[#0B0D12] sm:text-[52px]">{t['home.scale.title']}</h2>
+            <ol className="mt-3 grid max-w-[840px] border-t border-[#E2DFD8] sm:grid-cols-3">
               {(t['home.scale.points'] || '').split('\n').map(x => x.trim()).filter(Boolean).map((x, i) => (
-                <li key={x} className="flex gap-4 border-b border-white/15 py-4 sm:block sm:border-b-0 sm:py-0 sm:pr-6 sm:pt-5 [&:not(:first-child)]:sm:border-l [&:not(:first-child)]:sm:border-white/20 [&:not(:first-child)]:sm:pl-6">
-                  <span className="w-6 flex-none text-[13px] font-bold text-[#7FD8F2] sm:mb-1.5 sm:block sm:w-auto">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="text-[16px] font-semibold leading-[1.45] text-white">{x}</span>
+                <li key={x} className="flex gap-4 border-b border-[#E2DFD8] py-4 sm:block sm:border-b-0 sm:py-0 sm:pr-6 sm:pt-5 [&:not(:first-child)]:sm:border-l [&:not(:first-child)]:sm:border-[#E2DFD8] [&:not(:first-child)]:sm:pl-6">
+                  <span className="w-6 flex-none text-[13px] font-bold text-[#2B43F0] sm:mb-1.5 sm:block sm:w-auto">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="text-[16px] font-semibold leading-[1.45] text-[#24262C]">{x}</span>
                 </li>
               ))}
             </ol>
             <div className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <Link href="/contact" className="ap-btn ap-white">{t['home.scale.cta']} <span className="ap-go" aria-hidden="true">›</span></Link>
-              {t['home.scale.badges'] && <ul className="flex flex-wrap gap-x-5 gap-y-2">{t['home.scale.badges'].split(',').map(x => x.trim()).filter(Boolean).map(x => <li key={x} className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[.06em] text-[#C9D2EA]"><span className="text-[#7FD8F2]" aria-hidden="true">✓</span>{x}</li>)}</ul>}
+              <Link href="/contact" className="ap-btn ap-dark">{t['home.scale.cta']} <span className="ap-go" aria-hidden="true">›</span></Link>
+              {t['home.scale.badges'] && <ul className="flex flex-wrap gap-x-5 gap-y-2">{t['home.scale.badges'].split(',').map(x => x.trim()).filter(Boolean).map(x => <li key={x} className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[.06em] text-[#3B4256]"><span className="text-[#2B43F0]" aria-hidden="true">✓</span>{x}</li>)}</ul>}
             </div>
           </div>
         </section>
