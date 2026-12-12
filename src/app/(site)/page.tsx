@@ -104,8 +104,8 @@ export default async function Home() {
         <div className="ap-rv mx-auto flex max-w-[1160px] flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-4 lg:gap-5">
           <div className="col-span-2 flex flex-col justify-between gap-5 rounded-[18px] bg-[#0A1433] p-6 text-white sm:gap-7 sm:p-10 lg:aspect-[2.035/1] lg:gap-4 lg:p-10">
             <div>
-              <span className="text-[12px] font-bold uppercase tracking-[.16em] text-[#22C3EE]">{t['home.grid.kicker']}</span>
-              <h2 className="mt-3 max-w-[480px] text-[26px] leading-[1.1] !text-white sm:text-[34px]">{t['home.grid.title']}</h2>
+              {t['home.grid.kicker'] && <span className="mb-3 block text-[12px] font-bold uppercase tracking-[.16em] text-[#22C3EE]">{t['home.grid.kicker']}</span>}
+              <h2 className="max-w-[480px] text-[28px] leading-[1.1] !text-white sm:text-[40px]">{t['home.grid.title']}</h2>
               {t['home.grid.text'] && <p className="mt-3 max-w-[440px] text-[15px] leading-[1.55] text-[#B9C0D8] hidden sm:block sm:text-[16px] lg:hidden">{t['home.grid.text']}</p>}
             </div>
             <Link href="/products" className="ap-btn ap-white self-start">{t['home.grid.cta']} <span className="ap-go" aria-hidden="true">&rarr;</span></Link>
