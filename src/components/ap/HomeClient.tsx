@@ -49,24 +49,6 @@ export function HeroSlider({ slides: HERO_SLIDES, seconds = 6 }: { slides: HeroS
           </div>
         </div>
       </div>
-      {/* progress tabs */}
-      {HERO_SLIDES.length > 1 && (
-        <div className="ap-hero-tabs relative">
-          <div className="mx-auto grid max-w-[1160px] grid-cols-3 gap-4 px-5 sm:px-8 xl:px-0">
-            {HERO_SLIDES.map((h, k) => (
-              <button key={`${h.tab}-${k}`} type="button" onClick={() => { setI(k); start(); }} aria-label={`Show slide ${k + 1}: ${h.tab}`} aria-current={k === i}
-                className="flex min-h-[56px] flex-col justify-start gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--h-accent)]">
-                <span className="block h-[2px] overflow-hidden" style={{ background: 'color-mix(in srgb, var(--h-ink) 14%, transparent)' }}>
-                  {k === i && <span key={`p${i}`} className="ap-prog block h-full" style={{ animationDuration: `${seconds}s`, background: 'var(--h-accent)' }} />}
-                </span>
-                <span className="pb-4 text-[12px] font-bold leading-tight transition-colors sm:text-[14px]" style={{ color: k === i ? 'var(--h-ink)' : 'color-mix(in srgb, var(--h-ink) 45%, transparent)' }}>
-                  0{k + 1}<span className="hidden sm:inline">&nbsp; {h.tab}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </section>
   );
 }

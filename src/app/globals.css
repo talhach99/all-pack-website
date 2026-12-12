@@ -204,8 +204,6 @@ html.menu-open .wa-float { display: none; }
 .ap-d1 { animation-delay: .08s; } .ap-d2 { animation-delay: .16s; } .ap-d3 { animation-delay: .24s; }
 @keyframes ap-heroin { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
 .ap-heroimg { animation: ap-heroin 1.1s cubic-bezier(.16,.84,.3,1) both; }
-@keyframes ap-prog { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ap-prog { transform-origin: left; animation: ap-prog 6s linear both; }
 @keyframes ap-loop { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
 .ap-loop { display: flex; width: max-content; animation: ap-loop 60s linear infinite; will-change: transform; backface-visibility: hidden; }
 .ap-loopwrap:hover .ap-loop { animation-play-state: paused; }
@@ -340,7 +338,6 @@ html.menu-open .chat-pill { display: none; }
 
 /* Homepage hero with a colour theme per slide (Dec 2026). Colours come from the slide as CSS variables. */
 .ap-hero { background: var(--h-bg); transition: background-color .6s ease; }
-.ap-hero-tabs { background: var(--h-bg); transition: background-color .6s ease; }
 .ap-hero-main { background: var(--h-btn); color: var(--h-btn-ink); }
 .ap-hero-main:hover { filter: brightness(1.08); }
 .ap-hero-ghost { border: 1px solid color-mix(in srgb, var(--h-ink) 24%, transparent); color: var(--h-ink); }
@@ -352,7 +349,7 @@ html.menu-open .chat-pill { display: none; }
 .ap-hero-cut img { object-fit: contain; filter: drop-shadow(0 26px 30px rgba(10,20,51,.22)); }
 @media (min-width: 640px) { .ap-hero-media { height: 420px; } }
 @media (min-width: 1024px) {
-  .ap-hero-media { position: absolute; top: 0; right: 0; bottom: 74px; height: auto; }
+  .ap-hero-media { position: absolute; top: 0; right: 0; bottom: 0; height: auto; }
   .ap-hero-fade { width: 60%; }
   .ap-hero-fade img { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%); mask-image: linear-gradient(90deg, transparent 0, #000 34%); }
   .ap-hero-cut { width: 52%; padding: 6% 4% 3% 0; }
