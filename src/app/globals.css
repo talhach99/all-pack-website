@@ -366,3 +366,7 @@ html.menu-open .chat-pill { display: none; }
 .ap-card-shade { background: linear-gradient(180deg, rgba(10,20,51,0) 42%, rgba(10,20,51,.72) 100%); }
 
 
+
+/* Products page: sections with more than four products scroll sideways, four cards in view on large screens. */
+@media (min-width: 640px) { .ap-row > .ap-rowcard { width: calc((100% - 2 * 1rem) / 3); } }
+@media (min-width: 1280px) { .ap-row > .ap-rowcard { width: calc((100% - 3 * 1rem) / 4); } }

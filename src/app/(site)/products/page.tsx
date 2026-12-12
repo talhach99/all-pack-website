@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { SlideRow } from '@/components/ap/SlideRow';
 import { getSite, pageMeta } from '@/lib/site';
 import { type CatalogItem } from '@/data/home';
 import { Arrivals } from '@/components/ap/Arrivals';
@@ -63,16 +64,16 @@ export default async function ProductsPage() {
                   <Link href="/contact" className="text-[15px] font-bold text-[#2B43F0]">Get a quote →</Link>
                 </div>
               )}
-              <div className="ap-swipe -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 scroll-px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 xl:grid-cols-4">
+              <SlideRow label={s.title}>
                 {s.items.filter(it => it.src).map(it => (
-                  <div key={it.name} className="group flex w-[66%] flex-none snap-start flex-col gap-2 rounded-[22px] bg-white p-2.5 pb-3 transition-shadow sm:w-auto hover:shadow-[0_10px_30px_rgba(16,24,40,.08)]">
+                  <div key={it.name} className="ap-rowcard group flex w-[66%] flex-none snap-start flex-col gap-2 rounded-[22px] bg-white p-2.5 pb-3 transition-shadow sm:w-auto hover:shadow-[0_10px_30px_rgba(16,24,40,.08)]">
                     <div className="transition-transform duration-200 group-hover:-translate-y-0.5"><Thumb item={it} /></div>
                     <span className="px-1 pt-1 text-[11px] font-bold uppercase tracking-[.08em] text-[#6B7180]">{s.title}</span>
                     <span className="px-1 text-[15px] font-bold leading-snug">{it.name}</span>
                     <Link href={`/contact?product=${encodeURIComponent(it.name)}`} className="mt-auto rounded-full bg-[#111] px-4 py-2.5 text-center text-[13px] font-bold text-white transition-colors hover:bg-[#2B43F0]">Request a quote</Link>
                   </div>
                 ))}
-              </div>
+              </SlideRow>
             </section>
           ))}
         </div>
