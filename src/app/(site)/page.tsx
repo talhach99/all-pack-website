@@ -94,19 +94,23 @@ export default async function Home() {
 
       {/* Warehouse banner: from sample to scale */}
       {t['home.scale.title'] && (
-        <section className="bg-white px-5 py-20 sm:py-24">
-          <div className="ap-rv relative mx-auto max-w-[1160px] overflow-hidden rounded-[20px] bg-[#0B0D12]">
-            <img src={t['home.scale.image']} alt="ALL PACK warehouse with packed orders ready to ship" width={1600} height={600} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="relative p-4 sm:p-10 md:py-14">
-              <div className="max-w-[440px] rounded-[16px] bg-white p-7 sm:p-9">
-                <span className="ap-kicker">{t['home.scale.kicker']}</span>
-                <h2 className="mt-3 text-[26px] leading-[1.15] sm:text-[30px]">{t['home.scale.title']}</h2>
-                <ul className="mt-5 flex flex-col gap-3">
-                  {(t['home.scale.points'] || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => <li key={x} className="flex items-start gap-3 text-[15px] leading-[1.5] text-[#24262C]"><Tick />{x}</li>)}
-                </ul>
-                {t['home.scale.badges'] && <div className="mt-5 flex flex-wrap gap-2">{t['home.scale.badges'].split(',').map(x => x.trim()).filter(Boolean).map(x => <span key={x} className="inline-flex items-center gap-1.5 rounded-full border border-[#E2DFD8] px-3 py-1.5 text-[12px] font-bold uppercase tracking-[.04em]"><span className="text-[#16A34A]" aria-hidden="true">✓</span>{x}</span>)}</div>}
-                <Link href="/contact" className="ap-btn ap-dark mt-7 inline-flex">{t['home.scale.cta']} <span className="ap-go">›</span></Link>
-              </div>
+        <section className="relative overflow-hidden bg-[#0A1433] px-5">
+          <img src={t['home.scale.image']} alt="ALL PACK warehouse with packed orders ready to ship" width={1600} height={1067} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,20,51,.78),rgba(10,20,51,.9))] lg:bg-[linear-gradient(90deg,rgba(10,20,51,.93)_0,rgba(10,20,51,.76)_40%,rgba(10,20,51,.12)_78%)]" />
+          <div className="ap-rv relative mx-auto flex max-w-[1160px] flex-col gap-5 py-20 sm:py-24 lg:min-h-[560px] lg:justify-center">
+            <span className="text-[13px] font-bold uppercase tracking-[.14em] text-[#7FD8F2]">{t['home.scale.kicker']}</span>
+            <h2 className="max-w-[580px] text-[36px] leading-[1.03] !text-white sm:text-[52px]">{t['home.scale.title']}</h2>
+            <ol className="mt-3 grid max-w-[840px] border-t border-white/20 sm:grid-cols-3">
+              {(t['home.scale.points'] || '').split('\n').map(x => x.trim()).filter(Boolean).map((x, i) => (
+                <li key={x} className="flex gap-4 border-b border-white/15 py-4 sm:block sm:border-b-0 sm:py-0 sm:pr-6 sm:pt-5 [&:not(:first-child)]:sm:border-l [&:not(:first-child)]:sm:border-white/20 [&:not(:first-child)]:sm:pl-6">
+                  <span className="w-6 flex-none text-[13px] font-bold text-[#7FD8F2] sm:mb-1.5 sm:block sm:w-auto">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="text-[16px] font-semibold leading-[1.45] text-white">{x}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <Link href="/contact" className="ap-btn ap-white">{t['home.scale.cta']} <span className="ap-go" aria-hidden="true">›</span></Link>
+              {t['home.scale.badges'] && <ul className="flex flex-wrap gap-x-5 gap-y-2">{t['home.scale.badges'].split(',').map(x => x.trim()).filter(Boolean).map(x => <li key={x} className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[.06em] text-[#C9D2EA]"><span className="text-[#7FD8F2]" aria-hidden="true">✓</span>{x}</li>)}</ul>}
             </div>
           </div>
         </section>
@@ -186,8 +190,4 @@ function TrustIcon({ n }: { n: '1' | '2' | '3' | '4' }) {
       {n === '3' && (<><path d="M12 27v-4a12 12 0 0124 0v4" {...c} /><rect x="9" y="25" width="7" height="11" rx="3" {...c} fill="#CFF3FC" /><rect x="32" y="25" width="7" height="11" rx="3" {...c} fill="#CFF3FC" /><path d="M35.5 36c0 3.5-3 5.5-7.5 5.5h-3" {...c} /></>)}
     </svg>
   );
-}
-
-function Tick() {
-  return <svg viewBox="0 0 20 20" className="mt-[2px] h-5 w-5 flex-none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#E8F8FD" /><path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="#0A208C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
