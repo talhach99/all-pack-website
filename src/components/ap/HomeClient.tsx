@@ -70,17 +70,34 @@ export function HeroSlider({ slides: HERO_SLIDES, seconds = 6 }: { slides: HeroS
   );
 }
 
-/** "Ask ALL PACK" card in the homepage FAQ: opens the chat assistant (ChatWidget listens for the `ap:open-chat` event). */
+/**
+ * "Ask ALL PACK" card in the homepage FAQ: navy card with the chat launcher's box-and-plane mark, an online dot and an
+ * arrow that slides on hover. Opens the chat assistant (ChatWidget listens for the `ap:open-chat` event).
+ */
 export function AskButton({ label, sub }: { label: string; sub: string }) {
   if (!label) return null;
   return (
     <button type="button" onClick={() => window.dispatchEvent(new Event('ap:open-chat'))}
-      className="mt-8 flex w-full max-w-[400px] items-center gap-4 rounded-[20px] border border-[#ECEAE5] bg-[#F7F7F5] p-4 text-left transition-colors hover:border-[#0A1433] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]">
-      <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-[#0A1433] text-white" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z" /></svg>
+      className="ap-ask group relative mt-8 flex w-full max-w-[420px] items-center gap-4 overflow-hidden rounded-[22px] bg-[#0A1433] p-4 pr-5 text-left text-white shadow-[0_18px_40px_-18px_rgba(10,20,51,.6)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]">
+      <span className="relative grid h-14 w-14 flex-none place-items-center rounded-2xl bg-white/[.08] ring-1 ring-white/10" aria-hidden="true">
+        <svg viewBox="0 0 100 100" className="h-10 w-10">
+          <g fill="#fff">
+            <path d="M20.6 42.3L43.1 36.5 50 43.3 27.5 49.2z" /><path d="M57.3 36.5L79.4 42.3 72.5 49.2 50.4 43.3z" />
+            <path d="M29.2 49.8L50 43.9 70.4 49.8 50 55.6z" /><path d="M20.3 57.3L27.5 49.8 49.6 56.5 42.5 64.2z" />
+            <path d="M50.4 56.5L72.5 49.8 79.7 57.3 57.3 64.2z" /><path d="M27.9 60.8L42.7 65.6 49.6 57 49.6 82.3 27.9 75.6z" />
+            <path d="M50.4 57L57.3 65.6 72.1 60.6 72.1 75.6 50.4 82.3z" />
+          </g>
+          <g className="ap-ask-plane"><path d="M82.3 17.3L60.2 24.4 65.4 27.3 67.7 33.8 70.2 30.6 76.3 33.4z" fill="#22C3EE" /></g>
+        </svg>
+        <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[#0A1433] bg-[#2ED47A]" />
       </span>
-      <span><b className="block text-[15.5px] font-bold text-[#0A1433]">{label}</b>{sub && <span className="block text-[13.5px] text-[#6A6D76]">{sub}</span>}</span>
-      <span className="ml-auto text-[18px] text-[#0A1433]" aria-hidden="true">&rarr;</span>
+      <span className="min-w-0">
+        <b className="block text-[16.5px] font-bold">{label}</b>
+        {sub && <span className="mt-0.5 block text-[13.5px] text-[#B8C0D9]">{sub}</span>}
+      </span>
+      <span className="ml-auto grid h-10 w-10 flex-none place-items-center rounded-full bg-white text-[#0A1433] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </span>
     </button>
   );
 }

@@ -5,7 +5,7 @@ import type { Faq } from '@/lib/site';
 
 /** Lightweight FAQ list (CSS height transition, no animation library). */
 export function FaqAccordion({ faqs, limit }: { faqs: Faq[]; limit?: number; dark?: boolean }) {
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(null); // all closed until a visitor clicks a question (owner, Dec 2026)
   const list = limit ? faqs.slice(0, limit) : faqs;
   return (
     <div className="border-t border-[#E8E6E1]">
