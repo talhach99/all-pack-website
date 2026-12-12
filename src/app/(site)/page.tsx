@@ -37,13 +37,18 @@ export default async function Home() {
         </div>
       </section>}
 
-      {/* Trust line: four items in one slim row (owner picked homepage B2, Dec 2026) */}
+      {/* Trust line. Desktop: four items in one slim row (homepage B2). Phones: 2×2 soft stone cards with short text (owner pick A, Dec 2026) */}
       <section className="border-b border-[#ECEAE5] bg-white px-5">
-        <ul className="mx-auto grid max-w-[1160px] grid-cols-2 gap-x-4 gap-y-6 py-7 lg:grid-cols-4 lg:gap-0 lg:py-8">
+        <ul className="mx-auto grid max-w-[1160px] grid-cols-2 gap-2.5 py-5 lg:grid-cols-4 lg:gap-0 lg:py-8">
           {(['1', '2', '3', '4'] as const).filter(n => t[`home.trust.${n}.title`]).map((n, k) => (
-            <li key={n} className={`flex items-center gap-3.5 ${k ? 'lg:border-l lg:border-[#ECEAE5] lg:pl-6' : ''}`}>
-              <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-[#F2F4FE]"><TrustIcon n={n} /></span>
-              <span className="min-w-0"><b className="block text-[15px] font-bold leading-snug text-[#0A1433]">{t[`home.trust.${n}.title`]}</b><span className="line-clamp-2 block text-[13px] leading-snug text-[#6A6D76]">{t[`home.trust.${n}.text`]}</span></span>
+            <li key={n} className={`flex flex-col gap-1 rounded-2xl bg-[#F7F7F5] p-4 lg:flex-row lg:items-center lg:gap-3.5 lg:rounded-none lg:bg-transparent lg:p-0 ${k ? 'lg:border-l lg:border-[#ECEAE5] lg:pl-6' : ''}`}>
+              <span className="mb-2 grid h-9 w-9 flex-none place-items-center rounded-full bg-white lg:mb-0 lg:h-11 lg:w-11 lg:bg-[#F2F4FE]"><TrustIcon n={n} /></span>
+              <span className="min-w-0">
+                <b className="block text-[14.5px] font-bold leading-snug text-[#0A1433] lg:hidden">{t[`home.trust.${n}.mtitle`] || t[`home.trust.${n}.title`]}</b>
+                <span className="mt-0.5 block text-[12.5px] leading-snug text-[#5F6573] lg:hidden">{t[`home.trust.${n}.mtext`] || t[`home.trust.${n}.text`]}</span>
+                <b className="hidden text-[15px] font-bold leading-snug text-[#0A1433] lg:block">{t[`home.trust.${n}.title`]}</b>
+                <span className="hidden text-[13px] leading-snug text-[#6A6D76] lg:line-clamp-2">{t[`home.trust.${n}.text`]}</span>
+              </span>
             </li>
           ))}
         </ul>
@@ -184,7 +189,7 @@ export default async function Home() {
 function TrustIcon({ n }: { n: '1' | '2' | '3' | '4' }) {
   const c = { fill: 'none', stroke: '#0A208C', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
-    <svg viewBox="0 0 48 48" className="h-7 w-7" aria-hidden="true">
+    <svg viewBox="0 0 48 48" className="h-5 w-5 lg:h-7 lg:w-7" aria-hidden="true">
       {n === '1' && (<><path d="M24 6l14 6v10c0 9-6 16.5-14 20-8-3.5-14-11-14-20V12z" fill="#CFF3FC" stroke="none" transform="translate(3 3) scale(.88)" /><path d="M24 5l15 6.5v10.5c0 9.5-6.4 17.4-15 21-8.6-3.6-15-11.5-15-21V11.5z" {...c} /><path d="M17 24.5l5 5 9.5-10" {...c} /></>)}
       {n === '2' && (<><circle cx="24" cy="20" r="11" fill="#CFF3FC" /><circle cx="24" cy="20" r="12" {...c} /><path d="M18.5 30l-3.5 13 9-5 9 5-3.5-13" {...c} /><path d="M19.5 20l3 3 6-6" {...c} /></>)}
       {n === '4' && (<><rect x="11" y="6" width="26" height="36" rx="4" {...c} fill="#CFF3FC" /><path d="M17 16h14M17 23h14M17 30h8" {...c} /></>)}
