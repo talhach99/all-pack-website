@@ -17,14 +17,14 @@ export default async function Home() {
   const heroSeconds = Math.min(60, Math.max(2, Number.parseFloat(t['home.hero.seconds']) || 6));
   const logos = clients.filter(c => c.logo);
   const tiles = productTiles.filter(x => x.image && x.name);
-  const showClients = t['clients.visible']?.trim().toLowerCase() !== 'no' && logos.length > 0;
+  const showClients = t['clients.show']?.trim().toLowerCase() !== 'no' && logos.length > 0;
   const wa = links.whatsappLink();
   if (HERO_SLIDES[0]) preload(HERO_SLIDES[0].image, { as: 'image', fetchPriority: 'high', ...(HERO_SLIDES[0].srcSet ? { imageSrcSet: HERO_SLIDES[0].srcSet, imageSizes: '(max-width: 640px) 320px, (max-width: 1024px) 100vw, 62vw' } : {}) });
   return (
     <main className="ap">
       {HERO_SLIDES.length > 0 && <HeroSlider slides={HERO_SLIDES} seconds={heroSeconds} />}
 
-      {/* Client logos: Printful-style strip (owner, Dec 2026). Logos in their original colours, equal visual weight, slow loop; hidden when clients.visible = no */}
+      {/* Client logos: Printful-style strip (owner, Dec 2026). Logos in their original colours, equal visual weight, slow loop; hidden when clients.show = no */}
       {showClients && <section aria-label="Our clients" className="border-b border-[#E8E6E1] bg-white">
         <div className="mx-auto flex max-w-[1440px] flex-col items-stretch gap-5 py-8 sm:flex-row sm:items-center sm:gap-0 sm:py-12">
           <div className="shrink-0 px-5 text-center sm:w-[290px] sm:border-r sm:border-[#0A1433] sm:py-5 sm:pl-10 sm:pr-8 sm:text-left">

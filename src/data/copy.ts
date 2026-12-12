@@ -12,7 +12,7 @@ export const COPY: CopyField[] = [
   f('Announcement bar', 'site.announcement.link', 'Announcement link (optional)', '', 'text', 'For example /contact or https://wa.me/…'),
 
   f('Homepage', 'home.hero.seconds', 'Slides: seconds before the next slide', '6', 'text', 'A number from 2 to 60. Slide order, pictures and text are in the Homepage slides tab.'),
-  f('Homepage', 'clients.visible', 'Show client logos on the website (yes or no)', 'yes', 'text', 'Write no to hide the client logos on the homepage and About page (the chat assistant then stops naming clients too).'),
+  f('Homepage', 'clients.show', 'Show client logos on the website (yes or no)', 'no', 'text', 'Write yes to show the client logos on the homepage and About page (hidden by the owner, Dec 2026) (the chat assistant then stops naming clients too).'),
   f('Homepage', 'home.clients.big', 'Client logos: line on the left', 'Trusted by brands in pharma, food and healthcare'),
   f('Homepage', 'home.grid.kicker', 'Product grid: small label on the navy card (leave empty for none)', ''),
   f('Homepage', 'home.grid.title', 'Product grid: navy card heading', 'Choose from our beautiful custom products'),
