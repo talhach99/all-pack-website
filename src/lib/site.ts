@@ -29,6 +29,9 @@ function fixClients(list: Client[]): Client[] {
     .map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map(x => x.c);
 }
 
+/** Product grid photos replaced by the owner (Dec 2026); saved admin tiles still on the old files get the new ones. */
+const TILE_SWAP: Record<string, string> = { '/photos/prod-pharma-vitamin-c-v2.webp': '/photos/prod-pharma-carton-red-v1.webp', '/photos/prod-food-box.webp': '/photos/prod-food-pizza-box-v1.webp' };
+
 export const COLLECTION_KEYS: (keyof Collections)[] = ['heroSlides', 'printRows', 'benefits', 'catalog', 'newArrivals', 'industries', 'materials', 'steps', 'homeFaqs', 'howFaqs', 'clients', 'articles', 'studioProducts', 'botFacts', 'productTiles'];
 export type SeoMap = Record<string, { title: string; description: string }>;
 
@@ -113,7 +116,7 @@ export function buildSite(o: Overrides): Site {
     heroSlides: fixSlides(c.heroSlides ?? d.heroSlides), printRows: (c.printRows ?? d.printRows).map(r => (r.cover ? r : { ...r, ...pick(PRINT_ROWS.find(x => x.kicker === r.kicker), ['cover', 'coverPos', 'tagline']) })),
     benefits: c.benefits ?? d.benefits, materials: c.materials ?? d.materials, catalog: c.catalog ?? d.catalog, newArrivals: c.newArrivals ?? d.newArrivals,
     industries: c.industries ?? d.industries, steps: c.steps ?? d.steps, homeFaqs: c.homeFaqs ?? d.homeFaqs, howFaqs: c.howFaqs ?? d.howFaqs,
-    clients: fixClients(c.clients ?? d.clients), articles: c.articles ?? d.articles, studioProducts: c.studioProducts ?? d.studioProducts, botFacts: c.botFacts ?? d.botFacts, productTiles: c.productTiles ?? d.productTiles,
+    clients: fixClients(c.clients ?? d.clients), articles: c.articles ?? d.articles, studioProducts: c.studioProducts ?? d.studioProducts, botFacts: c.botFacts ?? d.botFacts, productTiles: (c.productTiles ?? d.productTiles).map(x => ({ ...x, image: TILE_SWAP[x.image] ?? x.image })),
     seoFor: key => {
       const s = seo[key.startsWith('article:') ? key : `page:${key}`] ?? { title: '', description: '' };
       return { title: s.title, description: s.description, ...(absolute.has(key) ? { absolute: true } : {}) };

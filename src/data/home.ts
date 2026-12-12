@@ -157,9 +157,9 @@ export type ProductTile = { name: string; image: string; link: string };
 export const PRODUCT_TILES: ProductTile[] = [
   { name: 'Rigid gift boxes', image: '/photos/prod-gift-box-lid.webp', link: '/products#rigid' },
   { name: 'Shipping boxes', image: '/photos/prod-shipping-box-open.webp', link: '/products#mailer' },
-  { name: 'Pharma cartons', image: '/photos/prod-pharma-vitamin-c-v2.webp', link: '/products#pharma' },
+  { name: 'Pharma cartons', image: '/photos/prod-pharma-carton-red-v1.webp', link: '/products#pharma' },
   { name: 'Cosmetic boxes', image: '/photos/prod-cosmetic-gift-box.webp', link: '/products#rigid' },
-  { name: 'Food boxes', image: '/photos/prod-food-box.webp', link: '/products#food' },
+  { name: 'Food boxes', image: '/photos/prod-food-pizza-box-v1.webp', link: '/products#food' },
   { name: 'Pouches', image: '/photos/prod-pouches-trio.webp', link: '/products#pouches' },
   { name: 'Labels and stickers', image: '/photos/prod-roll-labels.webp', link: '/products#labels' },
   { name: 'Paper bags', image: '/photos/prod-paper-bags.webp', link: '/products#bags' },
