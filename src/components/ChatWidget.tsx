@@ -1,13 +1,14 @@
 'use client';
 /**
- * "Ask ALL PACK" chat assistant (design B, Dec 2026): labelled pill in the bottom-right corner.
+ * "ALL PACK" chat assistant. Window design B (owner pick, Dec 2026): navy header with the ALL PACK logo, assistant replies as
+ * plain text next to the logo, navy rounded bubbles for the visitor, pill message box with a round send button.
  * Desktop: floating panel above the pill. Phone: sheet over the lower ~72% of the screen, page still visible above.
  * Talks to /api/chat (Cloudflare Workers AI), quote form posts to /api/chat/lead (lands in admin Inquiries).
  * The conversation is kept in this browser for 24 hours so it survives page changes and reloads.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowUp, ChevronRight, RotateCcw, X } from 'lucide-react';
+import { ArrowUp, ChevronRight, Minus, RotateCcw, X } from 'lucide-react';
 import { matchInstant, smallTalk, type Instant } from '@/lib/chat-instant';
 import { ChatLauncher, type LauncherSide } from '@/components/ChatLauncher';
 
@@ -180,63 +181,64 @@ export function ChatWidget({ copy, wa, instant }: Props) {
           inset-x-0 bottom-0 h-[72dvh] max-h-[640px] rounded-t-[20px]
           sm:inset-x-auto sm:bottom-[100px] ${side === 'left' ? 'sm:left-6 chat-panel-l' : 'sm:right-6'} sm:h-[min(640px,calc(100dvh-120px))] sm:w-[390px] sm:rounded-[20px]`}
       >
-        <header className="flex items-center gap-3 border-b border-[#EEF0F4] px-4 py-3">
-          <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#2B43F0] text-[12px] font-extrabold tracking-wide text-white">AP
-            <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#22C3EE]" aria-hidden="true" />
-          </span>
+        <header className="flex items-center gap-3 bg-[#0A1433] px-4 py-3.5 text-white">
+          <LogoMark className="h-10 w-10 rounded-[12px]" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-bold leading-tight">{copy['chat.title']}</p>
-            <p className="truncate text-[12px] text-[#626884]">{copy['chat.subtitle']}</p>
+            <p className="truncate text-[16px] font-bold leading-tight text-white">{copy['chat.title']}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-[#9FB0D8]"><span className="h-[7px] w-[7px] flex-none rounded-full bg-[#2ED47A]" aria-hidden="true" />{copy['chat.subtitle']}</p>
           </div>
-          {msgs.length > 0 && <button type="button" onClick={restart} aria-label="Start a new conversation" title="New conversation" className="grid h-9 w-9 place-items-center rounded-lg text-[#626884] hover:bg-[#F5F7FA] hover:text-[#10142E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0]"><RotateCcw size={17} /></button>}
-          <button type="button" onClick={() => { setOpen(false); pillRef.current?.focus(); }} aria-label="Close chat" className="grid h-9 w-9 place-items-center rounded-lg text-[#626884] hover:bg-[#F5F7FA] hover:text-[#10142E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0]"><X size={19} /></button>
+          {msgs.length > 0 && <button type="button" onClick={restart} aria-label="Start a new conversation" title="New conversation" className="grid h-9 w-9 place-items-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22C3EE]"><RotateCcw size={17} /></button>}
+          <button type="button" onClick={() => { setOpen(false); pillRef.current?.focus(); }} aria-label="Minimise chat" title="Minimise" className="grid h-9 w-9 place-items-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22C3EE]"><Minus size={20} /></button>
+          <button type="button" onClick={() => { setOpen(false); pillRef.current?.focus(); }} aria-label="Close chat" className="grid h-9 w-9 place-items-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22C3EE]"><X size={20} /></button>
         </header>
 
-        <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
-          <div className="flex flex-col gap-3">
+        <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain bg-[#FBFBFA] px-4 py-5" aria-live="polite">
+          <div className="flex flex-col gap-4">
             <Bubble><Rich text={copy['chat.greeting']} /></Bubble>
             {msgs.length === 0 && tiles.length > 0 && (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 pl-[42px]">
                 {tiles.map(t => (
-                  <button key={t.title} type="button" onClick={() => send(t.ask)} className="rounded-xl border border-[#E2E6EE] bg-white p-3 text-left transition-colors hover:border-[#2B43F0] hover:bg-[#F6F8FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0]">
-                    <span className="block text-[13px] font-bold leading-snug">{t.title}</span>
+                  <button key={t.title} type="button" onClick={() => send(t.ask)} className="rounded-2xl border border-[#E6E3DD] bg-white p-3 text-left transition-colors hover:border-[#0A1433] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0]">
+                    <span className="block text-[13.5px] font-bold leading-snug text-[#0A1433]">{t.title}</span>
                     {t.text && <span className="mt-0.5 block text-[11.5px] leading-snug text-[#626884]">{t.text}</span>}
                   </button>
                 ))}
               </div>
             )}
-            {msgs.length === 0 && starters.length > 0 && <Chips items={starters} onPick={send} />}
+            {msgs.length === 0 && starters.length > 0 && <div className="pl-[42px]"><Chips items={starters} onPick={send} /></div>}
             {msgs.map((m, i) => m.role === 'user'
-              ? <p key={i} className="ml-auto max-w-[82%] whitespace-pre-wrap rounded-[14px] rounded-br-[4px] bg-[#0A208C] px-3.5 py-2.5 text-[14px] leading-relaxed text-white [overflow-wrap:anywhere]">{m.content}</p>
+              ? <p key={i} className="ml-auto max-w-[82%] whitespace-pre-wrap rounded-[22px] bg-[#0A1433] px-4 py-2.5 text-[15px] leading-relaxed text-white [overflow-wrap:anywhere]">{m.content}</p>
               : (
-                <div key={i} className="flex max-w-[90%] flex-col gap-2">
+                <div key={i} className="flex flex-col gap-2.5">
                   <Bubble><Rich text={m.content} />{m.streaming && <span className="chat-caret" aria-hidden="true" />}</Bubble>
                   {!!m.actions?.length && m.lead !== 'form' && !m.streaming && (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2 pl-[42px]">
                       {m.actions.map((a, k) => <ActionBtn key={k} a={a} primary={k === 0} sent={m.lead === 'sent'} onQuote={() => showForm(i)} wa={wa} />)}
                     </div>
                   )}
-                  {m.lead === 'form' && <LeadForm session={session} onDone={() => setMsgs(v => v.map((x, j): Msg => (j === i ? { ...x, lead: 'sent' } : x)).concat({ role: 'assistant', content: 'Thank you. Your request and this conversation are with the ALL PACK team, and they will reply by WhatsApp or email, usually within one business day.' }))} onCancel={() => setMsgs(v => v.map((x, j) => (j === i ? { ...x, lead: undefined } : x)))} />}
-                  {i === lastBot && !busy && !m.streaming && m.lead !== 'form' && !!m.suggestions?.length && <Chips items={m.suggestions} onPick={send} />}
+                  {m.lead === 'form' && <div className="pl-[42px]"><LeadForm session={session} onDone={() => setMsgs(v => v.map((x, j): Msg => (j === i ? { ...x, lead: 'sent' } : x)).concat({ role: 'assistant', content: 'Thank you. Your request and this conversation are with the ALL PACK team, and they will reply by WhatsApp or email, usually within one business day.' }))} onCancel={() => setMsgs(v => v.map((x, j) => (j === i ? { ...x, lead: undefined } : x)))} /></div>}
+                  {i === lastBot && !busy && !m.streaming && m.lead !== 'form' && !!m.suggestions?.length && <div className="pl-[42px]"><Chips items={m.suggestions} onPick={send} /></div>}
                 </div>
               ))}
-            {busy && <div className="flex items-center gap-1.5 self-start rounded-[14px] rounded-bl-[4px] bg-[#F1F4FA] px-4 py-3.5" aria-label="Typing"><i className="chat-dot" /><i className="chat-dot [animation-delay:.15s]" /><i className="chat-dot [animation-delay:.3s]" /></div>}
+            {busy && <div className="flex items-center gap-3 self-start" aria-label="Typing"><LogoMark className="h-[30px] w-[30px] rounded-[9px]" /><span className="flex items-center gap-1.5 py-2"><i className="chat-dot" /><i className="chat-dot [animation-delay:.15s]" /><i className="chat-dot [animation-delay:.3s]" /></span></div>}
           </div>
         </div>
 
-        <form onSubmit={e => { e.preventDefault(); send(input); }} className="flex items-end gap-2 border-t border-[#EEF0F4] px-3 pb-2 pt-3">
+        <form onSubmit={e => { e.preventDefault(); send(input); }} className="bg-[#FBFBFA] px-3 pb-2 pt-2.5">
+          <div className="flex items-end gap-2 rounded-[26px] border border-[#DCD9D2] bg-white py-1.5 pl-4 pr-1.5 transition-colors focus-within:border-[#0A1433] focus-within:ring-2 focus-within:ring-[#0A1433]/10">
           <label htmlFor="ap-chat-input" className="sr-only">Your message</label>
           <textarea
-            id="ap-chat-input" ref={inputRef} rows={1} value={input} style={{ height: 44 }} maxLength={700} placeholder={copy['chat.placeholder']}
-            onChange={e => { setInput(e.target.value); e.target.style.height = '44px'; e.target.style.height = `${Math.min(Math.max(e.target.scrollHeight, 44), 120)}px`; }}
+            id="ap-chat-input" ref={inputRef} rows={1} value={input} style={{ height: 40 }} maxLength={700} placeholder={copy['chat.placeholder']}
+            onChange={e => { setInput(e.target.value); e.target.style.height = '40px'; e.target.style.height = `${Math.min(Math.max(e.target.scrollHeight, 40), 120)}px`; }}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(input); } }}
-            className="max-h-[120px] min-h-[44px] flex-1 resize-none rounded-xl border border-[#D5DAE3] px-3.5 py-[11px] text-[16px] leading-snug outline-none placeholder:text-[#8A90A6] focus:border-[#2B43F0] focus:ring-2 focus:ring-[#2B43F0]/20 sm:text-[14px]"
+            className="max-h-[120px] min-h-[40px] flex-1 resize-none bg-transparent py-[9px] text-[16px] leading-snug text-[#0A1433] outline-none placeholder:text-[#8A90A6] sm:text-[15px]"
           />
-          <button type="submit" disabled={busy || !input.trim()} aria-label="Send message" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#2B43F0] text-white transition-colors hover:bg-[#0A208C] disabled:bg-[#C9D0F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]"><ArrowUp size={20} strokeWidth={2.4} /></button>
+          <button type="submit" disabled={busy || !input.trim()} aria-label="Send message" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0A1433] text-white transition-colors hover:bg-[#16224D] disabled:bg-[#C9CDD8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]"><ArrowUp size={19} strokeWidth={2.4} /></button>
+          </div>
         </form>
-        <p className="px-4 pb-2.5 text-center text-[11px] text-[#8A90A6]">
+        <p className="bg-[#FBFBFA] px-4 pb-3 text-center text-[11.5px] text-[#8A90A6]">
  AI assistant
-          {wa && <> · <a href={wa} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0A208C] underline underline-offset-2">Talk to a person on WhatsApp</a></>}
+          {wa && <> · <a href={wa} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0A1433] underline underline-offset-2">Talk to a person on WhatsApp</a></>}
         </p>
       </section>}
 
@@ -248,18 +250,36 @@ export function ChatWidget({ copy, wa, instant }: Props) {
 function Chips({ items, onPick }: { items: string[]; onPick: (s: string) => void }) {
   return (
     <div className="flex flex-wrap gap-1.5 pt-0.5">
-      {items.map(s => <button key={s} type="button" onClick={() => onPick(s)} className="rounded-full border border-[#DDE2EC] bg-white px-3.5 py-2 text-left text-[13px] font-medium leading-snug text-[#10142E] transition-colors hover:border-[#0A208C] hover:text-[#0A208C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0]">{s}</button>)}
+      {items.map(s => <button key={s} type="button" onClick={() => onPick(s)} className="rounded-full border border-[#E3E1DC] bg-white px-3.5 py-2 text-left text-[13.5px] font-semibold leading-snug text-[#0A1433] transition-colors hover:border-[#0A1433] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B43F0]">{s}</button>)}
     </div>
   );
 }
 
+/** Assistant message: plain text next to the ALL PACK logo (owner pick B, Dec 2026). */
 function Bubble({ children }: { children: React.ReactNode }) {
-  return <div className="self-start rounded-[14px] rounded-bl-[4px] bg-[#F1F4FA] px-3.5 py-2.5 text-[14px] leading-relaxed [overflow-wrap:anywhere]">{children}</div>;
+  return (
+    <div className="flex items-start gap-3 self-start">
+      <LogoMark className="mt-0.5 h-[30px] w-[30px] rounded-[9px]" />
+      <div className="min-w-0 pt-[3px] text-[15px] leading-[1.6] text-[#14182B] [overflow-wrap:anywhere]">{children}</div>
+    </div>
+  );
+}
+
+/** The ALL PACK app icon (same artwork as src/app/icon.svg). */
+function LogoMark({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={`flex-none ${className}`} aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#0B1F4D" />
+      <path fill="#fff" fillRule="evenodd" d="M32 10 52 44H12Zm0 19.5-5.6 9.5h11.2Z" />
+      <rect x="12" y="49" width="16" height="4" rx="2" fill="#22C3EE" />
+      <rect x="26" y="49" width="26" height="4" rx="2" fill="#5B74FF" />
+    </svg>
+  );
 }
 
 const btnBase = 'inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]';
-const btnSolid = `${btnBase} bg-[#0A208C] text-white hover:bg-[#081A73]`;
-const btnOutline = `${btnBase} bg-[#E9EDFB] text-[#0A208C] hover:bg-[#DCE3FA]`;
+const btnSolid = `${btnBase} bg-[#0A1433] text-white hover:bg-[#16224D]`;
+const btnOutline = `${btnBase} border border-[#E3E1DC] bg-white text-[#0A1433] hover:border-[#0A1433]`;
 const Arrow = () => <ChevronRight size={15} strokeWidth={2.4} aria-hidden="true" />;
 
 function ActionBtn({ a, primary, sent, onQuote, wa }: { a: Action; primary: boolean; sent: boolean; onQuote: () => void; wa: string | null }) {
@@ -274,7 +294,7 @@ function ActionBtn({ a, primary, sent, onQuote, wa }: { a: Action; primary: bool
 function LeadForm({ session, onDone, onCancel }: { session: string; onDone: () => void; onCancel: () => void }) {
   const [name, setName] = useState(''), [contact, setContact] = useState(''), [note, setNote] = useState(''), [hp, setHp] = useState('');
   const [err, setErr] = useState(''), [sending, setSending] = useState(false);
-  const field = 'w-full rounded-lg border border-[#D5DAE3] px-3 py-2.5 text-[16px] outline-none placeholder:text-[#8A90A6] focus:border-[#2B43F0] focus:ring-2 focus:ring-[#2B43F0]/20 sm:text-[13.5px]';
+  const field = 'w-full rounded-xl border border-[#D5DAE3] px-3 py-2.5 text-[16px] outline-none placeholder:text-[#8A90A6] focus:border-[#2B43F0] focus:ring-2 focus:ring-[#2B43F0]/20 sm:text-[13.5px]';
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(''); setSending(true);
     try {
@@ -284,7 +304,7 @@ function LeadForm({ session, onDone, onCancel }: { session: string; onDone: () =
     } catch { setErr('Could not send. Please check your connection.'); } finally { setSending(false); }
   };
   return (
-    <form onSubmit={submit} className="w-full max-w-[320px] rounded-xl border border-[#E2E6EE] bg-white p-3">
+    <form onSubmit={submit} className="w-full max-w-[320px] rounded-2xl border border-[#E6E3DD] bg-white p-3.5">
       <p className="mb-2 text-[13.5px] font-bold">Quick quote request</p>
       <div className="grid gap-2">
         <label className="sr-only" htmlFor="apc-name">Your name</label>

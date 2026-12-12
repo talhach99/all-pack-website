@@ -151,8 +151,8 @@ export const COPY: CopyField[] = [
 
   f('Chatbot', 'chat.enabled', 'Show the chat assistant (yes or no)', 'yes', 'text', 'Write no to hide the assistant; the round WhatsApp button comes back instead.'),
   f('Chatbot', 'chat.label', 'Button text (bottom-right corner)', 'Ask ALL PACK'),
-  f('Chatbot', 'chat.title', 'Chat window: heading', 'Ask ALL PACK'),
-  f('Chatbot', 'chat.subtitle', 'Chat window: line under the heading', 'Packaging expert · Replies instantly'),
+  f('Chatbot', 'chat.title', 'Chat window: heading', 'ALL PACK'),
+  f('Chatbot', 'chat.subtitle', 'Chat window: line under the heading (next to the green online dot)', 'Online · replies instantly'),
   f('Chatbot', 'chat.greeting', 'First message', 'Hello, I am the ALL PACK packaging assistant. Ask me about boxes, labels, materials, finishes, lead times or shipping, or start here:', 'long'),
   f('Chatbot', 'chat.tile1.title', 'Start tile 1: title', 'Get a quote'),
   f('Chatbot', 'chat.tile1.text', 'Start tile 1: small line', 'Size, quantity, finish'),
