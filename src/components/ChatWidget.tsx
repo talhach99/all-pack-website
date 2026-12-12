@@ -7,8 +7,9 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowUp, ChevronRight, MessageCircle, RotateCcw, X } from 'lucide-react';
+import { ArrowUp, ChevronRight, RotateCcw, X } from 'lucide-react';
 import { matchInstant, smallTalk, type Instant } from '@/lib/chat-instant';
+import { ChatLauncher, type LauncherSide } from '@/components/ChatLauncher';
 
 type Action = { type: 'quote' | 'studio' | 'whatsapp' | 'page'; href?: string; label?: string };
 type Msg = { role: 'user' | 'assistant'; content: string; actions?: Action[]; suggestions?: string[]; lead?: 'form' | 'sent'; streaming?: boolean };
@@ -66,6 +67,7 @@ function Rich({ text }: { text: string }) {
 export function ChatWidget({ copy, wa, instant }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [side, setSide] = useState<LauncherSide>('right');
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [session, setSession] = useState('');
   const [input, setInput] = useState('');
@@ -172,9 +174,9 @@ export function ChatWidget({ copy, wa, instant }: Props) {
 
       {open && <section
         role="dialog" aria-modal="false" aria-label={copy['chat.title']}
-        className="chat-panel fixed z-[60] flex flex-col overflow-hidden bg-white text-[#10142E] shadow-[0_24px_60px_-18px_rgba(15,23,42,.45)] ring-1 ring-black/5
+        className={`chat-panel fixed z-[60] flex flex-col overflow-hidden bg-white text-[#10142E] shadow-[0_24px_60px_-18px_rgba(15,23,42,.45)] ring-1 ring-black/5
           inset-x-0 bottom-0 h-[72dvh] max-h-[640px] rounded-t-[20px]
-          sm:inset-x-auto sm:bottom-[92px] sm:right-6 sm:h-[min(640px,calc(100dvh-120px))] sm:w-[390px] sm:rounded-[20px]"
+          sm:inset-x-auto sm:bottom-[100px] ${side === 'left' ? 'sm:left-6 chat-panel-l' : 'sm:right-6'} sm:h-[min(640px,calc(100dvh-120px))] sm:w-[390px] sm:rounded-[20px]`}
       >
         <header className="flex items-center gap-3 border-b border-[#EEF0F4] px-4 py-3">
           <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#2B43F0] text-[12px] font-extrabold tracking-wide text-white">AP
@@ -236,12 +238,7 @@ export function ChatWidget({ copy, wa, instant }: Props) {
         </p>
       </section>}
 
-      <button
-        ref={pillRef} type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={open ? 'Close chat' : copy['chat.label']}
-        className={`chat-pill fixed bottom-5 right-4 z-[58] items-center gap-2 rounded-full bg-[#0A208C] text-white shadow-[0_12px_28px_-8px_rgba(10,32,140,.6)] transition-colors hover:bg-[#081A73] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0] sm:bottom-6 sm:right-6 ${open ? 'hidden h-14 w-14 justify-center sm:flex' : 'flex h-[52px] pl-4 pr-5'}`}
-      >
-        {open ? <X size={24} /> : <><span className="relative grid place-items-center"><MessageCircle size={20} strokeWidth={2.2} /><span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0A208C] bg-[#22C3EE]" aria-hidden="true" /></span><span className="text-[15px] font-bold">{copy['chat.label']}</span></>}
-      </button>
+      <ChatLauncher ref={pillRef} open={open} label={copy['chat.label']} onToggle={() => setOpen(o => !o)} onSide={setSide} />
     </>
   );
 }

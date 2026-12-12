@@ -292,3 +292,48 @@ html.menu-open .chat-pill { display: none; }
 .ap-cta-img { position: absolute; inset: 0 0 auto 0; height: 320px; width: 100%; object-fit: cover; object-position: 70% 50%; -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 45%, transparent 100%); }
 @media (min-width: 640px) { .ap-cta-img { height: 420px; } }
 @media (min-width: 1024px) { .ap-cta-img { inset: 0 0 0 auto; height: 100%; width: 64%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 35%); mask-image: linear-gradient(90deg, transparent 0, #000 35%); } }
+
+/* Round chat launcher (owner's box-and-paper-plane design, Dec 2026). Drawn in SVG by ChatLauncher.tsx. */
+.cl { padding: 0; border: 0; background: none; cursor: grab; transition: transform .25s cubic-bezier(.22,1,.36,1), filter .25s; filter: drop-shadow(0 12px 22px rgba(10,20,51,.35)); -webkit-tap-highlight-color: transparent; }
+.cl:hover { transform: translateY(-3px) scale(1.05); }
+.cl:active { cursor: grabbing; }
+.cl-drag { transform: scale(1.12) rotate(-4deg) !important; cursor: grabbing; filter: drop-shadow(0 22px 30px rgba(10,20,51,.4)); transition: transform .15s, filter .15s; }
+.cl-art { display: block; width: 100%; height: 100%; overflow: visible; }
+.cl-ring { position: absolute; inset: -5px; border-radius: 50%; border: 2px solid transparent; border-top-color: #22C3EE; border-left-color: #22C3EE; animation: clSpin 7s linear infinite; opacity: .9; }
+.cl-x { opacity: 0; transform: scale(.6) rotate(-45deg); transform-origin: 50px 50px; transition: opacity .2s, transform .3s cubic-bezier(.22,1,.36,1); }
+.cl-face { transform-origin: 50px 50px; transform: translate(-1px,-2px) scale(1.12); transition: opacity .2s, transform .3s cubic-bezier(.22,1,.36,1); }
+.cl-open .cl-face { opacity: 0; transform: scale(.7); }
+.cl-open .cl-x { opacity: 1; transform: none; }
+.cl-open .cl-ring { animation-play-state: paused; opacity: .4; }
+/* plane floats, then every few seconds takes off and glides back in */
+.cl-plane { transform-box: fill-box; transform-origin: center; animation: clPlane 7s cubic-bezier(.45,0,.3,1) infinite; }
+.cl:hover .cl-plane { animation-duration: 2.6s; }
+.cl-trail { animation: clTrail 1.6s linear infinite; }
+.cl-dots circle { animation: clDot 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.cl-dots circle:nth-child(2) { animation-delay: .18s; } .cl-dots circle:nth-child(3) { animation-delay: .36s; }
+.cl-star { transform-box: fill-box; transform-origin: center; animation: clStar 2.8s ease-in-out infinite; }
+/* label bubble beside the button: on hover/focus, and once per visit as an introduction */
+.cl-tip { position: absolute; top: 50%; display: flex; flex-direction: column; gap: 1px; white-space: nowrap; padding: 9px 15px; border-radius: 14px; background: #fff; color: #0A1433; text-align: left; box-shadow: 0 10px 28px -8px rgba(10,20,51,.35); pointer-events: none; opacity: 0; transition: opacity .25s, transform .3s cubic-bezier(.22,1,.36,1); }
+.cl-tip b { font-size: 14px; font-weight: 700; } .cl-tip small { font-size: 11.5px; color: #6A7088; }
+.cl-tip-l { right: calc(100% + 14px); transform: translate(8px,-50%); } .cl-tip-r { left: calc(100% + 14px); transform: translate(-8px,-50%); }
+.cl:hover .cl-tip, .cl:focus-visible .cl-tip, .cl-tip-on { opacity: 1; transform: translate(0,-50%); }
+.cl-drag .cl-tip { opacity: 0 !important; }
+@media (hover: none) { .cl:hover { transform: none; } .cl:hover .cl-tip { opacity: 0; } .cl:hover .cl-tip.cl-tip-on { opacity: 1; } }
+.chat-panel-l { transform-origin: bottom left; }
+@keyframes clSpin { to { transform: rotate(360deg); } }
+@keyframes clTrail { to { stroke-dashoffset: -6.8; } }
+@keyframes clDot { 0%, 60%, 100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-2.2px); opacity: 1; } }
+@keyframes clStar { 0%, 100% { transform: scale(.6) rotate(0); opacity: .5; } 50% { transform: scale(1.25) rotate(45deg); opacity: 1; } }
+@keyframes clPlane {
+  0%, 100% { transform: translate(0,0); opacity: 1; }
+  25% { transform: translate(1.2px,-1.4px); }
+  50% { transform: translate(0,0); }
+  62% { transform: translate(-1.5px,1.5px); opacity: 1; }
+  74% { transform: translate(22px,-22px) scale(.6); opacity: 0; }
+  75% { transform: translate(-26px,20px) scale(.6); opacity: 0; }
+  90% { transform: translate(-2px,2px) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .cl-ring, .cl-plane, .cl-trail, .cl-dots circle, .cl-star { animation: none !important; } }
+.cl.chat-pill { animation: clIn .7s cubic-bezier(.22,1,.36,1) .8s backwards; }
+@keyframes clIn { from { opacity: 0; transform: translateY(18px) scale(.6) rotate(-20deg); } }
+@media (max-width: 639px) { .cl-open { display: none; } }

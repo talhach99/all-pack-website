@@ -3,12 +3,11 @@ import Link from 'next/link';
 import { getSite } from '@/lib/site';
 
 const COLS: { h: string; links: [string, string][] }[] = [
-  { h: 'Explore', links: [['Home', '/'], ['Products', '/products'], ['Industries', '/industries'], ['Get a quote', '/contact']] },
-  { h: 'Products', links: [['E-commerce boxes', '/products#mailer'], ['Pouches', '/products#pouches'], ['Stationery', '/products#stationery'], ['All products', '/products']] },
-  { h: 'Company', links: [['About ALL PACK', '/about'], ['Design online', '/studio'], ['Blog', '/blog'], ['Contact', '/contact']] },
-  { h: 'Help', links: [['How it works', '/how-it-works'], ['FAQ', '/how-it-works#faq'], ['Shipping', '/shipping']] },
+  { h: 'Company', links: [['About', '/about'], ['Industries', '/industries'], ['Blog', '/blog'], ['Contact', '/contact']] },
+  { h: 'Help', links: [['How it works', '/how-it-works'], ['FAQ', '/how-it-works#faq'], ['Shipping', '/shipping'], ['Design online', '/studio']] },
 ];
 
+/** Navy footer (owner picked sample 5 without the product photos, Dec 2026): brand + socials, two link columns, contact column, slim bottom bar. */
 export async function Footer() {
   const { company, links, copy } = await getSite();
   const wa = links.whatsappLink();
@@ -18,50 +17,45 @@ export async function Footer() {
     { name: 'Facebook', href: company.facebook, icon: ICONS.facebook },
     { name: 'LinkedIn', href: company.linkedin, icon: ICONS.linkedin },
   ].filter(s => /^https?:\/\//.test(s.href));
+  const head = 'text-[12px] font-bold uppercase tracking-[.14em] text-[#7F8AAD]';
+  const link = 'ap-ul self-start text-[15px] text-[#B8C0D9] transition-colors hover:text-white';
   return (
-    <footer className="ap bg-[#0A1433] pb-24 pt-12 text-white sm:pb-8 sm:pt-16">
-      <div className="ap-wrap grid grid-cols-2 gap-x-6 gap-y-9 sm:gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
-        <div className="col-span-2 flex flex-col gap-3 lg:col-span-1">
-          <img src={copy['site.logo'] || copy['site.logoDark']} alt={company.name} width={160} height={48} loading="lazy" decoding="async" className="h-10 w-auto self-start" />
-          <p className="max-w-[270px] text-[14px] leading-[1.7] text-[#B8C0D9]">{company.tagline}. Custom packaging, offset and DTF printing, from sample to full production.</p>
-          <div className="mt-1 flex flex-col items-start gap-1.5 text-[14px] text-[#B8C0D9]">
-            <a href={links.emailLink()} className="ap-ul">{company.email}</a>
-            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-ul">Chat on WhatsApp</a>}
-          </div>
+    <footer className="ap bg-[#0A1433] pb-24 pt-16 text-white sm:pb-8 sm:pt-20">
+      <div className="ap-wrap grid grid-cols-2 gap-x-6 gap-y-11 pb-14 sm:pb-16 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-10">
+        <div className="col-span-2 flex flex-col gap-5 lg:col-span-1">
+          <Link href="/" aria-label={`${company.name} home`} className="self-start"><img src={copy['site.logo'] || copy['site.logoDark']} alt={company.name} width={160} height={48} loading="lazy" decoding="async" className="h-10 w-auto" /></Link>
+          <p className="max-w-[300px] text-[15px] leading-[1.7] text-[#B8C0D9]">Custom packaging, offset and DTF printing, from sample to full production.</p>
+          {socials.length > 0 && (
+            <div className="flex gap-2.5" aria-label="ALL PACK on social media">
+              {socials.map(s => (
+                <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`ALL PACK on ${s.name}`} title={s.name}
+                  className="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-white transition-colors hover:border-white hover:bg-white hover:text-[#0A1433] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22C3EE]">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d={s.icon} /></svg>
+                </a>
+              ))}
+            </div>
+          )}
         </div>
         {COLS.map(c => (
-          <div key={c.h} className="flex flex-col gap-2.5">
-            <span className="text-[14px] font-bold text-white">{c.h}</span>
-            {c.links.map(([t, h]) => <Link key={t} href={h} className="ap-ul self-start text-[14px] text-[#B8C0D9] hover:text-white">{t}</Link>)}
+          <div key={c.h} className="flex flex-col gap-3">
+            <span className={`${head} mb-1.5`}>{c.h}</span>
+            {c.links.map(([t, h]) => <Link key={t} href={h} className={link}>{t}</Link>)}
           </div>
         ))}
-      </div>
-      {socials.length > 0 && (
-        <div className="ap-wrap mt-10 flex justify-center gap-3" aria-label="ALL PACK on social media">
-          {socials.map(s => (
-            <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`ALL PACK on ${s.name}`} title={s.name}
-              className="grid h-11 w-11 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-white hover:bg-white hover:text-[#0A1433] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22C3EE]">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d={s.icon} /></svg>
-            </a>
-          ))}
+        <div className="col-span-2 flex flex-col gap-3 sm:col-span-1">
+          <span className={`${head} mb-1.5`}>Get in touch</span>
+          <Link href="/contact" className="ap-ul self-start text-[15px] font-semibold text-white">Get a quote <span aria-hidden="true">&rarr;</span></Link>
+          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={link}>Chat on WhatsApp</a>}
+          <a href={links.emailLink()} className={`${link} break-all`}>{company.email}</a>
         </div>
-      )}
-      {/* Powered by GetServices.ai badge */}
-      <div className="ap-wrap mt-10 flex justify-center">
-        <a
-          href="https://getservices.ai/"
-          target="_blank"
-          rel="noopener"
-          title="AI automation and AEO by GetServices.ai"
-          className="inline-flex items-center gap-2 rounded-lg border border-[#1a73e8] bg-white px-3 py-[3px] font-[Arial,sans-serif] text-[13px] font-semibold text-[#1a73e8] no-underline transition hover:shadow-md"
-        >
-          <img src={GETSERVICES_ICON} alt="GetServices.ai logo" width={28} height={28} decoding="sync" className="block h-7 w-7" />
-          <span>Powered by <strong>GetServices.ai</strong></span>
-        </a>
       </div>
-      <div className="ap-wrap mt-6 flex flex-wrap justify-between gap-3 border-t border-white/[.12] pt-6 text-[13px] text-[#B8C0D9]">
+      <div className="ap-wrap flex flex-col items-center gap-4 border-t border-white/[.12] pt-6 text-[13px] text-[#7F8AAD] sm:flex-row sm:justify-between">
         <span>© {new Date().getFullYear()} {company.name}. All rights reserved.</span>
-        <span className="flex gap-4"><Link href="/privacy" className="ap-ul">Privacy</Link><Link href="/terms" className="ap-ul">Terms</Link><Link href="/shipping" className="ap-ul">Shipping</Link></span>
+        <a href="https://getservices.ai/" target="_blank" rel="noopener" title="AI automation and AEO by GetServices.ai" className="inline-flex items-center gap-2 text-[#B8C0D9] transition-colors hover:text-white">
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-white"><img src={GETSERVICES_ICON} alt="" width={18} height={18} decoding="sync" className="block h-[18px] w-[18px]" /></span>
+          <span>Powered by <strong className="font-semibold text-white">GetServices.ai</strong></span>
+        </a>
+        <span className="flex gap-5"><Link href="/privacy" className="ap-ul hover:text-white">Privacy</Link><Link href="/terms" className="ap-ul hover:text-white">Terms</Link></span>
       </div>
     </footer>
   );
