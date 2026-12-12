@@ -69,6 +69,8 @@ const OLD_SLIDE = /\/photos\/hero[23](-md|-sm)?\.webp/;
 function fixSlides(list: HeroSlide[]): HeroSlide[] {
   // Dec 2026: the cosmetic slide photo was extended to the hero frame's shape (v3), so the whole picture shows.
   list = list.map(sl => (sl.image === '/photos/hero-cosmetic-v2.webp' ? { ...sl, image: '/photos/hero-cosmetic-v3.webp' } : sl));
+  // Slide 1 photo replaced by the owner (Dec 2026): saved slides still pointing at the old file get the new one.
+  list = list.map(sl => (sl.image === '/photos/hero-packaging-studio-v1.webp' ? { ...sl, image: '/photos/hero-packaging-studio-v2.webp' } : sl));
   return list.map(sl => ({ ...sl, srcSet: rs(sl.image, '').srcSet || HERO_SLIDES.find(h => h.image === sl.image)?.srcSet || '', bg: sl.bg || '#F7F7F5', ink: sl.ink || '#0A1433', muted: sl.muted || '#4A4D55', accent: sl.accent || '#2B43F0', button: sl.button || '#0A1433', buttonInk: sl.buttonInk || '#FFFFFF', tab: sl.tab || sl.kicker }));
 }
 
