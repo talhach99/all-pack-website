@@ -39,17 +39,17 @@ export type PrintCard = { name: string; src: string; desc?: string; fit: 'cover'
 /** `cover` = the tall photo card on the homepage (falls back to the first picture), `coverPos` = which part stays in view, `tagline` = the card heading. `cards` feed the chat assistant's knowledge. */
 export type PrintRow = { kicker: string; title: string; text: string; link: string; href?: string; bg?: string; cover?: string; coverPos?: string; tagline?: string; cards: PrintCard[] };
 export const PRINT_ROWS: PrintRow[] = [
-  { kicker: 'Packaging', tagline: 'Custom boxes and cartons', cover: '/photos/hero-packaging-studio-v1-md.webp', coverPos: '62% 50%', title: 'Custom packaging', text: 'Folding cartons, rigid gift boxes and mailers, made to your size and finished with foil, embossing or soft-touch.', link: 'Explore', href: '/products', cards: [
+  { kicker: 'Packaging', tagline: 'Custom boxes and cartons', cover: '/photos/card-packaging-v2.webp', coverPos: '50% 50%', title: 'Custom packaging', text: 'Folding cartons, rigid gift boxes and mailers, made to your size and finished with foil, embossing or soft-touch.', link: 'Explore', href: '/products', cards: [
     { name: 'Cosmetic cartons', src: '/photos/feat-cosmetic-carton-v1.webp', fit: 'cover' },
     { name: 'Rigid gift boxes', src: '/photos/prod-gift-box-lid.webp', fit: 'cover' }, { name: 'Mailer boxes', src: '/photos/prod-kraft-mailer.webp', fit: 'cover' },
     { name: 'Pharmaceutical cartons', src: '/photos/prod-pharma-immune-v2.webp', fit: 'cover' }, { name: 'Shipping boxes', src: '/photos/prod-shipping-boxes-stacked.webp', fit: 'cover' },
   ] },
-  { kicker: 'Offset printing', tagline: 'Print that matches, every run', cover: '/photos/hero-offset-marble-v1-md.webp', coverPos: '55% 50%', title: 'Offset printing', text: 'Sharp, consistent CMYK and Pantone color on cartons, labels and leaflets, ideal for longer runs.', link: 'Explore', href: '/products#pharma', cards: [
+  { kicker: 'Offset printing', tagline: 'Print that matches, every run', cover: '/photos/card-offset-v2.webp', coverPos: '50% 50%', title: 'Offset printing', text: 'Sharp, consistent CMYK and Pantone color on cartons, labels and leaflets, ideal for longer runs.', link: 'Explore', href: '/products#pharma', cards: [
     { name: 'Printed pharmaceutical cartons', src: '/photos/feat-pharma-carton-v1.webp', fit: 'cover' },
     { name: 'Business cards', src: '/photos/prod-business-cards.webp', fit: 'cover' }, { name: 'Thank-you cards', src: '/photos/prod-thank-you-cards.webp', fit: 'cover' },
     { name: 'Printed paper bags', src: '/photos/prod-paper-bags.webp', fit: 'cover' }, { name: 'Hang tags', src: '/photos/prod-hang-tags.webp', fit: 'cover' },
   ] },
-  { kicker: 'DTF printing', tagline: 'Apparel with your artwork', cover: '/photos/hero-dtf-rack-v1-md.webp', coverPos: '62% 50%', title: 'DTF printing', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps, soft to the touch and built to last.', link: 'Explore', href: '/products#apparel', cards: [
+  { kicker: 'DTF printing', tagline: 'Apparel with your artwork', cover: '/photos/card-dtf-v2.webp', coverPos: '50% 50%', title: 'DTF printing', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps, soft to the touch and built to last.', link: 'Explore', href: '/products#apparel', cards: [
     { name: 'Polo shirts', src: '/photos/feat-polo-v1.webp', fit: 'cover' },
     { name: 'T-shirts', src: '/photos/prod-tshirt.webp', fit: 'cover' }, { name: 'Hoodies', src: '/photos/prod-hoodie.webp', fit: 'cover' },
     { name: 'Tote bags', src: '/photos/prod-tote-bag.webp', fit: 'cover' }, { name: 'Team and brand apparel', src: '/photos/hero-dtf-md.webp', fit: 'cover' },

@@ -67,7 +67,7 @@ export default async function Home() {
               const cover = r.cover || r.cards.find(c => c.src)?.src;
               return (
                 <Link key={`${r.kicker}-${k}`} href={r.href || '/products'} className="group relative flex h-[440px] w-[78%] flex-none snap-start flex-col justify-end overflow-hidden rounded-[26px] bg-[#0A1433] p-6 sm:w-auto lg:h-[500px]">
-                  {cover && <img {...rs(cover, '(max-width: 640px) 72vw, (max-width: 1024px) 50vw, 290px')} alt={r.title} width={600} height={800} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" style={r.coverPos ? { objectPosition: r.coverPos } : undefined} />}
+                  {cover && <img {...rs(cover, '(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 450px')} alt={r.title} width={600} height={800} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" style={r.coverPos ? { objectPosition: r.coverPos } : undefined} />}
                   <span className="ap-card-shade absolute inset-0" aria-hidden="true" />
                   <span className="relative text-[12px] font-bold uppercase tracking-[.12em] text-white/85">{r.kicker}</span>
                   <span className="relative mt-2 text-[24px] font-bold leading-[1.12] tracking-[-.02em] text-white">{r.tagline || r.title}</span>
