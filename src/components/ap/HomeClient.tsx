@@ -28,7 +28,7 @@ export function HeroSlider({ slides: HERO_SLIDES, seconds = 6 }: { slides: HeroS
   const ink = s.ink || '#0A1433';
   const theme = {
     '--h-bg': s.bg || '#F7F7F5', '--h-ink': ink, '--h-muted': s.muted || '#4A4D55', '--h-accent': s.accent || '#2B43F0',
-    '--h-btn': s.button || ink, '--h-btn-ink': s.buttonInk || '#FFFFFF',
+    '--h-btn': s.button || ink, '--h-btn-ink': s.buttonInk || '#FFFFFF', '--h-fade': /^\d{1,2}(\.\d+)?%$/.test((s.fade || '').trim()) ? s.fade!.trim() : '34%',
   } as React.CSSProperties;
   return (
     <section aria-roledescription="carousel" aria-label="Highlights" className="ap-hero relative overflow-hidden" style={theme}>

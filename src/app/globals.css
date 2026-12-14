@@ -351,7 +351,7 @@ html.menu-open .chat-pill { display: none; }
 @media (min-width: 1024px) {
   .ap-hero-media { position: absolute; top: 0; right: 0; bottom: 0; height: auto; }
   .ap-hero-fade { width: 60%; }
-  .ap-hero-fade img { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%); mask-image: linear-gradient(90deg, transparent 0, #000 34%); }
+  .ap-hero-fade img { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--h-fade, 34%)); mask-image: linear-gradient(90deg, transparent 0, #000 var(--h-fade, 34%)); }
   .ap-hero-cut { width: 52%; padding: 6% 4% 3% 0; }
   /* Text block centred in the empty space left of the photo (owner, Dec 2026: it overlapped the photo; flush-left looked wrong).
      `.ap-hero` prefix so these beat the Tailwind utilities on the same elements. */
