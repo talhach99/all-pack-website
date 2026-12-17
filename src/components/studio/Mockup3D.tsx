@@ -84,6 +84,52 @@ async function faceMaterial(side: StudioSide | undefined, design: Design, base: 
   return mat;
 }
 
+
+/** A curved panel: a plane whose middle bulges out by `depth(u, v)` (u across, v from bottom 0 to top 1). */
+function bulged(w: number, h: number, depth: (u: number, v: number) => number, segs = 32): THREE.BufferGeometry {
+  const g = new THREE.PlaneGeometry(w, h, segs, segs), pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const u = Math.min(1, Math.max(0, pos.getX(i) / w + 0.5)), v = Math.min(1, Math.max(0, pos.getY(i) / h + 0.5)); const z = depth(u, v); pos.setZ(i, Number.isFinite(z) ? z : 0); }
+  g.computeVertexNormals(); return g;
+}
+/** Oval base that closes the bottom of a pouch or bag. */
+function ovalBase(w: number, d: number, m: THREE.Material): THREE.Mesh {
+  const sh = new THREE.Shape(); sh.absellipse(0, 0, w / 2, Math.max(0.01, d), 0, Math.PI * 2, false, 0);
+  const o = new THREE.Mesh(new THREE.ShapeGeometry(sh, 48), m); o.rotation.x = Math.PI / 2; o.castShadow = true; return o;
+}
+/** Stand-up pouch: two printed film panels that bulge at the bottom, sealed edges, zip line and an oval gusset. */
+async function pouch(front: StudioSide, back: StudioSide | undefined, design: Design, base: { color: string; rough: number; metal?: number }, aniso: number, w: number, h: number): Promise<THREE.Group> {
+  const g = new THREE.Group(), d = w * 0.13;
+  const bulge = (u: number, v: number) => d * Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.7) * (1 - Math.pow(v, 2.2)) * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, v * 1.6 + 0.2)));
+  const fm = await faceMaterial(front, design, base, aniso), bm = back ? await faceMaterial(back, design, base, aniso) : plain(base);
+  fm.side = THREE.DoubleSide; bm.side = THREE.DoubleSide;
+  const f = new THREE.Mesh(bulged(w, h, bulge), fm); f.position.y = h / 2; f.castShadow = true;
+  const b = new THREE.Mesh(bulged(w, h, bulge), bm); b.rotation.y = Math.PI; b.position.y = h / 2; b.castShadow = true;
+  g.add(f, b, ovalBase(w * 0.98, d * 0.9, plain(base)));
+  const seal = new THREE.MeshStandardMaterial({ color: base.color, roughness: Math.min(1, base.rough + 0.05) });
+  const top = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.07, 0.03), seal); top.position.y = h - h * 0.035; g.add(top);
+  for (const x of [-w / 2, w / 2]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.06, h * 0.96, 0.03), seal); e.position.set(x, h * 0.5, 0); g.add(e); }
+  const zip = new THREE.Mesh(new THREE.BoxGeometry(w * 0.96, 0.04, 0.05), new THREE.MeshStandardMaterial({ color: '#000', transparent: true, opacity: 0.12 })); zip.position.y = h * 0.86; g.add(zip);
+  g.rotation.y = 0.35; return g;
+}
+/** Tote bag: soft canvas front and back, a shallow base and two strap handles. */
+async function tote(front: StudioSide, back: StudioSide | undefined, design: Design, base: { color: string; rough: number; metal?: number }, aniso: number, w: number, h: number): Promise<THREE.Group> {
+  const g = new THREE.Group(), d = w * 0.05, bh = h * 1.18; // the bag is a little taller than its print area
+  const bulge = (u: number, v: number) => d * Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.8) * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, v * 0.9 + 0.05))), 0.6);
+  const fm = await faceMaterial(front, design, base, aniso), bm = back ? await faceMaterial(back, design, base, aniso) : plain(base);
+  fm.side = THREE.DoubleSide; bm.side = THREE.DoubleSide;
+  const shell = plain(base); shell.side = THREE.DoubleSide;
+  const mk = (m: THREE.Material, ry: number) => { const p = new THREE.Mesh(bulged(w * 1.06, bh, bulge), shell); p.rotation.y = ry; p.position.y = bh / 2; p.castShadow = true; g.add(p);
+    const art = new THREE.Mesh(bulged(w, h, (u, v) => bulge(0.03 + u * 0.94, 0.08 + v * 0.8) + 0.004), m); art.rotation.y = ry; art.position.y = bh * 0.08 + h / 2; g.add(art); };
+  mk(fm, 0); mk(bm, Math.PI);
+  g.add(ovalBase(w * 1.04, d * 0.8, shell));
+  const strap = new THREE.MeshStandardMaterial({ color: base.color, roughness: 0.98 });
+  for (const z of [d * 0.5, -d * 0.5]) {
+    const c = new THREE.CatmullRomCurve3([new THREE.Vector3(-w * 0.24, bh - 0.4, z), new THREE.Vector3(-w * 0.2, bh + h * 0.42, z * 1.4), new THREE.Vector3(w * 0.2, bh + h * 0.42, z * 1.4), new THREE.Vector3(w * 0.24, bh - 0.4, z)]);
+    const t = new THREE.Mesh(new THREE.TubeGeometry(c, 48, Math.max(0.12, w * 0.012), 8, false), strap); t.castShadow = true; g.add(t);
+  }
+  g.rotation.y = 0.3; return g;
+}
+
 const plain = (base: { color: string; rough: number }) => new THREE.MeshStandardMaterial({ color: base.color, roughness: base.rough });
 /** An unprinted face: the board's own colour and grain (kraft fibres, linen…) with paper tooth. */
 async function plainSkin(w: number, h: number, base: { color: string; rough: number; metal?: number }, aniso: number): Promise<THREE.MeshStandardMaterial> {
@@ -109,7 +155,7 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio)); renderer.setSize(W, H);
     renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.92; // keeps print colours true
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -156,7 +202,11 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
           const cap = mesh(new THREE.CylinderGeometry(r * 1.02, r * 1.02, h * 0.35, 64), new THREE.MeshStandardMaterial({ color: '#1F2937', roughness: 0.4, metalness: 0.3 })); cap.position.y = h * 1.7 / 2 + h * 0.17; jar.add(cap);
           const lm = await faceMaterial(front, design, base, aniso); lm.side = THREE.FrontSide;
           const label = mesh(new THREE.CylinderGeometry(r * 1.005, r * 1.005, h, 64, 1, true, -(w / r) / 2, w / r), lm); jar.add(label);
-          jar.position.y = h * 1.7 / 2; root.add(jar);
+          jar.position.y = h * 1.7 / 2; jar.rotation.y = Math.PI / 4; root.add(jar); // label faces the camera
+        } else if (/pouch/i.test(product.id + product.name)) {
+          root.add(await pouch(front, back, design, base, aniso, w, h));
+        } else if (/tote/i.test(product.id + product.name)) {
+          root.add(await tote(front, back, design, base, aniso, w, h));
         } else {
           const thick = Math.max(0.02, Math.min(w, h) * 0.012);
           const mats = [plain(base), plain(base), plain(base), plain(base), await faceMaterial(front, design, base, aniso), back ? await faceMaterial(back, design, base, aniso) : plain(base)];

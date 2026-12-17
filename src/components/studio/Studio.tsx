@@ -25,7 +25,8 @@ import { BgRemover, Cropper, ContextMenu, type MenuItem } from './Modals';
 import { garmentFor, garmentKind } from './garments';
 import { Catalog, ProductPage, SendStep, Mockup3D, ShirtMockup, payload } from './Steps';
 import { SideView } from './Canvas';
-import { DEFAULT_BRAND, type Brand } from './templates';
+import { DEFAULT_BRAND, fixBrand, type Brand } from './templates';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { IconBtn, cx } from './ui';
 
 type Font = { name: string; url: string };
@@ -73,6 +74,15 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
     try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { d = null; }
     if (!d || typeof d !== 'object' || !d.designs) d = { productId: '', designs: {}, opts: {}, uploads: [], session: hex() };
     if (!/^[a-f0-9]{16}$/.test(d.session)) d.session = hex();
+    // Repair anything an older version or a bad edit may have saved, so the studio never fails on load.
+    if (d.brand !== undefined) d.brand = fixBrand(d.brand);
+    if (!Array.isArray(d.uploads)) d.uploads = [];
+    if (!d.opts || typeof d.opts !== 'object') d.opts = {};
+    if (d.fonts && !Array.isArray(d.fonts)) d.fonts = [];
+    for (const [pid, des] of Object.entries(d.designs)) {
+      if (!des || typeof des !== 'object') { delete d.designs[pid]; continue; }
+      for (const [k, sd] of Object.entries(des)) if (!sd || typeof sd !== 'object' || !Array.isArray((sd as SideDesign).layers)) des[k] = { bg: '', layers: [] };
+    }
     d.fonts?.forEach(registerFont);
     const want = products.find(p => p.id === initialProduct);
     if (want) { d.productId = want.id; setViewState(new URLSearchParams(location.search).get('design') ? 'editor' : 'product'); }
@@ -139,8 +149,8 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
       {sent ? <Done copy={copy} refId={sent} links={links} onNew={() => { setDraft(x => x && product ? { ...x, designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); setSent(null); setView('catalog'); }} />
         : view === 'catalog' || !product || !design || !opts ? <Catalog products={products} copy={copy} draftId={lastDraft} onOpen={open} onContinue={() => setView('editor')} />
         : view === 'product' ? <ProductPage product={product} opts={opts} setOpts={setOpts} copy={copy} hasDraft={hasDraft(product.id)} onBack={() => setView('catalog')} onDesign={() => setView('editor')} onQuote={() => setView('send')} />
-        : view === 'editor' ? <Editor key={product.id} product={product} sides={sides} design={design} setDesign={setDesign} opts={opts} setOpts={setOpts} draft={draft} setDraft={setDraft} copy={copy} checks={checks} toast={setToast} saved={saved} logo={links.logo} whatsapp={links.whatsapp} email={links.email}
-            onChangeProduct={() => setView('catalog')} onClose={() => setView('product')} onNext={() => setView('send')} />
+        : view === 'editor' ? <EditorGuard onReset={() => { setDraft(x => x && product ? { ...x, brand: fixBrand(x.brand), designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); }}><Editor key={product.id} product={product} sides={sides} design={design} setDesign={setDesign} opts={opts} setOpts={setOpts} draft={draft} setDraft={setDraft} copy={copy} checks={checks} toast={setToast} saved={saved} logo={links.logo} whatsapp={links.whatsapp} email={links.email}
+            onChangeProduct={() => setView('catalog')} onClose={() => setView('product')} onNext={() => setView('send')} /></EditorGuard>
         : <SendStep product={product} sides={sides} design={design} opts={opts} setOpts={setOpts} uploads={draft.uploads} copy={copy} links={links} onBack={() => setView(hasDraft(product.id) ? 'editor' : 'product')} onSent={setSent} />}
 
       {toast && <div role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-[#0B0D12] px-4 py-3 text-[13.5px] font-semibold text-white shadow-2xl lg:bottom-8">{toast}</div>}
@@ -161,7 +171,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   const [tab, setTab] = useState<TabId | 'help'>('product');
   const [layout, setLayout] = useState<'side' | 'flat'>('side');
   const [alignAt, setAlignAt] = useState<number | null>(null);
-  const [full, setFull] = useState(false);
+  const [full, setFull] = useState(false), [aiOpen, setAiOpen] = useState(false);
   const [sheet, setSheet] = useState<'tools' | 'edit' | null>(null);
   const [zoom, setZoom] = useState(1);
   const [guides, setGuides] = useState(true), [rulers, setRulers] = useState(false), [grid, setGrid] = useState(false);
@@ -341,8 +351,8 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   });
 
   const api: EditorApi = {
-    product, sides, design, w, h, side: sideDef.name, sd, stock: opts.material, sel: selected, uploads: draft.uploads, brandColors, brand: draft.brand ?? DEFAULT_BRAND,
-    setBrand: b => setDraft(x => (x ? { ...x, brand: b } : x)), copy, session: draft.session, uploading,
+    product, sides, design, w, h, side: sideDef.name, sd, stock: opts.material, sel: selected, uploads: draft.uploads, brandColors, brand: fixBrand(draft.brand ?? DEFAULT_BRAND),
+    setBrand: b => setDraft(x => (x ? { ...x, brand: fixBrand(b) } : x)), copy, session: draft.session, uploading,
     add, update: (l, mode = 'now') => updateMany([l], mode), updateMany: (ls, mode = 'now') => updateMany(ls, mode), remove, duplicate, arrange, group, ungroup, align, distribute,
     select, setBg: c => setSideDesign({ ...curSd(), bg: c }), setPattern: p => setSideDesign({ ...curSd(), pattern: p }, 'later'), setDesign: d => { apply({ ...cur.current, ...d }); setSel([]); setSheet(null); },
     onFiles, addImage, commit: () => commit(), armPhone: () => setPhoneArmed(true),
@@ -367,12 +377,12 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   /** AI box: sends the request with a summary of the design, then applies the edits as one undo step. */
   const askAi = async (message: string): Promise<string> => {
     commit();
-    const brand = draft.brand ?? DEFAULT_BRAND;
+    const brand = fixBrand(draft.brand ?? DEFAULT_BRAND);
     const r = await fetch('/api/studio/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message, ...aiContext(product, sides, cur.current, sideDef.name, brand, draft.fonts ?? []) }) });
     const j = await r.json().catch(() => ({})) as { reply?: string; ops?: Record<string, unknown>[]; error?: string };
     if (!r.ok) throw new Error(j.error || 'The design assistant is not available just now.');
     const res = applyAiOps((j.ops ?? []) as (Record<string, unknown> & { op: string })[], { product, sides, design: cur.current, side: sideDef.name, stock: opts.material, brand, fonts: draft.fonts ?? [] });
-    if (res.brand !== brand) setDraft(x => (x ? { ...x, brand: res.brand } : x));
+    if (res.brand !== brand) setDraft(x => (x ? { ...x, brand: fixBrand(res.brand) } : x));
     if (res.changed) { apply(res.design); setSel([]); setEditing(null); setLayout('side'); }
     return j.reply || (res.changed ? 'Done.' : 'No changes made.');
   };
@@ -564,6 +574,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                 </div>}
               </div>
               <div className="flex h-[52px] shrink-0 items-center gap-2 border-t border-[#F0EDE7] px-2 sm:px-3">
+                <button type="button" onClick={() => setAiOpen(true)} className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#0A1433] px-3 text-[12.5px] font-semibold text-white sm:hidden"><Sparkles size={15} />AI</button>
                 {layout === 'side' && guides && <div className="hidden items-center gap-3 text-[11.5px] font-semibold text-[#6B6860] xl:flex">
                   <span className="flex items-center gap-1.5"><i className="w-4 border-t-2 border-dashed border-[#0A208C]/60" />Safe area</span>
                   <span className="flex items-center gap-1.5"><i className="w-4 border-t border-[#0B0D12]/40" />Trim</span>
@@ -575,13 +586,13 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                   <button type="button" onClick={() => setZoom(1)} className="h-8 w-[52px] rounded-lg border border-[#E7E2D8] text-center text-[12px] font-bold tabular-nums text-[#3A3934] hover:bg-[#F4F1EB]" title="Fit to screen">{Math.round(zoom * 100)}%</button>
                 </div>
                 {sides.length > 1 && <div className="ml-auto grid shrink-0 grid-cols-2 rounded-lg bg-[#F1EFEA] p-0.5 sm:ml-0" role="tablist" aria-label="Layout">
-                  {(['side', 'flat'] as const).map(v => <button key={v} type="button" role="tab" aria-selected={layout === v} onClick={() => { setLayout(v); setSel([]); setEditing(null); setAlignAt(null); }} className={cx('h-8 whitespace-nowrap rounded-md px-2.5 text-[12.5px] font-semibold transition sm:px-3', layout === v ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{v === 'side' ? 'One side' : boxy || product.style === 'bag' ? 'Flat (all sides)' : 'All sides'}</button>)}
+                  {(['side', 'flat'] as const).map(v => <button key={v} type="button" role="tab" aria-selected={layout === v} onClick={() => { setLayout(v); setSel([]); setEditing(null); setAlignAt(null); }} className={cx('h-8 whitespace-nowrap rounded-md px-2.5 text-[12.5px] font-semibold transition sm:px-3', layout === v ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{v === 'side' ? 'One side' : boxy || product.style === 'bag' ? <><span className="sm:hidden">Flat</span><span className="hidden sm:inline">Flat (all sides)</span></> : 'All sides'}</button>)}
                 </div>}
               </div>
             </div>
 
             {/* AI design box: describe a change in plain words */}
-            <div className="mx-3 mt-2.5 sm:mx-5"><AiBox ask={askAi} compact={typeof window !== 'undefined' && window.innerWidth < 640} /></div>
+            <div className="mx-3 mt-2.5 hidden sm:mx-5 sm:block"><AiBox ask={askAi} /></div>
 
             {/* Every side as a small picture, like Printful's colour strip */}
             {sides.length > 1 && layout === 'side' && <div className="hidden justify-center gap-2.5 overflow-x-auto px-5 pb-3 pt-2.5 [scrollbar-width:none] md:flex">
@@ -656,6 +667,15 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
           </div>
         </div>
       )}
+      {aiOpen && (
+        <div className="fixed inset-0 z-40 sm:hidden" role="dialog" aria-modal="true" aria-label="Describe a change">
+          <button type="button" aria-label="Close" className="absolute inset-0 bg-[#0B0D12]/30" onClick={() => setAiOpen(false)} />
+          <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white p-4 pb-6 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between"><span className="text-[15px] font-bold">Describe a change</span><IconBtn title="Close" onClick={() => setAiOpen(false)}><X size={18} /></IconBtn></div>
+            <AiBox ask={askAi} />
+          </div>
+        </div>
+      )}
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menuItems()} onClose={() => setMenu(null)} />}
       {bgFor && <BgRemover layer={bgFor} onClose={() => setBgFor(null)} onApply={url => {
         const l = curSd().layers.find(x => x.id === bgFor.id); setBgFor(null);
@@ -686,4 +706,26 @@ function Done({ copy, refId, links, onNew }: { copy: Record<string, string>; ref
       </div>
     </main>
   );
+}
+
+/** If anything in the editor fails, show a calm message with a way to carry on, never a blank error page. */
+class EditorGuard extends Component<{ children: ReactNode; onReset: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(e: Error, info: ErrorInfo) { console.error('Studio editor error', e, info.componentStack); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <main className="grid flex-1 place-items-center p-5">
+        <div className="w-full max-w-[460px] rounded-3xl border border-[#E7E2D8] bg-white p-8 text-center">
+          <h1 className="text-[22px] font-extrabold tracking-[-.02em]">Something went wrong with this design</h1>
+          <p className="mt-3 text-[14.5px] leading-[1.6] text-[#55534D]">Please try again. If it keeps happening, start this design afresh or ask our designers on WhatsApp.</p>
+          <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
+            <button type="button" className="ap-sbtn h-11 justify-center" onClick={() => this.setState({ failed: false })}>Try again</button>
+            <button type="button" className="ap-sbtn ap-sbtn-black h-11 justify-center" onClick={() => { this.props.onReset(); this.setState({ failed: false }); }}>Start this design again</button>
+          </div>
+        </div>
+      </main>
+    );
+  }
 }

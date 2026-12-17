@@ -128,6 +128,7 @@ export function AiBox({ ask, compact }: { ask: (message: string) => Promise<stri
   };
   return (
     <div className="rounded-2xl border border-[#DAD6CE] bg-white px-2.5 py-2 shadow-[0_6px_20px_-12px_rgba(10,20,51,.18)]">
+      <div className="flex items-baseline gap-2 px-1 pb-1 pt-0.5"><span className="text-[12.5px] font-bold text-[#0A1433]">AI design assistant</span><span className="hidden truncate text-[12px] text-[#8A8578] md:inline">Type what you want changed and it edits your design for you. Undo any time.</span></div>
       <form onSubmit={e => { e.preventDefault(); send(v); }} className="flex items-center gap-2">
         <Sparkles size={19} className="ml-1 shrink-0 text-[#0A208C]" />
         <input ref={ref} value={v} onChange={e => setV(e.target.value.slice(0, 600))} disabled={busy} aria-label="Describe a change to your design"

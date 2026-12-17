@@ -7,6 +7,14 @@ import { GRAPHICS, graphicLayer, qrLayer } from './graphics';
 
 export type Brand = { name: string; tagline: string; phone: string; email: string; website: string; address: string; c1: string; c2: string; logo?: { url: string; name: string; origW: number; origH: number } };
 export const DEFAULT_BRAND: Brand = { name: 'Your Brand', tagline: 'Your tagline here', phone: 'Your phone number', email: 'hello@yourbrand.com', website: 'yourbrand.com', address: 'Your address', c1: '#0A208C', c2: '#22C3EE' };
+/** Repairs saved brand details (an old or broken draft could hold a list or missing fields): always a full Brand. */
+export function fixBrand(b: unknown): Brand {
+  const o = b && typeof b === 'object' && !Array.isArray(b) ? b as Record<string, unknown> : {};
+  const str = (k: keyof Brand) => (typeof o[k] === 'string' ? (o[k] as string).slice(0, 200) : DEFAULT_BRAND[k] as string);
+  const col = (k: 'c1' | 'c2') => (typeof o[k] === 'string' && /^#[0-9a-f]{6}$/i.test(o[k] as string) ? (o[k] as string) : DEFAULT_BRAND[k]);
+  const logo = o.logo && typeof o.logo === 'object' && typeof (o.logo as { url?: unknown }).url === 'string' ? o.logo as Brand['logo'] : undefined;
+  return { name: str('name'), tagline: str('tagline'), phone: str('phone'), email: str('email'), website: str('website'), address: str('address'), c1: col('c1'), c2: col('c2'), ...(logo ? { logo } : {}) };
+}
 
 type Role = 'main' | 'back' | 'side' | 'inside';
 const roleOf = (s: StudioSide, i: number): Role => {
