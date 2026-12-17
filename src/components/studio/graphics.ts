@@ -16,6 +16,29 @@ const scallop = (n: number, r: number, bump: number) => {
 };
 const rect = (x: number, y: number, w: number, h: number, r = 0) => r ? `M${x + r} ${y} H${x + w - r} A${r} ${r} 0 0 1 ${x + w} ${y + r} V${y + h - r} A${r} ${r} 0 0 1 ${x + w - r} ${y + h} H${x + r} A${r} ${r} 0 0 1 ${x} ${y + h - r} V${y + r} A${r} ${r} 0 0 1 ${x + r} ${y} Z` : `M${x} ${y} H${x + w} V${y + h} H${x} Z`;
 
+
+/* Premium collection shapes (Dec 2026): arches, moon, lattice borders, botanical sprig. */
+const archPath = (cx: number, r: number, t: number, top: number, base: number, closed = false) => closed
+  ? `M${f(cx - r)} ${base} V${top + r} A${r} ${r} 0 0 1 ${f(cx + r)} ${top + r} V${base} Z M${f(cx - r + t)} ${f(base - t)} V${top + r} A${f(r - t)} ${f(r - t)} 0 0 1 ${f(cx + r - t)} ${top + r} V${f(base - t)} Z`
+  : `M${f(cx - r)} ${base} V${top + r} A${r} ${r} 0 0 1 ${f(cx + r)} ${top + r} V${base} H${f(cx + r - t)} V${top + r} A${f(r - t)} ${f(r - t)} 0 0 0 ${f(cx - r + t)} ${top + r} V${base} Z`;
+const diamond = (cx: number, cy: number, s: number) => `M${f(cx - s)} ${f(cy)} L${f(cx)} ${f(cy - s)} L${f(cx + s)} ${f(cy)} L${f(cx)} ${f(cy + s)} Z`;
+const lattice = (n: number, vertical = false) => {
+  const d: string[] = [];
+  for (let i = 0; i < n; i++) { const c = 10 + 20 * i; d.push(vertical ? `${diamond(20, c, 9)} ${diamond(20, c, 7.6)} ${diamond(20, c, 2)}` : `${diamond(c, 20, 9)} ${diamond(c, 20, 7.6)} ${diamond(c, 20, 2)}`); }
+  const L = 20 * n;
+  return [d.join(' '), vertical ? `M0 0 H1.2 V${L} H0 Z M38.8 0 H40 V${L} H38.8 Z` : `M0 0 H${L} V1.2 H0 Z M0 38.8 H${L} V40 H0 Z`];
+};
+const leaf = (bx: number, by: number, len: number, wid: number, deg: number) => {
+  const a = (deg * Math.PI) / 180, tx = bx + Math.cos(a) * len, ty = by + Math.sin(a) * len, mx = (bx + tx) / 2, my = (by + ty) / 2, px = -Math.sin(a) * wid, py = Math.cos(a) * wid;
+  return `M${f(bx)} ${f(by)} Q${f(mx + px)} ${f(my + py)} ${f(tx)} ${f(ty)} Q${f(mx - px)} ${f(my - py)} ${f(bx)} ${f(by)} Z`;
+};
+const sprig = () => {
+  const d = ['M29.4 99 Q23 52 29.4 6 H30.6 Q24.2 52 30.6 99 Z'];
+  for (let i = 0; i < 7; i++) { const t = 0.18 + i * 0.11, y = 99 - 93 * t, x = 30 - 6.4 * 4 * t * (1 - t) * 0.9, left = i % 2 === 0; d.push(leaf(x, y, 17 - i * 1.4, 4.2 - i * 0.25, left ? -150 + i * 6 : -30 - i * 6)); }
+  d.push(leaf(29.6, 8, 10, 3, -95));
+  return d;
+};
+
 export type Graphic = { name: string; paths: string[]; vbW?: number; vbH?: number };
 export const GRAPHICS: Graphic[] = [
   { name: 'Round badge', paths: [circle(48) + ' ' + circle(42), circle(38)] },
@@ -42,6 +65,23 @@ export const GRAPHICS: Graphic[] = [
   { name: 'Check badge', paths: [star(12, 48, 42) + ' M30 50 L44 64 L72 36 L66 30 L44 52 L36 44 Z'] },
   { name: 'Corner ornament', paths: ['M4 4 H60 V9 H9 V60 H4 Z M18 18 H44 V22 H22 V44 H18 Z'] },
   { name: 'Arrow', paths: ['M4 42 H66 V24 L96 50 L66 76 V58 H4 Z'] },
+  { name: 'Arch', paths: [archPath(30, 29.5, 1, 0.5, 100)], vbW: 60 },
+  { name: 'Arch frame', paths: [archPath(30, 29.5, 1, 0.5, 99.5, true)], vbW: 60 },
+  { name: 'Arch solid', paths: ['M0 100 V30 A30 30 0 0 1 60 30 V100 Z'], vbW: 60 },
+  { name: 'Tall arch solid', paths: ['M0 160 V30 A30 30 0 0 1 60 30 V160 Z'], vbW: 60, vbH: 160 },
+  { name: 'Dome', paths: ['M0 80 V50 A50 50 0 0 1 100 50 V80 Z'], vbH: 80 },
+  { name: 'Triple arches', paths: [archPath(40, 39.5, 0.9, 0.5, 160), archPath(40, 31.5, 0.9, 8.5, 160), archPath(40, 23.5, 0.9, 16.5, 160)], vbW: 80, vbH: 160 },
+  { name: 'Pointed arch', paths: ['M1 120 V50 Q1 22 40 1 Q79 22 79 50 V120 H78 V50 Q78 23 40 2.4 Q2 23 2 50 V120 Z'], vbW: 80, vbH: 120 },
+  { name: 'Crescent moon', paths: ['M50 10 A40 40 0 0 0 50 90 A28 40 0 0 1 50 10 Z'] },
+  { name: 'Sparkle', paths: ['M50 0 Q54 46 100 50 Q54 54 50 100 Q46 54 0 50 Q46 46 50 0 Z'] },
+  { name: 'Lattice band', paths: lattice(20), vbW: 400, vbH: 40 },
+  { name: 'Lattice strip', paths: lattice(40), vbW: 800, vbH: 40 },
+  { name: 'Lattice column', paths: lattice(20, true), vbW: 40, vbH: 400 },
+  { name: 'Botanical sprig', paths: sprig(), vbW: 60 },
+  { name: 'Fine ring', paths: [circle(48) + ' ' + circle(47)] },
+  { name: 'Fine frame', paths: [rect(1, 1, 98, 98) + ' ' + rect(1.7, 1.7, 96.6, 96.6)] },
+  { name: 'Fine divider', paths: ['M0 5.6 H88 V6.4 H0 Z M112 5.6 H200 V6.4 H112 Z M100 1.5 L104.5 6 L100 10.5 L95.5 6 Z'], vbW: 200, vbH: 12 },
+  { name: 'Slash lines', paths: [0, 1, 2].map(i => `M${i * 8} ${44 + i * 3} L${100 - i * 10} ${6 + i * 9} L${100 - i * 10} ${9 + i * 9} L${i * 8} ${47 + i * 3} Z`), vbH: 56 },
 ];
 
 export const graphicLayer = (g: Graphic, x: number, y: number, size: number, color: string): Layer => {

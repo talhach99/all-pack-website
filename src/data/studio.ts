@@ -120,7 +120,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     id: 'labels', style: 'flat', name: 'Labels and stickers', category: 'Labels and print', image: '/photos/prod-roll-labels.webp',
     desc: 'Roll or sheet labels for jars, bottles and boxes.',
     sides: [s('Label', 3, 3)],
-    sizes: ['2 × 2 in', '3 × 3 in', '4 × 6 in', 'Custom size'],
+    sizes: ['2 × 2 in', '3 × 3 in', '4 × 6 in', '6 × 2 in', 'Custom size'],
     materials: ['White gloss paper', 'White matte paper', 'Clear vinyl', 'Kraft paper'],
     methods: ['Digital printing', 'Flexographic printing', 'Offset printing'], minQty: '500', gallery: [], details: ['Roll or sheet labels in any shape and size', 'Paper, clear or kraft materials', 'Gloss, matte or soft finish', 'Cut to shape on request'],
   },
