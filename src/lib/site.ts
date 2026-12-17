@@ -77,8 +77,8 @@ function fixSlides(list: HeroSlide[]): HeroSlide[] {
   list = list.map(sl => (sl.image === '/photos/hero-cosmetic-v2.webp' ? { ...sl, image: '/photos/hero-cosmetic-v3.webp' } : sl));
   // Slide 1 photo replaced by the owner (Dec 2026): saved slides still pointing at the old file get the new one.
   // 14 Dec 2026: owner's cosmetic-box photo for slide 1 (v4 = v3 with plain backdrop added top and bottom so the short fade only touches backdrop); saved slides on v1–v3 get it too.
-  // 17 Dec 2026 (owner: navy-to-cream join must be as smooth as the other slides): v6 = v4 with plain backdrop added left, top and bottom (boxes a little smaller, owner pick 2) so the long eased fade only crosses backdrop; saved v1–v5 slides get it too.
-  list = list.map(sl => (/^\/photos\/hero-packaging-studio-v[12345]\.webp$/.test(sl.image) ? { ...sl, image: HERO_SLIDES[0].image, alt: HERO_SLIDES[0].alt, pos: HERO_SLIDES[0].pos, fade: HERO_SLIDES[0].fade, width: HERO_SLIDES[0].width } : sl));
+  // 17 Dec 2026 (owner: navy-to-cream join must be as smooth as the other slides): v7 = v4 with plain backdrop added left (1300 px) and a little top and bottom (50 px; owner: bigger boxes than v6) with a long eased fade; saved v1–v6 slides get it too.
+  list = list.map(sl => (/^\/photos\/hero-packaging-studio-v[123456]\.webp$/.test(sl.image) ? { ...sl, image: HERO_SLIDES[0].image, alt: HERO_SLIDES[0].alt, pos: HERO_SLIDES[0].pos, fade: HERO_SLIDES[0].fade, width: HERO_SLIDES[0].width } : sl));
   return list.map(sl => ({ ...sl, srcSet: rs(sl.image, '').srcSet || HERO_SLIDES.find(h => h.image === sl.image)?.srcSet || '', bg: sl.bg || '#F7F7F5', ink: sl.ink || '#0A1433', muted: sl.muted || '#4A4D55', accent: sl.accent || '#2B43F0', button: sl.button || '#0A1433', buttonInk: sl.buttonInk || '#FFFFFF', tab: sl.tab || sl.kicker }));
 }
 
