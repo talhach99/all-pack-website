@@ -27,15 +27,18 @@ export type EditorApi = {
   copyToSides: (ids: string[]) => void;
 };
 
+/** Left rail, in the order shown: setup (Product, Layers), then the tools that add things. */
 export const TABS = [
   { id: 'product', label: 'Product', icon: Package },
+  { id: 'layers', label: 'Layers', icon: Layers },
   { id: 'upload', label: 'Uploads', icon: UploadCloud },
   { id: 'text', label: 'Text', icon: Type },
   { id: 'graphics', label: 'Clipart', icon: Shapes },
-  { id: 'templates', label: 'Quick designs', icon: LayoutTemplate },
-  { id: 'background', label: 'Fill', icon: PaintBucket },
-  { id: 'layers', label: 'Layers', icon: Layers },
+  { id: 'templates', label: 'Templates', icon: LayoutTemplate },
+  { id: 'background', label: 'Background', icon: PaintBucket },
 ] as const;
+/** Where the rail draws a thin divider (after these tabs). */
+export const TAB_BREAKS: string[] = ['layers'];
 export type TabId = (typeof TABS)[number]['id'];
 
 const H = ({ children, sub }: { children: React.ReactNode; sub?: React.ReactNode }) => (
@@ -169,6 +172,15 @@ const COMBOS: { label: string; t: Partial<TextProps>; k: number; style: React.CS
   { label: 'اردو', t: { text: 'آپ کا برانڈ', font: 'Noto Nastaliq Urdu' }, k: 0.1, style: { fontFamily: 'Noto Nastaliq Urdu', fontSize: 18 } },
   { label: 'SHADOW', t: { text: 'SHADOW', font: 'Poppins', bold: true, shadow: { color: '#00000059', blur: 0.03, x: 0.02, y: 0.02 } }, k: 0.11, style: { fontFamily: 'Poppins', fontWeight: 700, textShadow: '2px 2px 3px rgba(0,0,0,.3)' } },
 ];
+/** Wording that packaging often needs, ready to place and edit. */
+const PACK_TEXT: { label: React.ReactNode; title: string; t: Partial<TextProps>; k: number }[] = [
+  { label: <span className="text-[11px] font-semibold leading-[1.35]">Batch No.<br />Mfg. / Exp.</span>, title: 'Batch, manufacture and expiry lines', t: { text: 'Batch No.\nMfg. Date\nExp. Date', align: 'left', lineH: 1.35 }, k: 0.04 },
+  { label: <span className="text-[13px] font-bold">Net Wt. 250 g</span>, title: 'Net weight', t: { text: 'Net Wt. 250 g', bold: true }, k: 0.05 },
+  { label: <span className="text-[11px] font-bold tracking-[.12em]">HANDLE WITH CARE</span>, title: 'Handle with care', t: { text: 'HANDLE WITH CARE', bold: true, spacing: 12 }, k: 0.045 },
+  { label: <span className="text-[12px] font-semibold">www.yourbrand.com</span>, title: 'Website', t: { text: 'www.yourbrand.com' }, k: 0.045 },
+  { label: <span className="text-[16px]" style={{ fontFamily: 'Playfair Display' }}>Est. 2024</span>, title: 'Established year', t: { text: 'Est. 2024', font: 'Playfair Display' }, k: 0.06 },
+  { label: <span className="text-[11px] font-semibold leading-[1.35]">Store in a cool,<br />dry place</span>, title: 'Storage line', t: { text: 'Store in a cool, dry place', }, k: 0.04 },
+];
 function TextPanel({ api }: { api: EditorApi }) {
   const fontIn = useRef<HTMLInputElement>(null);
   return (
@@ -185,6 +197,12 @@ function TextPanel({ api }: { api: EditorApi }) {
         <Label>Text styles</Label>
         <div className="grid grid-cols-2 gap-2.5">
           {COMBOS.map(c => <Tile key={c.label} title={`Add ${c.label} text`} onClick={() => api.add(textLayer(api, c.t, c.k))} className="h-[68px] text-[18px] text-[#0B0D12]"><span style={c.style}>{c.label}</span></Tile>)}
+        </div>
+      </div>
+      <div>
+        <Label>Packaging text</Label>
+        <div className="grid grid-cols-3 gap-2">
+          {PACK_TEXT.map((c, i) => <Tile key={i} title={`Add ${c.title}`} onClick={() => api.add(textLayer(api, c.t, c.k))} className="h-[64px] px-1.5 text-center text-[#0B0D12]">{c.label}</Tile>)}
         </div>
       </div>
       <div>
@@ -353,4 +371,35 @@ export function LeftPanel({ tab, api, product }: { tab: TabId; api: EditorApi; p
   if (tab === 'graphics') return <GraphicsPanel api={api} />;
   if (tab === 'background') return <BackgroundPanel api={api} />;
   return <LayersPanel api={api} />;
+}
+
+/* ---------------- Help ---------------- */
+const KEYS: [string, string][] = [
+  ['Undo / redo', 'Ctrl+Z / Ctrl+Shift+Z'], ['Duplicate', 'Ctrl+D'], ['Copy / paste', 'Ctrl+C / Ctrl+V'], ['Select all', 'Ctrl+A'],
+  ['Select several', 'Shift + click'], ['Group / ungroup', 'Ctrl+G / Ctrl+Shift+G'], ['Nudge', 'Arrow keys (Shift for more)'],
+  ['Edit text', 'Double-click or Enter'], ['Delete', 'Delete'], ['Zoom', 'Ctrl + mouse wheel'],
+];
+export function HelpPanel({ whatsapp, email, onDesigners }: { whatsapp: string; email: string; onDesigners: () => void }) {
+  return (
+    <div className="grid gap-5">
+      <H sub="Four steps to a print-ready design.">Help</H>
+      <ol className="grid gap-2.5">
+        {['Pick the size and material under Product.', 'Upload your logo or add text on each side.', 'Check every side in 3D preview or Flat (all sides).', 'Request a quote. Our team checks the file and sends a free proof.'].map((t, i) => (
+          <li key={i} className="flex gap-3 text-[13px] leading-[1.5] text-[#3A3934]"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#0A1433] text-[11.5px] font-bold text-white">{i + 1}</span>{t}</li>
+        ))}
+      </ol>
+      <div>
+        <Label>Keyboard shortcuts</Label>
+        <dl className="grid gap-1.5 text-[12.5px]">
+          {KEYS.map(([a, b]) => <div key={a} className="flex items-center justify-between gap-3"><dt className="text-[#3A3934]">{a}</dt><dd className="rounded-md bg-[#F4F2EE] px-2 py-0.5 font-semibold text-[#55534D]">{b}</dd></div>)}
+        </dl>
+      </div>
+      <div className="grid gap-2 rounded-2xl border border-[#E7E2D8] p-4">
+        <p className="text-[13.5px] font-bold">Prefer that we design it?</p>
+        <p className="text-[12.5px] leading-[1.5] text-[#6B6860]">Send your logo and ideas. Our designers prepare the artwork and a free proof.</p>
+        <button type="button" onClick={onDesigners} className="ap-sbtn ap-sbtn-black mt-1 h-10 justify-center">Ask our designers</button>
+        <div className="flex justify-center gap-4 pt-1 text-[12.5px] font-semibold text-[#2B43F0]"><a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href={`mailto:${email}`}>Email</a></div>
+      </div>
+    </div>
+  );
 }

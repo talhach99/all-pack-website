@@ -114,11 +114,11 @@ function Background({ w, h, sd, id, stock }: { w: number; h: number; sd: SideDes
 }
 
 /** A finished side, for thumbnails and the preview step. */
-export function SideView({ w, h, sd, className, style, stock }: { w: number; h: number; sd: SideDesign; className?: string; style?: React.CSSProperties; stock?: string }) {
+export function SideView({ w, h, sd, className, style, stock, x, y, width, height, stretch }: { w: number; h: number; sd: SideDesign; className?: string; style?: React.CSSProperties; stock?: string; x?: number; y?: number; width?: number; height?: number; stretch?: boolean }) {
   const id = useRef(`c${Math.random().toString(36).slice(2, 8)}`).current;
   return (
     <NS.Provider value={id}>
-      <svg viewBox={`0 0 ${w * U} ${h * U}`} className={className} style={style} preserveAspectRatio="xMidYMid meet">
+      <svg viewBox={`0 0 ${w * U} ${h * U}`} className={className} style={style} x={x} y={y} width={width} height={height} preserveAspectRatio={stretch ? 'none' : 'xMidYMid meet'}>
         <FinishDefs />
         <defs><clipPath id={id}><rect width={w * U} height={h * U} /></clipPath></defs>
         <g clipPath={`url(#${id})`}><Background w={w} h={h} sd={sd} id={id} stock={stock} />{sd.layers.filter(l => !l.hidden).map(l => <LayerShape key={l.id} l={l} />)}</g>
@@ -136,6 +136,8 @@ type Drag =
 const HANDLES: [string, number, number][] = [['nw', -1, -1], ['ne', 1, -1], ['sw', -1, 1], ['se', 1, 1], ['n', 0, -1], ['s', 0, 1], ['e', 1, 0], ['w', -1, 0]];
 
 export type CanvasProps = {
+  /** Box styles show the panel as the face of a box, with its edge below. */
+  depth?: boolean;
   stock?: string; garment?: Garment | null; onUploadClick?: () => void; onDropFiles?: (f: FileList) => void; emptyHint?: React.ReactNode;
   w: number; h: number; sd: SideDesign; sel: string[]; zoom: number; setZoom: (z: number) => void; guides: boolean; grid: boolean; rulers: boolean; editing: string | null;
   onSelect: (ids: string[]) => void; onChange: (ls: Layer[]) => void; onCommit: () => void;
@@ -143,7 +145,7 @@ export type CanvasProps = {
 };
 
 /** The editable panel: click to select (Shift for more), drag to move, corners to resize, top knob to rotate, drag on empty space to select an area. */
-export function Canvas({ stock, garment, onUploadClick, onDropFiles, emptyHint, w, h, sd, sel, zoom, setZoom, guides, grid, rulers, editing, onSelect, onChange, onCommit, onEdit, onEditText, onEditDone, onContext }: CanvasProps) {
+export function Canvas({ depth, stock, garment, onUploadClick, onDropFiles, emptyHint, w, h, sd, sel, zoom, setZoom, guides, grid, rulers, editing, onSelect, onChange, onCommit, onEdit, onEditText, onEditDone, onContext }: CanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null), boxRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [snaps, setSnaps] = useState<{ v: number[]; h: number[] }>({ v: [], h: [] });
@@ -155,6 +157,9 @@ export function Canvas({ stock, garment, onUploadClick, onDropFiles, emptyHint, 
     ? (() => { const pad = 8 * gs, x0 = Math.min(-m, gx - pad), y0 = Math.min(-m, gy - pad), x1 = Math.max(w * U + m, gx + GARMENT_BOUNDS.w * gs + pad), y1 = Math.max(h * U + m, gy + GARMENT_BOUNDS.h * gs + pad); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; })()
     : { x: -m, y: -m, w: w * U + 2 * m, h: h * U + 2 * m };
   const fabric = stockOf(stock).color, dark = isDark(fabric);
+  // The face's visible edge: a darker strip of the same material under the panel, like the box seen straight on.
+  const dep = depth ? Math.min(Math.min(w, h) * 0.055, 0.45) * U : 0;
+  const edge = (() => { const base = isPrinted(sd.bg) && /^#[0-9a-f]{6}$/i.test(sd.bg) ? sd.bg : fabric, n = parseInt(base.slice(1), 16), k = isDark(base) ? 0.7 : 0.86; return `rgb(${Math.round((n >> 16) * k)},${Math.round(((n >> 8) & 255) * k)},${Math.round((n & 255) * k)})`; })();
 
   useLayoutEffect(() => {
     const el = boxRef.current; if (!el) return;
@@ -328,7 +333,10 @@ export function Canvas({ stock, garment, onUploadClick, onDropFiles, emptyHint, 
             <g pointerEvents="none" transform={`translate(${gx} ${gy}) scale(${gs})`} filter="url(#shirtShadow)">
               {garment.shapes.map((g, i) => <path key={i} d={g.d} {...shapeStyle(g.as, fabric, dark)} vectorEffect="non-scaling-stroke" />)}
             </g>
-          ) : <rect width={w * U} height={h * U} fill="#fff" filter="url(#shadow)" />}
+          ) : <g pointerEvents="none">
+            <rect width={w * U} height={h * U + dep} fill={dep ? edge : '#fff'} filter="url(#shadow)" />
+            {dep > 0 && <line x1={0} y1={h * U + 0.5 * px} x2={w * U} y2={h * U + 0.5 * px} stroke="#000" strokeOpacity=".12" strokeWidth={px} />}
+          </g>}
           <g clipPath="url(#panel)">
             {garment && !isPrinted(sd.bg) ? null : <Background w={w} h={h} sd={sd} id="ed" stock={stock} />}
             {sd.layers.map(l => (l.hidden ? null : (
@@ -343,8 +351,8 @@ export function Canvas({ stock, garment, onUploadClick, onDropFiles, emptyHint, 
             {Array.from({ length: Math.floor(h / 0.25) + 1 }, (_, i) => <line key={`gy${i}`} x1={0} y1={i * 25} x2={w * U} y2={i * 25} strokeOpacity={i % 4 ? 0.08 : 0.2} />)}
           </g>}
           {guides && <>
-            <rect width={w * U} height={h * U} fill="none" stroke="#E5484D" strokeWidth={1.25 * px} strokeDasharray={`${6 * px} ${5 * px}`} pointerEvents="none" />
-            <rect x={inset} y={inset} width={w * U - 2 * inset} height={h * U - 2 * inset} fill="none" stroke="#2B43F0" strokeWidth={1.25 * px} strokeDasharray={`${6 * px} ${5 * px}`} pointerEvents="none" />
+            <rect width={w * U} height={h * U} fill="none" stroke="#0B0D12" strokeOpacity=".22" strokeWidth={px} pointerEvents="none" />
+            <rect x={inset} y={inset} width={w * U - 2 * inset} height={h * U - 2 * inset} fill="none" stroke={dark ? '#FFFFFF' : '#0A208C'} strokeOpacity=".55" strokeWidth={1.25 * px} strokeDasharray={`${5 * px} ${5 * px}`} pointerEvents="none" />
           </>}
           {rulers && <g pointerEvents="none" fill="#6B7280" fontSize={10 * px} fontFamily="ui-sans-serif, system-ui" fontWeight={600}>
             {ticks(w).map(v => <g key={`rx${v}`}><line x1={v * U} y1={-m * 0.5} x2={v * U} y2={-m * (Number.isInteger(v) ? 0.75 : 0.62)} stroke="#9CA3AF" strokeWidth={px} />{Number.isInteger(v) && <text x={v * U + 3 * px} y={-m * 0.66}>{v}</text>}</g>)}

@@ -8,7 +8,7 @@ import { dpiOf, fitText, DEFAULT_ADJUST, type Layer, type TextProps, type Check,
 import { layerName, QrForm, type EditorApi } from './Panels';
 import { Label, IconBtn, NumField, Slider, Swatches, Seg, cx } from './ui';
 
-const Section = ({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) => <div><Label right={right}>{title}</Label>{children}</div>;
+const Section = ({ title, children, right, id }: { title: string; children: React.ReactNode; right?: React.ReactNode; id?: string }) => <div id={id} className="scroll-mt-4 rounded-xl"><Label right={right}>{title}</Label>{children}</div>;
 const Chip = ({ on, onClick, children, title }: { on: boolean; onClick: () => void; children: React.ReactNode; title?: string }) => (
   <button type="button" title={title} aria-pressed={on} onClick={onClick} className={cx('h-9 rounded-lg border px-3 text-[12.5px] font-semibold transition', on ? 'border-[#2B43F0] bg-[#EEF1FF] text-[#0A208C]' : 'border-[#E3E6EE] bg-white text-[#374151] hover:border-[#C3C9DA]')}>{children}</button>
 );
@@ -189,7 +189,7 @@ export function Properties({ api, product, opts, setOpts, checks, onFix, textRef
       {l.kind === 'text' && <>
         <textarea ref={textRef} rows={Math.min(5, l.text.text.split('\n').length + 1)} value={l.text.text} onChange={e => setText({ text: e.target.value })} onBlur={api.commit} aria-label="Text"
           className="w-full resize-none rounded-lg border border-[#E3E6EE] px-3 py-2.5 text-[15px] font-medium outline-none focus:border-[#2B43F0] focus:ring-2 focus:ring-[#2B43F0]/15" />
-        <FontPicker value={l.text.font} custom={api.fonts} onChange={f => { const fi = STUDIO_FONTS.find(x => x.name === f); const patch = { font: f, bold: fi ? (fi.bold ? l.text.bold : false) : l.text.bold, italic: fi && !fi.italic ? false : l.text.italic }; setText(patch, 'now'); document.fonts?.load(`700 40px "${f}"`).then(() => api.update(fitText({ ...l, text: { ...l.text, ...patch } }), 'later')); }} />
+        <div id="sp-font" className="scroll-mt-4 rounded-xl"><FontPicker value={l.text.font} custom={api.fonts} onChange={f => { const fi = STUDIO_FONTS.find(x => x.name === f); const patch = { font: f, bold: fi ? (fi.bold ? l.text.bold : false) : l.text.bold, italic: fi && !fi.italic ? false : l.text.italic }; setText(patch, 'now'); document.fonts?.load(`700 40px "${f}"`).then(() => api.update(fitText({ ...l, text: { ...l.text, ...patch } }), 'later')); }} /></div>
         <div className="grid grid-cols-[1fr_auto] gap-2">
           <NumField value={l.text.size * 72} decimals={0} suffix="pt" step={1} min={4} max={2000} onChange={v => setText({ size: v / 72 })} />
           <div className="flex rounded-lg bg-[#F1F3F9] p-1">
@@ -200,8 +200,8 @@ export function Properties({ api, product, opts, setOpts, checks, onFix, textRef
           </div>
         </div>
         {!l.text.curve && <Seg value={l.text.align} onChange={v => setText({ align: v }, 'now')} options={[['left', <AlignLeft key="l" size={15} />, 'Align left'], ['center', <AlignCenter key="c" size={15} />, 'Align centre'], ['right', <AlignRight key="r" size={15} />, 'Align right']]} />}
-        <Section title="Text colour"><Swatches value={l.text.color} extra={api.brandColors} onChange={c => setText({ color: c }, 'now')} /></Section>
-        <Slider label="Curve" value={l.text.curve} min={-100} max={100} onChange={v => setText({ curve: v })} onDone={api.commit} />
+        <Section id="sp-colour" title="Text colour"><Swatches value={l.text.color} extra={api.brandColors} onChange={c => setText({ color: c }, 'now')} /></Section>
+        <div id="sp-curve" className="scroll-mt-4 rounded-xl"><Slider label="Curve" value={l.text.curve} min={-100} max={100} onChange={v => setText({ curve: v })} onDone={api.commit} /></div>
         <Slider label="Letter spacing" value={l.text.spacing} min={-10} max={80} onChange={v => setText({ spacing: v })} onDone={api.commit} />
         {!l.text.curve && l.text.text.includes('\n') && <Slider label="Line spacing" value={Math.round((l.text.lineH ?? 1.2) * 100)} min={80} max={250} unit="%" onChange={v => setText({ lineH: v / 100 })} onDone={api.commit} />}
         <Section title="Outline" right={<input type="checkbox" aria-label="Outline" className="h-4 w-4 accent-[#2B43F0]" checked={!!l.text.stroke} onChange={e => setText({ stroke: e.target.checked ? { color: '#FFFFFF', w: l.text.size * 0.04 } : undefined }, 'now')} />}>
@@ -213,13 +213,13 @@ export function Properties({ api, product, opts, setOpts, checks, onFix, textRef
       </>}
 
       {l.kind === 'shape' && <>
-        {l.shape.shape !== 'line' && <Section title="Fill"><Swatches value={l.shape.fill} extra={api.brandColors} allowNone onChange={c => set({ shape: { ...l.shape, fill: c } } as Partial<Layer>, 'now')} /></Section>}
+        {l.shape.shape !== 'line' && <Section id="sp-colour" title="Fill"><Swatches value={l.shape.fill} extra={api.brandColors} allowNone onChange={c => set({ shape: { ...l.shape, fill: c } } as Partial<Layer>, 'now')} /></Section>}
         <Section title={l.shape.shape === 'line' ? 'Line colour' : 'Outline'}><Swatches value={l.shape.stroke} extra={api.brandColors} onChange={c => set({ shape: { ...l.shape, stroke: c, strokeW: l.shape.strokeW || 0.04 } } as Partial<Layer>, 'now')} /></Section>
         <Slider label={l.shape.shape === 'line' ? 'Line thickness' : 'Outline thickness'} value={Math.round(l.shape.strokeW * 72)} min={0} max={36} unit=" pt" onChange={v => set({ shape: { ...l.shape, strokeW: v / 72 } } as Partial<Layer>)} onDone={api.commit} />
       </>}
 
       {l.kind === 'path' && <>
-        <Section title="Colour"><Swatches value={l.path.color} extra={api.brandColors} onChange={c => set({ path: { ...l.path, color: c } } as Partial<Layer>, 'now')} /></Section>
+        <Section id="sp-colour" title="Colour"><Swatches value={l.path.color} extra={api.brandColors} onChange={c => set({ path: { ...l.path, color: c } } as Partial<Layer>, 'now')} /></Section>
         {l.path.mode === 'stroke' && <Slider label="Line thickness" value={Math.round(l.path.sw * 10) / 10} min={0.5} max={4} step={0.25} onChange={v => set({ path: { ...l.path, sw: v } } as Partial<Layer>)} onDone={api.commit} />}
         {l.path.qr && <>
           <label className="flex items-center gap-2 text-[13px] font-semibold"><input type="checkbox" className="h-4 w-4 accent-[#2B43F0]" checked={!!l.path.bg} onChange={e => set({ path: { ...l.path, bg: e.target.checked ? '#FFFFFF' : undefined } } as Partial<Layer>, 'now')} />White box behind the code (easier to scan)</label>
@@ -229,13 +229,13 @@ export function Properties({ api, product, opts, setOpts, checks, onFix, textRef
       </>}
 
       {product.style !== 'apparel' && (
-        <Section title="Print finish">
+        <Section id="sp-finish" title="Print finish">
           <div className="flex flex-wrap gap-1.5">{FINISHES.map(([f, t]) => <Chip key={f} on={(l.finish ?? 'none') === f} onClick={() => set({ finish: f === 'none' ? undefined : f }, 'now')}>{t}</Chip>)}</div>
           {l.finish && <p className="mt-2 text-[11.5px] leading-[1.5] text-[#6B7280]">Shown as a preview. Our team confirms the finish with your quote.</p>}
         </Section>
       )}
 
-      <Section title="Size and position">
+      <Section id="sp-position" title="Size and position">
         <div className="grid grid-cols-2 gap-2">
           <NumField value={l.w} suffix="W in" onChange={v => { if (l.kind === 'text') setText({ size: l.text.size * (v / l.w) }); else set(l.kind === 'shape' ? { w: v } : { w: v, h: (v / l.w) * l.h }); }} />
           <NumField value={l.h} suffix="H in" onChange={v => { if (l.kind === 'text') setText({ size: l.text.size * (v / l.h) }); else set(l.kind === 'shape' ? { h: v } : { h: v, w: (v / l.h) * l.w }); }} />

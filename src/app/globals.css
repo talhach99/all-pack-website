@@ -384,3 +384,6 @@ html.menu-open .chat-pill { display: none; }
 /* Speed (owner, Dec 2026): quick, short reveal; first hero slide shows instantly with no entrance animation */
 @keyframes ap-rv { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
 .ap-still .ap-rise { animation: none; }
+
+/* Design studio: brief highlight when the toolbar jumps to a setting (Dec 2026 redesign A) */
+.ap-flash { box-shadow: 0 0 0 6px #EEF1FF; background: #EEF1FF; transition: box-shadow .4s, background .4s; }
