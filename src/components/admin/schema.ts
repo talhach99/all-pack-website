@@ -25,6 +25,7 @@ export const COLLECTIONS: CollectionDef[] = [
       { k: 'cutout', label: 'Picture has a transparent background (show the whole picture with a soft shadow)', t: 'bool' },
       { k: 'pos', label: 'Which part of the picture stays in view', t: 'text', hint: 'For example 60% 50% (left–right, top–bottom). Leave empty for the middle.' },
       { k: 'fade', label: 'How far the picture fades in from the left (computers)', t: 'text', hint: 'A percent, for example 10% (short, keeps products bright) or 34% (long, soft). Leave empty for 34%.' },
+      { k: 'width', label: 'How much of the hero the picture covers (computers)', t: 'text', hint: 'A percent, for example 60% (default) or 66% (wider, leaves room for a long soft fade).' },
       { k: 'bg', label: 'Slide color: background', t: 'text', hint: 'A color code such as #F7F7F5. The whole banner takes this color.' },
       { k: 'ink', label: 'Slide color: heading', t: 'text', hint: 'For example #0A1433. Use a light color on dark backgrounds.' },
       { k: 'muted', label: 'Slide color: text under the heading', t: 'text' },

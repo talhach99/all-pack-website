@@ -350,8 +350,11 @@ html.menu-open .chat-pill { display: none; }
 @media (min-width: 640px) { .ap-hero-media { height: 420px; } }
 @media (min-width: 1024px) {
   .ap-hero-media { position: absolute; top: 0; right: 0; bottom: 0; height: auto; }
-  .ap-hero-fade { width: 60%; }
-  .ap-hero-fade img { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--h-fade, 34%)); mask-image: linear-gradient(90deg, transparent 0, #000 var(--h-fade, 34%)); }
+  .ap-hero-fade { width: var(--h-w, 60%); }
+  /* Eased fade (17 Dec 2026): many stops along an S-curve so the photo melts into the slide colour with no visible edge. */
+  .ap-hero-fade img { --hf: var(--h-fade, 34%);
+    --hm: linear-gradient(90deg, transparent 0, rgba(0,0,0,.03) calc(var(--hf) * .18), rgba(0,0,0,.12) calc(var(--hf) * .34), rgba(0,0,0,.3) calc(var(--hf) * .5), rgba(0,0,0,.55) calc(var(--hf) * .65), rgba(0,0,0,.78) calc(var(--hf) * .79), rgba(0,0,0,.93) calc(var(--hf) * .91), #000 var(--hf));
+    -webkit-mask-image: var(--hm); mask-image: var(--hm); }
   .ap-hero-cut { width: 52%; padding: 6% 4% 3% 0; }
   /* Text block centred in the empty space left of the photo (owner, Dec 2026: it overlapped the photo; flush-left looked wrong).
      `.ap-hero` prefix so these beat the Tailwind utilities on the same elements. */
