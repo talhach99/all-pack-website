@@ -513,7 +513,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
               </div>
               {(!selected.length || layout !== 'side') && (
                 <div className="absolute inset-0 flex items-center gap-1 overflow-x-auto rounded-xl px-1.5 [scrollbar-width:none]">
-                  <span className="hidden whitespace-nowrap px-2 text-[12.5px] font-medium text-[#8A8578] md:block">{layout === 'flat' ? 'Some sides show turned: that is how they sit on the printed sheet.' : 'Select anything on your design to edit it, or add:'}</span>
+                  <span className="hidden whitespace-nowrap px-2 text-[12.5px] font-medium text-[#8A8578] md:block">{layout === 'flat' ? (boxy || product.style === 'bag' ? 'Some sides show turned: that is how they sit on the printed sheet.' : 'Every side of your product. Click one to edit it.') : 'Select anything on your design to edit it, or add:'}</span>
                   {layout === 'side' && <>
                     <TB icon={UploadCloud} label="Upload" onClick={() => fileIn.current?.click()} />
                     <TB icon={Type} label="Text" onClick={() => api.add(textLayerFor())} />
@@ -553,9 +553,9 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                     onEdit={editText} onEditText={(id, text) => { const l = curSd().layers.find(x => x.id === id); if (l?.kind === 'text') updateMany([fitText({ ...l, text: { ...l.text, text } })], 'live'); }}
                     onEditDone={() => { setEditing(null); commit(); }} onContext={(x, y) => setMenu({ x, y })} />}
                 <input ref={fileIn} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" multiple hidden onChange={e => { if (e.target.files?.length) onFiles(e.target.files); e.target.value = ''; }} />
-                <div className="pointer-events-none absolute left-3 top-3 hidden max-w-[60%] truncate rounded-full border border-[#E7E2D8] bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-[#6B6860] backdrop-blur md:block">
+                {!(layout === 'flat' && !boxy && product.style !== 'bag') && <div className="pointer-events-none absolute left-3 top-3 hidden max-w-[60%] truncate rounded-full border border-[#E7E2D8] bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-[#6B6860] backdrop-blur md:block">
                   {layout === 'flat' ? 'Every side laid out flat · click a side to edit it' : `${sideDef.name} · print area ${+w.toFixed(2)} × ${+h.toFixed(2)} in${opts.material ? ` · on ${opts.material.replace(/\s*\(.*\)$/, '').toLowerCase()}` : ''}`}
-                </div>
+                </div>}
                 {layout === 'side' && <div className="absolute right-3 top-3 flex flex-col rounded-xl border border-[#E7E2D8] bg-white p-1 shadow-[0_2px_8px_rgba(0,0,0,.05)]">
                   <IconBtn title="Print area guides (safe area and trim)" active={guides} onClick={() => setGuides(g => !g)}><Scan size={17} /></IconBtn>
                   <IconBtn title="Rulers" active={rulers} onClick={() => setRulers(g => !g)} className="hidden sm:grid"><Ruler size={17} /></IconBtn>
@@ -584,7 +584,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
             <div className="mx-3 mt-2.5 sm:mx-5"><AiBox ask={askAi} compact={typeof window !== 'undefined' && window.innerWidth < 640} /></div>
 
             {/* Every side as a small picture, like Printful's colour strip */}
-            {sides.length > 1 && <div className="hidden justify-center gap-2.5 overflow-x-auto px-5 pb-3 pt-2.5 [scrollbar-width:none] md:flex">
+            {sides.length > 1 && layout === 'side' && <div className="hidden justify-center gap-2.5 overflow-x-auto px-5 pb-3 pt-2.5 [scrollbar-width:none] md:flex">
               {sides.map(s => { const d = sideDims(s), on = s.name === side && layout === 'side'; return (
                 <button key={s.name} type="button" onClick={() => { setSide(s.name); setSel([]); setEditing(null); setLayout('side'); }} className="group w-[76px] shrink-0 text-center" title={`Edit ${s.name}`}>
                   <span className={cx('grid h-[52px] place-items-center rounded-lg bg-white p-1 transition', on ? 'ring-2 ring-[#0A208C]' : 'ring-1 ring-[#E1DCD2] group-hover:ring-[#0B0D12]/40')}><SideView w={d.w} h={d.h} sd={design[s.name]} stock={stock} className="max-h-full max-w-full" /></span>
@@ -592,7 +592,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                 </button>
               ); })}
             </div>}
-            {sides.length <= 1 && <div className="h-3 shrink-0" />}
+            {(sides.length <= 1 || layout === 'flat') && <div className="h-3 shrink-0" />}
           </> : (
             <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 sm:p-5 lg:grid-cols-[1fr_260px]">
               <div className="overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_35%,#fff_0,#ECE8E1_78%)]">
