@@ -93,7 +93,7 @@ export async function POST(req: Request) {
   const ctx = JSON.stringify({ product: b.product, current_side: b.side, sides: b.sides, brand: b.brand, fonts: b.fonts, templates: b.templates }).slice(0, 9000);
   const user = `Design right now:\n${ctx}\n\nCustomer: ${message}`;
   const e = env();
-  let text = '', engine = '';
+  let text = '', engine = '', why = e.AI ? '' : 'no AI binding';
   try {
     if (e.ANTHROPIC_API_KEY) { text = await askHaiku(e.ANTHROPIC_API_KEY, user); engine = 'haiku'; }
   } catch { text = ''; }
@@ -101,15 +101,21 @@ export async function POST(req: Request) {
     const db = await getDb(), day = utcDay();
     const used = db ? ((await db.prepare('SELECT neurons FROM chat_usage WHERE day = ?').bind(day).first<{ neurons: number }>().catch(() => null))?.neurons ?? 0) : 0;
     if (used > DAILY_NEURON_LIMIT - 150) return json({ error: 'The design assistant is resting for today. Please try again tomorrow, or ask our designers.' }, 503);
-    const m = MODELS[0];
-    try {
-      const r = await e.AI.run(m.id, { messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }], max_tokens: 900, temperature: 0.2 });
-      text = extractText(r); engine = 'workers-ai';
-      const n = neuronsFor(m, roughTokens(SYSTEM + user), roughTokens(text));
-      if (db) await db.prepare('INSERT INTO chat_usage (day, neurons, messages) VALUES (?, ?, 1) ON CONFLICT(day) DO UPDATE SET neurons = neurons + ?, messages = messages + 1').bind(day, n, n).run().catch(() => null);
-    } catch { text = ''; }
+    for (const m of MODELS) {
+      try {
+        const r = await e.AI.run(m.id, { messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }], max_tokens: 900, temperature: 0.2 });
+        // When the model writes JSON, Workers AI may hand it back already parsed.
+        const o = r as { response?: unknown } | null, resp = o?.response;
+        text = resp && typeof resp === 'object' && ('ops' in resp || 'reply' in resp) ? JSON.stringify(resp) : extractText(r);
+        const n = neuronsFor(m, roughTokens(SYSTEM + user), roughTokens(text));
+        if (db) await db.prepare('INSERT INTO chat_usage (day, neurons, messages) VALUES (?, ?, 1) ON CONFLICT(day) DO UPDATE SET neurons = neurons + ?, messages = messages + 1').bind(day, n, n).run().catch(() => null);
+        if (text) { engine = 'workers-ai'; break; }
+        why = `${m.id}: empty reply ${JSON.stringify(r).slice(0, 200)}`;
+      } catch (err) { why = `${m.id}: ${(err as Error).message}`; text = ''; }
+    }
+    if (!text) console.error('studio-ai failed', why);
   }
-  if (!text) return json({ error: 'The design assistant is not available just now. Please make the change with the tools, or ask our designers.' }, 503);
+  if (!text) return json({ error: 'The design assistant is not available just now. Please make the change with the tools, or ask our designers.', detail: why.slice(0, 300) }, 503);
   const out = parse(text);
   if (!out) return json({ reply: 'Sorry, I could not work that out. Could you say it another way?', ops: [], engine });
   return json({ ...out, engine });
