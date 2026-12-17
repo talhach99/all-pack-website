@@ -53,7 +53,7 @@ export type Template = { id: string; name: string; group: string; fits: (p: Stud
 
 const box = (p: StudioProduct) => isBoxStyle(p.style || 'flat');
 const area = (p: StudioProduct) => Math.max(...p.sides.map(s => sideDims(s).w * sideDims(s).h));
-const card = (p: StudioProduct) => p.style === 'flat' && p.sides.length >= 2 && area(p) <= 16;
+const card = (p: StudioProduct) => p.style === 'flat' && p.sides.length >= 2 && area(p) <= 30;
 const label = (p: StudioProduct) => p.style === 'flat' && p.sides.length === 1;
 const wear = (p: StudioProduct) => p.style === 'apparel' || /tote|shirt|hoodie/i.test(p.name);
 const pouchP = (p: StudioProduct) => /pouch/i.test(p.id + ' ' + p.name);
