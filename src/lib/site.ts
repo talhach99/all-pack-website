@@ -4,7 +4,7 @@ import { kvGet } from './db';
 import { articles as defArticles, type Article } from '@/data/articles';
 import { PAGE_SEO, ARTICLE_SEO, type Seo } from '@/data/seo';
 import { COPY_DEFAULTS } from '@/data/copy';
-import { STUDIO_PRODUCTS, type StudioProduct } from '@/data/studio';
+import { STUDIO_PRODUCTS, fixStudioProducts, type StudioProduct } from '@/data/studio';
 import { BOT_FACTS, type BotFact } from '@/data/chatbot';
 import { PRODUCT_TILES, type ProductTile, HERO_SLIDES, CATALOG, NEW_ARRIVALS, INDUSTRIES, STEPS, HOME_FAQ, HOW_FAQ, PRINT_ROWS, BENEFITS, MATERIALS, type HeroSlide, type CatalogSection, type CatalogItem, type Industry, type OrderStep, type PrintRow, type Benefit, type Material } from '@/data/home';
 import { rs } from './img';
@@ -120,7 +120,7 @@ export function buildSite(o: Overrides): Site {
     heroSlides: fixSlides(c.heroSlides ?? d.heroSlides), printRows: (c.printRows ?? d.printRows).map(r => (r.cover && !OLD_COVERS.test(r.cover) ? r : { ...r, ...pick(PRINT_ROWS.find(x => x.kicker === r.kicker), ['cover', 'coverPos', ...(r.cover ? [] : ['tagline' as const])]) })),
     benefits: c.benefits ?? d.benefits, materials: c.materials ?? d.materials, catalog: c.catalog ?? d.catalog, newArrivals: c.newArrivals ?? d.newArrivals,
     industries: c.industries ?? d.industries, steps: c.steps ?? d.steps, homeFaqs: c.homeFaqs ?? d.homeFaqs, howFaqs: c.howFaqs ?? d.howFaqs,
-    clients: fixClients(c.clients ?? d.clients), articles: c.articles ?? d.articles, studioProducts: c.studioProducts ?? d.studioProducts, botFacts: c.botFacts ?? d.botFacts, productTiles: (c.productTiles ?? d.productTiles).map(x => ({ ...x, image: TILE_SWAP[x.image] ?? x.image })),
+    clients: fixClients(c.clients ?? d.clients), articles: c.articles ?? d.articles, studioProducts: fixStudioProducts(c.studioProducts ?? d.studioProducts), botFacts: c.botFacts ?? d.botFacts, productTiles: (c.productTiles ?? d.productTiles).map(x => ({ ...x, image: TILE_SWAP[x.image] ?? x.image })),
     seoFor: key => {
       const s = seo[key.startsWith('article:') ? key : `page:${key}`] ?? { title: '', description: '' };
       return { title: s.title, description: s.description, ...(absolute.has(key) ? { absolute: true } : {}) };

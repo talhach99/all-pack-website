@@ -107,7 +107,7 @@ function TemplatesPanel({ api }: { api: EditorApi }) {
   const inp = 'h-9 w-full rounded-lg border border-[#E3E6EE] px-2.5 text-[13px] outline-none focus:border-[#2B43F0]';
   return (
     <div className="grid gap-5">
-      <H sub="Ready-made designs for every side of your product, filled with your details. Everything stays editable.">Quick designs</H>
+      <H sub="Ready-made designs for every side of your product, filled with your details. Everything stays editable.">Templates</H>
       <div className="rounded-2xl border border-[#E6E8EF]">
         <button type="button" onClick={() => setOpen(o => !o)} className="flex w-full items-center justify-between px-4 py-3 text-left" aria-expanded={open}>
           <span><span className="block text-[14px] font-bold">Your brand details</span><span className="block text-[12px] text-[#6B7280]">{b.name === 'Your Brand' ? 'Add once — every template uses them' : `${b.name} · ${b.website}`}</span></span>

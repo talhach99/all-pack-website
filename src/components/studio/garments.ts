@@ -1,3 +1,4 @@
+import { apparelHex } from '@/data/studio';
 /**
  * Garment outlines for apparel products in the Design Studio (editor canvas and the Mockups view).
  * Drawn in a 300 × 340 space. `box` is where the print area sits: left edge x, top y and width
@@ -116,6 +117,7 @@ export function garmentFor(kind: GarmentKind, sideName: string): Garment {
 
 /** Fabric colour for an apparel material name. */
 export function fabricColor(material: string): string {
+  const ah = apparelHex(material); if (ah) return ah;
   const m = material.toLowerCase();
   if (m.includes('navy')) return '#1F2A48';
   if (m.includes('black')) return '#1C1C1E';

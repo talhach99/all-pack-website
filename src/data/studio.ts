@@ -29,6 +29,36 @@ export type StudioProduct = {
 
 const s = (name: string, w: number, h: number, face: StudioFace = 'none'): StudioSide => ({ name, w: String(w), h: String(h), face });
 
+/* ---------- apparel colours and sizes (Printful-style swatch grid) ---------- */
+export const APPAREL_COLORS: { name: string; hex: string }[] = [
+  { name: 'Black', hex: '#141414' }, { name: 'Charcoal', hex: '#3B3D42' }, { name: 'Dark grey heather', hex: '#4A4B50' }, { name: 'Heather grey', hex: '#B9BCC2' },
+  { name: 'Athletic heather', hex: '#CDCDCB' }, { name: 'Ash', hex: '#ECECE6' }, { name: 'White', hex: '#FFFFFF' }, { name: 'Natural', hex: '#EFE7D6' },
+  { name: 'Cream', hex: '#F6F0E2' }, { name: 'Sand', hex: '#E5D7BE' }, { name: 'Tan', hex: '#C9A57A' }, { name: 'Pebble', hex: '#9C8C80' },
+  { name: 'Brown', hex: '#4A3226' }, { name: 'Maroon', hex: '#6E1F33' }, { name: 'Burgundy', hex: '#5A1A2A' }, { name: 'Cardinal', hex: '#8A1C2B' },
+  { name: 'Red', hex: '#C8102E' }, { name: 'Berry', hex: '#B0306A' }, { name: 'Pink', hex: '#F4B7C7' }, { name: 'Soft pink', hex: '#F9D5DD' },
+  { name: 'Orange', hex: '#F2672E' }, { name: 'Burnt orange', hex: '#C9562A' }, { name: 'Gold', hex: '#F4A51C' }, { name: 'Mustard', hex: '#D99A2B' },
+  { name: 'Yellow', hex: '#F7D046' }, { name: 'Lemon', hex: '#FBEA8C' }, { name: 'Mint', hex: '#A9E3C7' }, { name: 'Sage', hex: '#A7B39E' },
+  { name: 'Kelly green', hex: '#1E8F4E' }, { name: 'Forest green', hex: '#20402B' }, { name: 'Military green', hex: '#4E5236' }, { name: 'Olive', hex: '#6B6B3A' },
+  { name: 'Teal', hex: '#13868F' }, { name: 'Aqua', hex: '#2BA7C6' }, { name: 'Baby blue', hex: '#CFE0F4' }, { name: 'Light blue', hex: '#BFD4EA' },
+  { name: 'Steel blue', hex: '#5F7F9E' }, { name: 'Royal blue', hex: '#1F4FB4' }, { name: 'Navy', hex: '#1F2A48' }, { name: 'Purple', hex: '#4E2A84' },
+  { name: 'Lilac', hex: '#D7B8E6' },
+];
+/** The swatch colour for an apparel colour name ("Navy", "Navy fleece", "White cotton"…), or '' when it is not one. */
+export function apparelHex(name = ''): string {
+  const k = name.toLowerCase().replace(/\b(cotton|fleece|pique|piqué|jersey)\b/g, '').replace(/\s+/g, ' ').trim();
+  return APPAREL_COLORS.find(c => c.name.toLowerCase() === k)?.hex ?? '';
+}
+const pick = (names: string[]) => names.filter(n => APPAREL_COLORS.some(c => c.name === n));
+export const TEE_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', 'Kids XS', 'Kids S', 'Kids M', 'Kids L', 'Kids XL'];
+export const HOODIE_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
+export const POLO_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
+const HOODIE_COLORS = pick(['Black', 'White', 'Navy', 'Heather grey', 'Charcoal', 'Dark grey heather', 'Sand', 'Brown', 'Maroon', 'Red', 'Pink', 'Orange', 'Gold', 'Forest green', 'Military green', 'Teal', 'Light blue', 'Royal blue', 'Purple']);
+const POLO_COLORS = pick(['Black', 'White', 'Navy', 'Heather grey', 'Charcoal', 'Sand', 'Maroon', 'Red', 'Pink', 'Gold', 'Kelly green', 'Forest green', 'Light blue', 'Royal blue', 'Purple']);
+/** Apparel lets customers pick several sizes; they are stored as "S, M, L" in the size option. */
+export const isApparel = (p: Pick<StudioProduct, 'style'>) => p.style === 'apparel';
+export const sizeList = (v: string) => v.split(',').map(x => x.trim()).filter(Boolean);
+
+
 export const STUDIO_PRODUCTS: StudioProduct[] = [
   {
     id: 'mailer-box', style: 'mailer', name: 'Mailer box', category: 'Boxes', image: '/photos/prod-kraft-mailer.webp',
@@ -114,9 +144,9 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     id: 't-shirt', style: 'apparel', name: 'T-shirt', category: 'Apparel', image: '/photos/prod-tshirt.webp',
     desc: 'Cotton tees printed with DTF transfers or screen printing.',
     sides: [s('Front', 12, 14), s('Back', 12, 14), s('Left sleeve', 3.5, 3.5), s('Right sleeve', 3.5, 3.5)],
-    sizes: ['S–XL', 'S–3XL', 'Kids sizes'],
-    materials: ['White cotton', 'Black cotton', 'Heather grey cotton'],
-    methods: ['DTF printing', 'Screen printing'], minQty: '25', gallery: ['/photos/prod-polo.webp', '/photos/prod-hoodie.webp'], details: ['Soft cotton tees', 'DTF transfers for full colour, screen printing for bold spot colours', 'Front, back and sleeve prints', 'Sizes for adults and kids'],
+    sizes: TEE_SIZES,
+    materials: APPAREL_COLORS.map(c => c.name),
+    methods: ['DTF printing', 'Screen printing'], minQty: '25', gallery: ['/photos/prod-polo.webp', '/photos/prod-hoodie.webp'], details: ['Soft ring-spun cotton tees in 41 colours, sizes XS to 5XL plus kids', 'DTF transfers for full colour, screen printing for bold spot colours', 'Front, back and sleeve prints', 'Sizes for adults and kids'],
   },
   {
     id: 'tote-bag', style: 'flat', name: 'Tote bag', category: 'Apparel', image: '/photos/prod-tote-bag.webp',
@@ -154,16 +184,16 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     id: 'hoodie', style: 'apparel', name: 'Hoodie', category: 'Apparel', image: '/photos/prod-hoodie.webp',
     desc: 'Fleece hoodies with your logo, for teams and merch.',
     sides: [s('Front', 12, 12), s('Back', 12, 14), s('Left sleeve', 3.5, 3.5), s('Right sleeve', 3.5, 3.5)],
-    sizes: ['S–XL', 'S–3XL'],
-    materials: ['Navy fleece', 'Black fleece', 'Heather grey fleece', 'White fleece'],
+    sizes: HOODIE_SIZES,
+    materials: HOODIE_COLORS,
     methods: ['DTF printing', 'Screen printing'], minQty: '25', gallery: [], details: ['Warm cotton-blend fleece', 'Front, back and sleeve prints', 'DTF for full colour, screen printing for bold spot colours'],
   },
   {
     id: 'polo', style: 'apparel', name: 'Polo shirt', category: 'Apparel', image: '/photos/prod-polo.webp',
     desc: 'Smart polos for staff uniforms and corporate events.',
     sides: [s('Left chest', 4, 4), s('Back', 12, 12), s('Left sleeve', 3.5, 3.5)],
-    sizes: ['S–XL', 'S–3XL'],
-    materials: ['Navy pique', 'White pique', 'Black pique'],
+    sizes: POLO_SIZES,
+    materials: POLO_COLORS,
     methods: ['DTF printing', 'Screen printing'], minQty: '25', gallery: [], details: ['Breathable pique cotton', 'Left-chest logo, back print and sleeve', 'Ideal for staff uniforms and events'],
   },
 ];
@@ -246,5 +276,17 @@ export function resolveSides(p: StudioProduct, size: string, custom?: { l: strin
       return sd;
     }
     return { ...sd, w: f(d.l), h: f(d.h) };
+  });
+}
+
+/** Admin lists saved before the Dec 2026 colour grid: swap the old ranges ("S–XL") and three-colour lists for the full defaults. */
+export function fixStudioProducts(list: StudioProduct[]): StudioProduct[] {
+  return list.map(p => {
+    if (p.style !== 'apparel') return p;
+    const d = STUDIO_PRODUCTS.find(x => x.id === p.id);
+    if (!d) return p;
+    const oldSizes = p.sizes.some(z => /[–-]|kids sizes/i.test(z) && !/^kids /i.test(z));
+    const oldColours = p.materials.length <= 4 && p.materials.every(m => /cotton|fleece|pique/i.test(m));
+    return { ...p, sizes: oldSizes ? d.sizes : p.sizes, materials: oldColours ? d.materials : p.materials };
   });
 }

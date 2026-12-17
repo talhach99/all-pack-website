@@ -18,6 +18,8 @@ import { uploadFile, sendBlob, type Uploaded } from './upload';
 import { Canvas } from './Canvas';
 import { LeftPanel, TABS, TAB_BREAKS, HelpPanel, textLayer, type TabId, type EditorApi, type AlignHow } from './Panels';
 import { FlatView } from './Flat';
+import { defaultSizes, apparelSizeText } from './Options';
+import { AiBox, aiContext, applyAiOps } from './Ai';
 import { Properties, ProductOptions } from './Props';
 import { BgRemover, Cropper, ContextMenu, type MenuItem } from './Modals';
 import { garmentFor, garmentKind } from './garments';
@@ -30,7 +32,7 @@ type Font = { name: string; url: string };
 type Draft = { productId: string; designs: Record<string, Design>; opts: Record<string, Options>; uploads: Uploaded[]; session: string; brand?: Brand; fonts?: Font[] };
 const KEY = 'ap-studio-draft-v1';
 const hex = () => Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b => b.toString(16).padStart(2, '0')).join('');
-const defOpts = (p: StudioProduct): Options => ({ size: p.sizes[0] ?? '', material: p.materials[0] ?? '', method: p.methods[0] ?? '', qty: '' });
+const defOpts = (p: StudioProduct): Options => ({ size: defaultSizes(p), material: p.materials[0] ?? '', method: p.methods[0] ?? '', qty: '' });
 
 export type StudioLinks = { whatsapp: string; email: string; logo: string };
 
@@ -362,6 +364,18 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   useEffect(() => { const on = () => setFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', on); return () => document.removeEventListener('fullscreenchange', on); }, []);
   const toggleFull = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch { /* not supported (iPhone) */ } };
   const boxy = ['mailer', 'tuck', 'rsc', 'rigid', 'tray'].includes(product.style);
+  /** AI box: sends the request with a summary of the design, then applies the edits as one undo step. */
+  const askAi = async (message: string): Promise<string> => {
+    commit();
+    const brand = draft.brand ?? DEFAULT_BRAND;
+    const r = await fetch('/api/studio/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message, ...aiContext(product, sides, cur.current, sideDef.name, brand, draft.fonts ?? []) }) });
+    const j = await r.json().catch(() => ({})) as { reply?: string; ops?: Record<string, unknown>[]; error?: string };
+    if (!r.ok) throw new Error(j.error || 'The design assistant is not available just now.');
+    const res = applyAiOps((j.ops ?? []) as (Record<string, unknown> & { op: string })[], { product, sides, design: cur.current, side: sideDef.name, stock: opts.material, brand, fonts: draft.fonts ?? [] });
+    if (res.brand !== brand) setDraft(x => (x ? { ...x, brand: res.brand } : x));
+    if (res.changed) { apply(res.design); setSel([]); setEditing(null); setLayout('side'); }
+    return j.reply || (res.changed ? 'Done.' : 'No changes made.');
+  };
   const warns = checks.filter(c => c.level === 'warn'), allGood = checks.some(c => c.level === 'ok');
   const SEP: MenuItem = { sep: true, label: '', onClick: () => {} };
 
@@ -566,6 +580,9 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
               </div>
             </div>
 
+            {/* AI design box: describe a change in plain words */}
+            <div className="mx-3 mt-2.5 sm:mx-5"><AiBox ask={askAi} compact={typeof window !== 'undefined' && window.innerWidth < 640} /></div>
+
             {/* Every side as a small picture, like Printful's colour strip */}
             {sides.length > 1 && <div className="hidden justify-center gap-2.5 overflow-x-auto px-5 pb-3 pt-2.5 [scrollbar-width:none] md:flex">
               {sides.map(s => { const d = sideDims(s), on = s.name === side && layout === 'side'; return (
@@ -603,7 +620,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
         <div className="flex items-center gap-3 px-3 py-2.5 sm:px-5">
           <button type="button" onClick={() => { setSel([]); setTab('product'); setPanelOpen(true); setMode('design'); if (window.innerWidth < 1024) setSheet('tools'); }} className="flex min-w-0 items-center gap-3 text-left" title="Product options">
             <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#F4F1EB]"><img src={product.image} alt="" className="h-full w-full object-cover" /></span>
-            <span className="hidden min-w-0 sm:block"><span className="block truncate text-[14px] font-bold">{product.name}</span><span className="block truncate text-[12.5px] text-[#6B6860]">{[/custom/i.test(opts.size) ? `Custom ${[opts.custom?.l, opts.custom?.w, opts.custom?.h].filter(Boolean).join(' × ')} in` : opts.size, opts.material, opts.method].filter(Boolean).join(' · ')}</span></span>
+            <span className="hidden min-w-0 sm:block"><span className="block truncate text-[14px] font-bold">{product.name}</span><span className="block truncate text-[12.5px] text-[#6B6860]">{[product.style === 'apparel' ? (apparelSizeText(product, opts) || 'No sizes picked') : /custom/i.test(opts.size) ? `Custom ${[opts.custom?.l, opts.custom?.w, opts.custom?.h].filter(Boolean).join(' × ')} in` : opts.size, opts.material, opts.method].filter(Boolean).join(' · ')}</span></span>
           </button>
           {(warns.length > 0 || allGood) && (
             <button type="button" onClick={() => { if (warns[0]) fix(warns[0]); else { setSel([]); setTab('product'); setPanelOpen(true); setMode('design'); } }}

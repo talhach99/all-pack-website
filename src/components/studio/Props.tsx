@@ -1,4 +1,5 @@
 'use client';
+import { SizePicker, MaterialPicker } from './Options';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Copy, Trash2, Lock, Unlock, Bold, Italic, Underline, CaseUpper, AlignLeft, AlignCenter, AlignRight, FlipHorizontal2, FlipVertical2, CheckCircle2, AlertTriangle, Eraser, Crop,
@@ -64,8 +65,8 @@ export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: {
         <FileGuide side={api.side} w={api.w} h={api.h} />
       </div>
       <div>
-        <Label>Size</Label>
-        <div className="flex flex-wrap gap-1.5">{product.sizes.map(z => <Chip key={z} on={opts.size === z} onClick={() => setOpts({ ...opts, size: z })}>{z}</Chip>)}</div>
+        <Label>{product.style === 'apparel' ? 'Sizes' : 'Size'}</Label>
+        <SizePicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} />
       </div>
       {custom && (
         <div className={cx('-mt-2 grid gap-2', box ? 'grid-cols-3' : 'grid-cols-2')}>
@@ -75,8 +76,8 @@ export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: {
         </div>
       )}
       <div>
-        <Label>Material</Label>
-        <div className="flex flex-wrap gap-1.5">{product.materials.map(z => <Chip key={z} on={opts.material === z} onClick={() => setOpts({ ...opts, material: z })}>{z}</Chip>)}</div>
+        <Label>{product.style === 'apparel' ? 'Colour' : 'Material'}</Label>
+        <MaterialPicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} />
       </div>
       <div>
         <Label>Printing</Label>

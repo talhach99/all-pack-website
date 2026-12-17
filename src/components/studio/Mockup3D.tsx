@@ -3,28 +3,62 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { Download, PackageOpen, Package, RotateCw, Loader2 } from 'lucide-react';
 import type { StudioProduct, StudioSide, StudioFace } from '@/data/studio';
-import { sideDims, renderSide, renderFinishMask, ensureFonts, type Design } from './engine';
+import { sideDims, renderSide, renderFinishMask, ensureFonts, stockOf, type Design } from './engine';
 
 export const has3D = (p: StudioProduct) => p.style !== 'apparel';
 
-/** Base surface colour and shine for the chosen material. */
+/** Base surface colour and shine for the chosen material (same colours as the editor). */
 function stock(material: string) {
-  const m = material.toLowerCase();
-  if (m.includes('kraft') || m.includes('brown')) return { color: '#C9A574', rough: 0.92 };
-  if (m.includes('black')) return { color: '#1A1A1A', rough: 0.8 };
-  if (m.includes('metallic')) return { color: '#D8DCE2', rough: 0.35, metal: 0.6 };
-  if (m.includes('gloss') || m.includes('laminated') || m.includes('vinyl')) return { color: '#FFFFFF', rough: 0.28 };
-  if (m.includes('soft-touch') || m.includes('matte')) return { color: '#FFFFFF', rough: 0.85 };
-  if (m.includes('canvas') || m.includes('cotton')) return { color: m.includes('black') ? '#1F1F1F' : '#EFE8DA', rough: 0.98 };
-  return { color: '#FFFFFF', rough: 0.62 };
+  const st = stockOf(material);
+  return { color: st.color, rough: st.rough, metal: st.metal };
+}
+
+/* ---- Realism helpers (Dec 2026): paper tooth, material texture on plain faces, corrugated edges, contact shadow ---- */
+let toothImg: HTMLCanvasElement | null = null;
+/** Fine random grain used as a roughness map, so light catches the board like real paper. */
+function tooth(w: number, h: number): THREE.Texture {
+  if (!toothImg) {
+    toothImg = document.createElement('canvas'); toothImg.width = toothImg.height = 256;
+    const c = toothImg.getContext('2d')!, d = c.createImageData(256, 256);
+    for (let i = 0; i < 256 * 256; i++) { const v = 205 + Math.floor(Math.random() * 50); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; }
+    c.putImageData(d, 0, 0);
+  }
+  const t = new THREE.CanvasTexture(toothImg); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Math.max(1, w * 1.5), Math.max(1, h * 1.5)); return t;
+}
+const isCorrugated = (m: string) => /corrugat|flute/i.test(m);
+/** Cross-section of corrugated board (the wavy layer between two liners), for the cut edges. */
+function flute(len: number, base: string): THREE.MeshStandardMaterial {
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 32;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = base; c.fillRect(0, 0, 128, 32);
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(0, 7, 128, 18); // shadowed core
+  c.strokeStyle = base; c.lineWidth = 3; c.beginPath();
+  for (let x = 0; x <= 128; x += 2) { const y = 16 + Math.sin((x / 128) * Math.PI * 8) * 8; if (x) c.lineTo(x, y); else c.moveTo(x, y); }
+  c.stroke();
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 6, 128, 1.5); c.fillRect(0, 24.5, 128, 1.5);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(Math.max(1, len / 1.2), 1);
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 });
+}
+/** Soft dark ellipse under the product, like a studio photo. */
+function contactShadow(w: number, d: number): THREE.Mesh {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const c = cv.getContext('2d')!, g = c.createRadialGradient(128, 128, 10, 128, 128, 128);
+  g.addColorStop(0, 'rgba(20,16,10,.42)'); g.addColorStop(0.55, 'rgba(20,16,10,.16)'); g.addColorStop(1, 'rgba(20,16,10,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.45, d * 1.45), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.003; m.renderOrder = -1; return m;
 }
 
 const TEX = 1024;
 let MATERIAL = '';
-async function faceMaterial(side: StudioSide | undefined, design: Design, base: { color: string; rough: number; metal?: number }, aniso: number): Promise<THREE.MeshStandardMaterial> {
-  if (!side || !design[side.name]) return new THREE.MeshStandardMaterial({ color: base.color, roughness: base.rough, metalness: base.metal ?? 0 });
+async function faceMaterial(side: StudioSide | undefined, design: Design, base: { color: string; rough: number; metal?: number }, aniso: number, size?: { w: number; h: number }): Promise<THREE.MeshStandardMaterial> {
+  if (!side || !design[side.name]) {
+    if (!size) return new THREE.MeshStandardMaterial({ color: base.color, roughness: base.rough, metalness: base.metal ?? 0 });
+    return plainSkin(size.w, size.h, base, aniso);
+  }
   const sd = design[side.name], { w, h } = sideDims(side), ppi = Math.min(150, TEX / Math.max(w, h));
   const art = await renderSide(side, sd, ppi, { stock: MATERIAL });
   const map = new THREE.CanvasTexture(art); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso;
@@ -45,11 +79,21 @@ async function faceMaterial(side: StudioSide | undefined, design: Design, base: 
     const t = new THREE.CanvasTexture(orm);
     mat.roughnessMap = t; mat.metalnessMap = t; mat.roughness = 1; mat.metalness = 1;
   }
+  if (!foil && !uv && (base.metal ?? 0) < 0.3) mat.roughnessMap = tooth(w, h);
   if (emb) { const b = document.createElement('canvas'); b.width = emb.width; b.height = emb.height; const bc = b.getContext('2d')!; bc.filter = `blur(${Math.max(1, ppi / 60)}px)`; bc.drawImage(emb, 0, 0); mat.bumpMap = new THREE.CanvasTexture(b); mat.bumpScale = 4; }
   return mat;
 }
 
 const plain = (base: { color: string; rough: number }) => new THREE.MeshStandardMaterial({ color: base.color, roughness: base.rough });
+/** An unprinted face: the board's own colour and grain (kraft fibres, linen…) with paper tooth. */
+async function plainSkin(w: number, h: number, base: { color: string; rough: number; metal?: number }, aniso: number): Promise<THREE.MeshStandardMaterial> {
+  const ppi = Math.min(60, 512 / Math.max(w, h, 0.1));
+  const art = await renderSide({ name: 'plain', w: String(w), h: String(h), face: 'none' }, { bg: 'none', layers: [] }, ppi, { stock: MATERIAL });
+  const map = new THREE.CanvasTexture(art); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso;
+  const m = new THREE.MeshStandardMaterial({ map, roughness: base.rough, metalness: base.metal ?? 0 });
+  if ((base.metal ?? 0) < 0.3) m.roughnessMap = tooth(w, h);
+  return m;
+}
 
 /** Realistic 3D mockup: drag to turn, scroll or pinch to zoom, open the lid, download a picture. */
 export function Mockup3D({ product, sides, design, material, height = 460 }: { product: StudioProduct; sides: StudioSide[]; design: Design; material: string; height?: number }) {
@@ -64,22 +108,24 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
     const W = el.clientWidth, H = el.clientHeight;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio)); renderer.setSize(W, H);
-    renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.95; // keeps print colours true
+    renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.92; // keeps print colours true
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.55;
+    scene.environmentIntensity = 0.6;
     const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 200);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true; controls.dampingFactor = 0.08; controls.autoRotate = true; controls.autoRotateSpeed = 1.2; controls.enablePan = false;
+    controls.enableDamping = true; controls.dampingFactor = 0.08; controls.autoRotate = true; controls.autoRotateSpeed = 0.9; controls.enablePan = false;
     controls.addEventListener('start', () => { controls.autoRotate = false; setSpin(false); });
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xd8dce6, 0.35));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.25); sun.position.set(6, 12, 8); sun.castShadow = true;
+    scene.add(new THREE.HemisphereLight(0xfffaf2, 0xcfc9bf, 0.4));
+    const fill = new THREE.DirectionalLight(0xf3f6ff, 0.32); fill.position.set(-10, 6, 4); scene.add(fill); // soft light from the left so no side goes flat grey
+    const rim = new THREE.DirectionalLight(0xffffff, 0.35); rim.position.set(-4, 8, -10); scene.add(rim);
+    const sun = new THREE.DirectionalLight(0xfffaf0, 1.55); sun.position.set(6, 12, 8); sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6; sun.shadow.bias = -0.0004;
     scene.add(sun);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.16 }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.2 }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
     const root = new THREE.Group(); scene.add(root);
@@ -94,7 +140,8 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
 
     (async () => {
       await ensureFonts(design);
-      const st = product.style || 'flat', inner = plain({ color: base.color === '#1A1A1A' ? '#262626' : base.color, rough: 0.9 });
+      const st = product.style || 'flat', inner = plain({ color: base.color === '#1C1C1E' ? '#262626' : base.color, rough: 0.9 });
+      const corr = isCorrugated(material);
       const dims = (() => {
         const fr = face('front') ?? face('back'), tp = face('top'), lf = face('left') ?? face('right');
         const L = fr ? sideDims(fr).w : tp ? sideDims(tp).w : 6, Hh = fr ? sideDims(fr).h : lf ? sideDims(lf).h : 3, D = lf ? sideDims(lf).w : tp ? sideDims(tp).h : 4;
@@ -122,9 +169,11 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
         const { L, H: Hh, D } = dims;
         // Tray: floor + four walls (outside printed with the side designs).
         const tray = new THREE.Group();
-        tray.add(at(mesh(new THREE.BoxGeometry(L, T, D), inner), 0, T / 2, 0));
+        const innerSkin = await plainSkin(L, D, base, aniso), wallIn = await plainSkin(L, Hh, base, aniso);
+        tray.add(at(mesh(new THREE.BoxGeometry(L, T, D), [inner, inner, innerSkin, inner, inner, inner]), 0, T / 2, 0));
         const wall = async (f: StudioFace, w: number, pos: THREE.Vector3, ry: number) => {
-          const mats = [inner, inner, inner, inner, await faceMaterial(face(f), design, base, aniso), inner];
+          const edge = corr ? flute(w, base.color) : inner, side = corr ? flute(Hh, base.color) : inner;
+          const mats = [side, side, edge, edge, await faceMaterial(face(f), design, base, aniso, { w, h: Hh }), wallIn];
           const m = mesh(new THREE.BoxGeometry(w, Hh, T), mats); m.position.copy(pos); m.rotation.y = ry; tray.add(m);
         };
         await wall('front', L, new THREE.Vector3(0, Hh / 2, D / 2 - T / 2), 0);
@@ -134,21 +183,22 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
         root.add(tray);
         // Lid hinged along the back top edge.
         lid = new THREE.Group(); lid.position.set(0, Hh, -D / 2);
-        const top = await faceMaterial(face('top'), design, base, aniso), inside = await faceMaterial(named(/inside/i), design, base, aniso);
-        const lp = mesh(new THREE.BoxGeometry(L + 0.02, T, D + 0.02), [inner, inner, top, inside, inner, inner]);
+        const top = await faceMaterial(face('top'), design, base, aniso, { w: L, h: D }), inside = await faceMaterial(named(/inside/i), design, base, aniso, { w: L, h: D });
+        const le = corr ? flute(D, base.color) : inner, fe = corr ? flute(L, base.color) : inner;
+        const lp = mesh(new RoundedBoxGeometry(L + 0.02, T, D + 0.02, 2, T * 0.45), [le, le, top, inside, fe, fe]);
         // BoxGeometry face order: +x, -x, +y (top), -y (bottom), +z, -z. Top art on +y; rotate so the art reads from the front.
         lp.position.set(0, T / 2, D / 2); lid.add(lp);
-        const flap = mesh(new THREE.BoxGeometry(L - 0.1, Hh * 0.92, T), inner); flap.position.set(0, -Hh * 0.46 + T, D); lid.add(flap);
+        const flap = mesh(new THREE.BoxGeometry(L - 0.1, Hh * 0.92, T), await plainSkin(L, Hh, base, aniso)); flap.position.set(0, -Hh * 0.46 + T, D); lid.add(flap);
         root.add(lid);
       } else if (st === 'rigid') {
         const { L, H: Hh, D } = dims, baseH = Hh * 2.2;
-        root.add(at(mesh(new THREE.BoxGeometry(L - 0.08, baseH, D - 0.08), plain({ color: '#F3F1EC', rough: 0.7 })), 0, baseH / 2, 0));
-        const mats = [await faceMaterial(face('right'), design, base, aniso), await faceMaterial(face('left'), design, base, aniso), await faceMaterial(face('top'), design, base, aniso), inner, await faceMaterial(face('front'), design, base, aniso), await faceMaterial(face('back'), design, base, aniso)];
-        root.add(at(mesh(new THREE.BoxGeometry(L, Hh, D), mats), 0, baseH - Hh / 2 + 0.05, 0));
+        root.add(at(mesh(new RoundedBoxGeometry(L - 0.08, baseH, D - 0.08, 3, 0.04), plain({ color: '#F3F1EC', rough: 0.7 })), 0, baseH / 2, 0));
+        const mats = [await faceMaterial(face('right'), design, base, aniso, { w: D, h: Hh }), await faceMaterial(face('left'), design, base, aniso, { w: D, h: Hh }), await faceMaterial(face('top'), design, base, aniso, { w: L, h: D }), inner, await faceMaterial(face('front'), design, base, aniso, { w: L, h: Hh }), await faceMaterial(face('back'), design, base, aniso, { w: L, h: Hh })];
+        root.add(at(mesh(new RoundedBoxGeometry(L, Hh, D, 3, 0.05), mats), 0, baseH - Hh / 2 + 0.05, 0));
       } else {
         const { L, H: Hh, D } = dims;
-        const mats = [await faceMaterial(face('right'), design, base, aniso), await faceMaterial(face('left'), design, base, aniso), await faceMaterial(face('top'), design, base, aniso), plain(base), await faceMaterial(face('front'), design, base, aniso), await faceMaterial(face('back'), design, base, aniso)];
-        const b = mesh(new THREE.BoxGeometry(L, Hh, D), mats); b.position.y = Hh / 2; root.add(b);
+        const mats = [await faceMaterial(face('right'), design, base, aniso, { w: D, h: Hh }), await faceMaterial(face('left'), design, base, aniso, { w: D, h: Hh }), await faceMaterial(face('top'), design, base, aniso, { w: L, h: D }), plain(base), await faceMaterial(face('front'), design, base, aniso, { w: L, h: Hh }), await faceMaterial(face('back'), design, base, aniso, { w: L, h: Hh })];
+        const b = mesh(st === 'bag' ? new THREE.BoxGeometry(L, Hh, D) : new RoundedBoxGeometry(L, Hh, D, 3, Math.min(0.06, Math.min(L, Hh, D) * 0.02)), mats); b.position.y = Hh / 2; root.add(b);
         if (st === 'bag') { // rope handles
           const rope = new THREE.MeshStandardMaterial({ color: '#1F2937', roughness: 0.8 });
           for (const z of [D / 2 - 0.05, -D / 2 + 0.05]) {
@@ -163,6 +213,7 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
       if (disposed) return;
       // Frame the camera on the object.
       const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
+      const cs = contactShadow(size.x, size.z); cs.position.x = centre.x; cs.position.z = centre.z; scene.add(cs);
       const flat = product.style === 'flat' && !/label/i.test(product.name), r = size.length() / 2, dist = r / Math.sin((camera.fov * Math.PI) / 360) * (flat ? 0.82 : 1.0);
       controls.target.copy(centre); if (flat) camera.position.set(centre.x + dist * 0.25, centre.y + dist * 0.85, centre.z + dist * 0.5); else camera.position.set(centre.x + dist * 0.62, centre.y + dist * 0.55, centre.z + dist * 0.62); camera.near = dist / 50; camera.far = dist * 10; camera.updateProjectionMatrix();
       controls.minDistance = dist * 0.45; controls.maxDistance = dist * 2.2; controls.maxPolarAngle = Math.PI * 0.49;

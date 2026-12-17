@@ -3,7 +3,8 @@
 import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Loader2, FileText, ShoppingBag, MessageCircle, Send, Link2, Copy } from 'lucide-react';
-import type { StudioProduct, StudioSide } from '@/data/studio';
+import { apparelHex, type StudioProduct, type StudioSide } from '@/data/studio';
+import { SizePicker, MaterialPicker, SizeQuantities, apparelSizeText } from './Options';
 import { isPrinted, sideDims, ensureFonts, renderSide, canvasBlob, type Design, type Options } from './engine';
 import { sendBlob, type Uploaded } from './upload';
 import { SideView } from './Canvas';
@@ -103,9 +104,9 @@ export function ProductPage({ product, opts, setOpts, copy, hasDraft, onBack, on
           <p className="mt-2 text-[15.5px] leading-[1.6] text-[#55534D]">{product.desc}</p>
           <div className="mt-6 grid gap-5">
             <div><div className="mb-2 text-[13px] font-bold">Printing</div><div className="flex flex-wrap gap-2">{product.methods.map(m => <Chip key={m} on={opts.method === m} onClick={() => setOpts({ ...opts, method: m })}>{m}</Chip>)}</div></div>
-            <div><div className="mb-2 text-[13px] font-bold">Size</div><div className="flex flex-wrap gap-2">{product.sizes.map(z => <Chip key={z} on={opts.size === z} onClick={() => setOpts({ ...opts, size: z })}>{z}</Chip>)}</div>
+            <div><div className="mb-2 text-[13px] font-bold">{product.style === 'apparel' ? 'Sizes' : 'Size'}</div><SizePicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} />
               {/custom/i.test(opts.size) && <p className="mt-2 text-[12.5px] text-[#6B6860]">You can type your exact size in the studio.</p>}</div>
-            <div><div className="mb-2 text-[13px] font-bold">Material</div><div className="flex flex-wrap gap-2">{product.materials.map(z => <Chip key={z} on={opts.material === z} onClick={() => setOpts({ ...opts, material: z })}>{z}</Chip>)}</div></div>
+            <div><div className="mb-2 text-[13px] font-bold">{product.style === 'apparel' ? 'Colour' : 'Material'}</div><MaterialPicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} /></div>
             {product.minQty && <div className="text-[13.5px] text-[#45433E]"><b>Minimum order:</b> {product.minQty} pcs · Price confirmed in your free quote</div>}
           </div>
           <div className="mt-7 grid gap-2.5 sm:grid-cols-[1fr_auto]">
@@ -139,7 +140,7 @@ function Footer({ onBack, backLabel, next }: { onBack: () => void; backLabel: st
     </footer>
   );
 }
-const sizeText = (o: Options) => (/custom/i.test(o.size) && o.custom ? `Custom ${[o.custom.l, o.custom.w, o.custom.h].filter(Boolean).join(' × ')} in` : o.size);
+const sizeText = (o: Options, p?: StudioProduct) => (p?.style === 'apparel' ? apparelSizeText(p, o) : /custom/i.test(o.size) && o.custom ? `Custom ${[o.custom.l, o.custom.w, o.custom.h].filter(Boolean).join(' × ')} in` : o.size);
 export const payload = (product: StudioProduct, sides: StudioSide[], design: Design, opts: Options) => {
   let fonts: { name: string; url: string }[] = [];
   try { fonts = JSON.parse(localStorage.getItem('ap-studio-draft-v1') || '{}').fonts ?? []; } catch { /* none */ }
@@ -231,7 +232,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
       const finishes = [...new Set(Object.values(design).flatMap(sd => sd.layers.flatMap(l => (l.finish && !l.hidden ? [l.finish] : []))))];
       const r = await fetch('/api/studio/send', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...f, intent, designHelp: help, qty: opts.qty, product: product.name, size: sizeText(opts), material: opts.material, method: opts.method, finishes, proofs, files: [...used].filter(u => u.startsWith('/media/')), design: payload(product, sides, design, opts), elapsed: Date.now() - t0.current }),
+        body: JSON.stringify({ ...f, intent, designHelp: help, qty: opts.qty, product: product.name, size: sizeText(opts, product), material: opts.material, method: opts.method, finishes, proofs, files: [...used].filter(u => u.startsWith('/media/')), design: payload(product, sides, design, opts), elapsed: Date.now() - t0.current }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErr({ text: j.error || 'Something went wrong. Please try again.', field: j.field }); setBusy(''); return; }
@@ -270,11 +271,13 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
               {field('email', 'Email', { type: 'email', autoComplete: 'email', required: true })}
               {field('whatsapp', 'WhatsApp number', { type: 'tel', autoComplete: 'tel', placeholder: 'Number with country code', required: true })}
             </div>
+            {product.style === 'apparel' && <div><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">How many of each size?</span><SizeQuantities product={product} opts={opts} setOpts={setOpts} inputCls={input} /></div>}
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">Quantity</span>
+              <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">{product.style === 'apparel' ? 'Total quantity' : 'Quantity'}</span>
                 <input className={input} inputMode="numeric" placeholder={product.minQty ? `Minimum ${product.minQty}` : 'For example 500'} value={opts.qty} onChange={e => setOpts({ ...opts, qty: e.target.value.slice(0, 30) })} /></label>
-              <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">Size</span>
-                <select className={input} value={opts.size} onChange={e => setOpts({ ...opts, size: e.target.value })}>{product.sizes.map(o => <option key={o}>{o}</option>)}</select></label>
+              {product.style === 'apparel' ? <div className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">Colour</span><div className="flex h-12 items-center gap-2.5 rounded-xl border border-[#E3E6EE] px-3 text-[14px] font-semibold"><span className="h-6 w-6 rounded-md border border-black/10" style={{ background: apparelHex(opts.material) || '#fff' }} />{opts.material}</div></div>
+                : <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">Size</span>
+                <select className={input} value={opts.size} onChange={e => setOpts({ ...opts, size: e.target.value })}>{product.sizes.map(o => <option key={o}>{o}</option>)}</select></label>}
             </div>
             <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">Anything else we should know? (optional)</span>
               <textarea className={cx(input, 'h-28 resize-none py-3')} value={f.notes} onChange={set('notes')} placeholder="Delivery city, deadline, finishes such as foil or matte lamination…" maxLength={3000} /></label>
@@ -291,7 +294,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
             <div className="rounded-3xl border border-[#E6E8EF] bg-white p-5">
               <div className="flex items-center gap-3">
                 <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#F6F7FB]"><img src={product.image} alt="" className="h-full w-full object-cover" /></span>
-                <div><div className="text-[15px] font-bold">{product.name}</div><div className="text-[12.5px] text-[#6B7280]">{sizeText(opts)} · {opts.material} · {opts.method}</div></div>
+                <div><div className="text-[15px] font-bold">{product.name}</div><div className="text-[12.5px] text-[#6B7280]">{sizeText(opts, product)} · {opts.material} · {opts.method}</div></div>
               </div>
               {designed.length > 0 ? (
                 <div className="mt-4 grid grid-cols-3 gap-2">
