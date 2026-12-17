@@ -18,7 +18,7 @@ import { uploadFile, sendBlob, type Uploaded } from './upload';
 import { Canvas } from './Canvas';
 import { LeftPanel, TABS, TAB_BREAKS, HelpPanel, textLayer, type TabId, type EditorApi, type AlignHow } from './Panels';
 import { FlatView } from './Flat';
-import { defaultSizes, apparelSizeText } from './Options';
+import { apparelSizeText } from './Options';
 import { AiBox, aiContext, applyAiOps } from './Ai';
 import { Properties, ProductOptions } from './Props';
 import { BgRemover, Cropper, ContextMenu, type MenuItem } from './Modals';
@@ -33,7 +33,8 @@ type Font = { name: string; url: string };
 type Draft = { productId: string; designs: Record<string, Design>; opts: Record<string, Options>; uploads: Uploaded[]; session: string; brand?: Brand; fonts?: Font[] };
 const KEY = 'ap-studio-draft-v1';
 const hex = () => Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b => b.toString(16).padStart(2, '0')).join('');
-const defOpts = (p: StudioProduct): Options => ({ size: defaultSizes(p), material: (p.style === 'apparel' ? p.materials.find(m => /^white\b/i.test(m)) : undefined) ?? p.materials[0] ?? '', method: p.methods[0] ?? '', qty: '' });
+/** Nothing is pre-selected (owner, Dec 2026): the customer picks printing, size and colour/material themselves. */
+const defOpts = (p: StudioProduct): Options => ({ size: p.sizes.length === 1 ? p.sizes[0] : '', material: p.materials.length === 1 ? p.materials[0] : '', method: p.methods.length === 1 ? p.methods[0] : '', qty: '' });
 
 export type StudioLinks = { whatsapp: string; email: string; logo: string };
 

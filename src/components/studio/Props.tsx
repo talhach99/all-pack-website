@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Copy, Trash2, Lock, Unlock, Bold, Italic, Underline, CaseUpper, AlignLeft, AlignCenter, AlignRight, FlipHorizontal2, FlipVertical2, CheckCircle2, AlertTriangle, Eraser, Crop,
   AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, BringToFront, SendToBack, Group, Ungroup, Search, ChevronDown, Layers2, AlignHorizontalSpaceAround, AlignVerticalSpaceAround, Info } from 'lucide-react';
-import { STUDIO_FONTS, fontLabel, isBoxStyle, type StudioProduct } from '@/data/studio';
+import { STUDIO_FONTS, fontLabel, isBoxStyle, type StudioProduct, METHOD_NOTES } from '@/data/studio';
 import { dpiOf, fitText, DEFAULT_ADJUST, type Layer, type TextProps, type Check, type Options, type Finish, type Mask, type Adjust } from './engine';
 import { layerName, QrForm, type EditorApi } from './Panels';
 import { Label, IconBtn, NumField, Slider, Swatches, Seg, cx } from './ui';
@@ -14,12 +14,6 @@ const Chip = ({ on, onClick, children, title }: { on: boolean; onClick: () => vo
   <button type="button" title={title} aria-pressed={on} onClick={onClick} className={cx('h-9 rounded-lg border px-3 text-[12.5px] font-semibold transition', on ? 'border-[#2B43F0] bg-[#EEF1FF] text-[#0A208C]' : 'border-[#E3E6EE] bg-white text-[#374151] hover:border-[#C3C9DA]')}>{children}</button>
 );
 
-const METHOD_NOTE: Record<string, string> = {
-  'Offset printing': 'Sharpest colour, best for larger runs',
-  'Digital printing': 'Fast turnaround, smaller quantities',
-  'Screen printing': 'Bold, solid spot colours',
-  'DTF printing': 'Full colour on fabric and apparel',
-};
 const FINISHES: [Finish, string][] = [['none', 'None'], ['gold', 'Gold foil'], ['silver', 'Silver foil'], ['rosegold', 'Rose gold'], ['spotuv', 'Spot UV gloss'], ['emboss', 'Embossed']];
 const MASKS: [Mask, string][] = [['none', 'None'], ['circle', 'Circle'], ['rounded', 'Rounded'], ['hexagon', 'Hexagon'], ['star', 'Star'], ['heart', 'Heart']];
 
@@ -84,7 +78,7 @@ export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: {
         <div className="grid gap-2">
           {product.methods.map(m => (
             <button key={m} type="button" onClick={() => setOpts({ ...opts, method: m })} className={cx('flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-[13.5px] font-semibold transition', opts.method === m ? 'border-[#2B43F0] bg-[#F7F8FF] text-[#0A208C] ring-1 ring-[#2B43F0]' : 'border-[#E3E6EE] hover:border-[#C3C9DA]')}>
-              <span>{m}<span className="block text-[11.5px] font-medium text-[#6B7280]">{METHOD_NOTE[m] ?? 'Our team will confirm the best option.'}</span></span>
+              <span>{m}<span className="block text-[11.5px] font-medium text-[#6B7280]">{METHOD_NOTES[m] ?? 'Our team will confirm the best option.'}</span></span>
               {opts.method === m && <CheckCircle2 size={17} className="shrink-0 text-[#2B43F0]" />}
             </button>
           ))}

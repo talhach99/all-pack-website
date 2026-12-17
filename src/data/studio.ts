@@ -66,7 +66,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Top lid', 10, 8, 'top'), s('Front', 10, 4, 'front'), s('Back', 10, 4, 'back'), s('Left side', 8, 4, 'left'), s('Right side', 8, 4, 'right'), s('Inside lid', 10, 8)],
     sizes: ['10 × 8 × 4 in', '12 × 9 × 4 in', '14 × 10 × 4 in', 'Custom size'],
     materials: ['White corrugated (E-flute)', 'Brown kraft corrugated', 'White kraft'],
-    methods: ['Digital printing', 'Offset printing'], minQty: '100', gallery: ['/photos/prod-shipping-box-open.webp'], details: ['Roll-end front tuck mailer that ships without extra outer box', 'Print outside and inside, on every panel', 'Strong corrugated board that protects products in the post', 'Arrives flat, folds in seconds without glue or tape'],
+    methods: ['Digital printing', 'Offset printing', 'Flexographic printing'], minQty: '100', gallery: ['/photos/prod-shipping-box-open.webp'], details: ['Roll-end front tuck mailer that ships without extra outer box', 'Print outside and inside, on every panel', 'Strong corrugated board that protects products in the post', 'Arrives flat, folds in seconds without glue or tape'],
   },
   {
     id: 'folding-carton', style: 'tuck', name: 'Folding carton', category: 'Boxes', image: '/photos/prod-tuck-cartons.webp',
@@ -82,7 +82,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 3, 5, 'front'), s('Back', 3, 5, 'back'), s('Left side', 1.5, 5, 'left'), s('Right side', 1.5, 5, 'right'), s('Top flap', 3, 1.5, 'top')],
     sizes: ['3 × 1.5 × 5 in', '4 × 1.5 × 6 in', 'Custom size'],
     materials: ['SBS paperboard (white)', 'Duplex board'],
-    methods: ['Offset printing'], minQty: '1000', gallery: ['/photos/prod-pharma-immune-v2.webp', '/photos/prod-pharma-pain-relief-v2.webp', '/photos/prod-pharma-allergy-v2.webp', '/photos/prod-pharma-skin-cream-v2.webp'], details: ['Clean layout space for dosage and regulatory text', 'Batch and expiry areas left unprinted on request', 'Sharp small text with offset printing', 'Supplied flat and pre-glued'],
+    methods: ['Offset printing', 'Digital printing'], minQty: '1000', gallery: ['/photos/prod-pharma-immune-v2.webp', '/photos/prod-pharma-pain-relief-v2.webp', '/photos/prod-pharma-allergy-v2.webp', '/photos/prod-pharma-skin-cream-v2.webp'], details: ['Clean layout space for dosage and regulatory text', 'Batch and expiry areas left unprinted on request', 'Sharp small text with offset printing', 'Supplied flat and pre-glued'],
   },
   {
     id: 'shipping-box', style: 'rsc', name: 'Corrugated shipping box', category: 'Boxes', image: '/photos/prod-shipping-boxes-stacked.webp',
@@ -90,7 +90,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Top', 16, 12, 'top'), s('Front', 16, 10, 'front'), s('Back', 16, 10, 'back'), s('Left side', 12, 10, 'left'), s('Right side', 12, 10, 'right')],
     sizes: ['12 × 10 × 8 in', '16 × 12 × 10 in', '18 × 18 × 16 in', 'Custom size'],
     materials: ['Brown kraft corrugated', 'White corrugated'],
-    methods: ['Digital printing', 'Offset printing', 'Screen printing'], minQty: '250', gallery: ['/photos/prod-shipping-box-open.webp'], details: ['Regular slotted carton for shipping and storage', 'Logo and handling marks on any side', 'Single or double wall board', 'Supplied flat'],
+    methods: ['Flexographic printing', 'Digital printing', 'Offset printing', 'Screen printing'], minQty: '250', gallery: ['/photos/prod-shipping-box-open.webp'], details: ['Regular slotted carton for shipping and storage', 'Logo and handling marks on any side', 'Single or double wall board', 'Supplied flat'],
   },
   {
     id: 'rigid-box', style: 'rigid', name: 'Rigid gift box', category: 'Boxes', image: '/photos/prod-gift-box-lid.webp',
@@ -106,7 +106,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Top', 8, 8, 'top'), s('Front', 8, 3, 'front'), s('Back', 8, 3, 'back'), s('Left side', 8, 3, 'left'), s('Right side', 8, 3, 'right')],
     sizes: ['6 × 6 × 3 in', '8 × 8 × 3 in', '10 × 10 × 4 in', 'Custom size'],
     materials: ['Food-grade white board', 'Food-grade kraft board'],
-    methods: ['Offset printing', 'Digital printing'], minQty: '500', gallery: [], details: ['Food-grade board for bakeries, burgers and takeaway', 'Grease-resistant options available', 'Full-colour print outside', 'Supplied flat'],
+    methods: ['Offset printing', 'Digital printing', 'Flexographic printing'], minQty: '500', gallery: [], details: ['Food-grade board for bakeries, burgers and takeaway', 'Grease-resistant options available', 'Full-colour print outside', 'Supplied flat'],
   },
   {
     id: 'paper-bag', style: 'bag', name: 'Paper bag', category: 'Bags', image: '/photos/prod-paper-bags.webp',
@@ -114,7 +114,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 8, 10, 'front'), s('Back', 8, 10, 'back'), s('Left gusset', 4, 10, 'left'), s('Right gusset', 4, 10, 'right')],
     sizes: ['8 × 4 × 10 in', '10 × 5 × 13 in', '16 × 6 × 12 in', 'Custom size'],
     materials: ['White kraft paper', 'Brown kraft paper', 'Art card (laminated)'],
-    methods: ['Offset printing', 'Screen printing'], minQty: '500', gallery: [], details: ['Retail shopping bag with rope or twisted handles', 'Print on front, back and gussets', 'Reinforced top turn-over and base', 'Kraft, white or laminated finishes'],
+    methods: ['Offset printing', 'Flexographic printing', 'Screen printing', 'Digital printing'], minQty: '500', gallery: [], details: ['Retail shopping bag with rope or twisted handles', 'Print on front, back and gussets', 'Reinforced top turn-over and base', 'Kraft, white or laminated finishes'],
   },
   {
     id: 'labels', style: 'flat', name: 'Labels and stickers', category: 'Labels and print', image: '/photos/prod-roll-labels.webp',
@@ -122,7 +122,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Label', 3, 3)],
     sizes: ['2 × 2 in', '3 × 3 in', '4 × 6 in', 'Custom size'],
     materials: ['White gloss paper', 'White matte paper', 'Clear vinyl', 'Kraft paper'],
-    methods: ['Digital printing', 'Offset printing'], minQty: '500', gallery: [], details: ['Roll or sheet labels in any shape and size', 'Paper, clear or kraft materials', 'Gloss, matte or soft finish', 'Cut to shape on request'],
+    methods: ['Digital printing', 'Flexographic printing', 'Offset printing'], minQty: '500', gallery: [], details: ['Roll or sheet labels in any shape and size', 'Paper, clear or kraft materials', 'Gloss, matte or soft finish', 'Cut to shape on request'],
   },
   {
     id: 'business-cards', style: 'flat', name: 'Business cards', category: 'Labels and print', image: '/photos/prod-business-cards.webp',
@@ -146,7 +146,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 12, 14), s('Back', 12, 14), s('Left sleeve', 3.5, 3.5), s('Right sleeve', 3.5, 3.5)],
     sizes: TEE_SIZES,
     materials: APPAREL_COLORS.map(c => c.name),
-    methods: ['DTF printing', 'Screen printing'], minQty: '25', gallery: ['/photos/prod-polo.webp', '/photos/prod-hoodie.webp'], details: ['Soft ring-spun cotton tees in 41 colours, sizes XS to 5XL plus kids', 'DTF transfers for full colour, screen printing for bold spot colours', 'Front, back and sleeve prints', 'Sizes for adults and kids'],
+    methods: ['DTG printing', 'DTF printing', 'Screen printing', 'Embroidery', 'Heat transfer vinyl'], minQty: '25', gallery: ['/photos/prod-polo.webp', '/photos/prod-hoodie.webp'], details: ['Soft ring-spun cotton tees in 41 colours, sizes XS to 5XL plus kids', 'DTG, DTF, screen printing, embroidery or vinyl', 'Front, back and sleeve prints', 'Sizes for adults and kids'],
   },
   {
     id: 'tote-bag', style: 'flat', name: 'Tote bag', category: 'Apparel', image: '/photos/prod-tote-bag.webp',
@@ -154,7 +154,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 12, 12), s('Back', 12, 12)],
     sizes: ['15 × 16 in (print 12 × 12 in)', '14 × 14 in (print 11 × 11 in)'],
     materials: ['Natural canvas', 'Black canvas'],
-    methods: ['DTF printing', 'Screen printing'], minQty: '50', gallery: [], details: ['Canvas tote bags for retail and events', 'DTF or screen printing', 'Front and back prints', 'Natural or black canvas'],
+    methods: ['DTG printing', 'DTF printing', 'Screen printing', 'Embroidery', 'Heat transfer vinyl'], minQty: '50', gallery: [], details: ['Canvas tote bags for retail and events', 'DTG, DTF, screen printing, embroidery or vinyl', 'Front and back prints', 'Natural or black canvas'],
   },
   {
     id: 'pouch', style: 'flat', name: 'Stand-up pouch', category: 'Bags', image: '/photos/prod-pouch-standup.webp',
@@ -162,7 +162,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 6, 9), s('Back', 6, 9)],
     sizes: ['6 × 9 in', '7 × 10 in', '8 × 12 in', 'Custom size'],
     materials: ['Matte white film', 'Kraft paper with foil lining', 'Gloss film'],
-    methods: ['Digital printing'], minQty: '500', gallery: ['/photos/prod-pouches-trio.webp', '/photos/prod-pouch-handle.webp'], details: ['Stand-up pouch with zip lock', 'Barrier layers keep products fresh', 'Matte, gloss or kraft look', 'Optional window, tear notch and hang hole'],
+    methods: ['Digital printing', 'Rotogravure printing'], minQty: '500', gallery: ['/photos/prod-pouches-trio.webp', '/photos/prod-pouch-handle.webp'], details: ['Stand-up pouch with zip lock', 'Barrier layers keep products fresh', 'Matte, gloss or kraft look', 'Optional window, tear notch and hang hole'],
   },
   {
     id: 'hang-tags', style: 'flat', name: 'Hang tags', category: 'Labels and print', image: '/photos/prod-hang-tags.webp',
@@ -186,7 +186,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Front', 12, 12), s('Back', 12, 14), s('Left sleeve', 3.5, 3.5), s('Right sleeve', 3.5, 3.5)],
     sizes: HOODIE_SIZES,
     materials: HOODIE_COLORS,
-    methods: ['DTF printing', 'Screen printing'], minQty: '25', gallery: [], details: ['Warm cotton-blend fleece', 'Front, back and sleeve prints', 'DTF for full colour, screen printing for bold spot colours'],
+    methods: ['DTG printing', 'DTF printing', 'Screen printing', 'Embroidery', 'Heat transfer vinyl'], minQty: '25', gallery: [], details: ['Warm cotton-blend fleece', 'Front, back and sleeve prints', 'DTG, DTF, screen printing, embroidery or vinyl'],
   },
   {
     id: 'polo', style: 'apparel', name: 'Polo shirt', category: 'Apparel', image: '/photos/prod-polo.webp',
@@ -194,7 +194,7 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     sides: [s('Left chest', 4, 4), s('Back', 12, 12), s('Left sleeve', 3.5, 3.5)],
     sizes: POLO_SIZES,
     materials: POLO_COLORS,
-    methods: ['DTF printing', 'Screen printing'], minQty: '25', gallery: [], details: ['Breathable pique cotton', 'Left-chest logo, back print and sleeve', 'Ideal for staff uniforms and events'],
+    methods: ['Embroidery', 'DTG printing', 'DTF printing', 'Screen printing', 'Heat transfer vinyl'], minQty: '25', gallery: [], details: ['Breathable pique cotton', 'Left-chest logo, back print and sleeve', 'Ideal for staff uniforms and events'],
   },
 ];
 
@@ -246,6 +246,22 @@ export const fontLabel = (f: string) => f.replace(' Variable', '');
 
 export const STUDIO_COLORS = ['#0B0D12', '#FFFFFF', '#0A208C', '#2B43F0', '#22C3EE', '#0F766E', '#15803D', '#CA8A04', '#EA580C', '#DC2626', '#DB2777', '#7C3AED', '#78350F', '#64748B', '#F5F0E6', '#C8A96A'];
 
+
+/** One line under each printing method, so customers can choose without knowing the trade terms. */
+export const METHOD_NOTES: Record<string, string> = {
+  'Offset printing': 'Sharpest colour and fine detail, best value for larger runs',
+  'Digital printing': 'Fast turnaround, ideal for smaller quantities and samples',
+  'Flexographic printing': 'Economical for large runs on corrugated board, bags and labels',
+  'Screen printing': 'Bold, solid spot colours that last, best value for larger runs',
+  'Rotogravure printing': 'Highest quality for large runs of flexible film packaging',
+  'DTG printing': 'Printed straight onto the fabric: soft feel and full colour, best on cotton',
+  'DTF printing': 'Full-colour transfer pressed on: works on cotton, blends and polyester',
+  'Embroidery': 'Stitched logo with a premium raised look, great for polos and caps',
+  'Heat transfer vinyl': 'Cut vinyl in solid colours, ideal for names and numbers',
+};
+/** Default method lists from before Dec 2026, upgraded to the full lists when an admin list still matches them. */
+const OLD_METHODS: Record<string, string[]> = {"mailer-box": ["Digital printing", "Offset printing"], "folding-carton": ["Offset printing", "Digital printing"], "pharma-carton": ["Offset printing"], "shipping-box": ["Digital printing", "Offset printing", "Screen printing"], "rigid-box": ["Offset printing", "Digital printing"], "food-box": ["Offset printing", "Digital printing"], "paper-bag": ["Offset printing", "Screen printing"], "labels": ["Digital printing", "Offset printing"], "business-cards": ["Offset printing", "Digital printing"], "poster": ["Offset printing", "Digital printing"], "t-shirt": ["DTF printing", "Screen printing"], "tote-bag": ["DTF printing", "Screen printing"], "pouch": ["Digital printing"], "hang-tags": ["Offset printing", "Digital printing"], "thank-you-cards": ["Offset printing", "Digital printing"], "hoodie": ["DTF printing", "Screen printing"], "polo": ["DTF printing", "Screen printing"]};
+
 /* ---------- real sizes ---------- */
 export type Dims = { l: number; w: number; h: number };
 const n = (v: string | undefined) => { const x = parseFloat(String(v ?? '')); return Number.isFinite(x) && x > 0 ? x : 0; };
@@ -282,9 +298,11 @@ export function resolveSides(p: StudioProduct, size: string, custom?: { l: strin
 /** Admin lists saved before the Dec 2026 colour grid: swap the old ranges ("S–XL") and three-colour lists for the full defaults. */
 export function fixStudioProducts(list: StudioProduct[]): StudioProduct[] {
   return list.map(p => {
-    if (p.style !== 'apparel') return p;
     const d = STUDIO_PRODUCTS.find(x => x.id === p.id);
     if (!d) return p;
+    const om = OLD_METHODS[p.id];
+    if (om && JSON.stringify(om) === JSON.stringify(p.methods)) p = { ...p, methods: d.methods };
+    if (p.style !== 'apparel') return p;
     const oldSizes = p.sizes.some(z => /[–-]|kids sizes/i.test(z) && !/^kids /i.test(z));
     const oldColours = p.materials.length <= 4 && p.materials.every(m => /cotton|fleece|pique/i.test(m));
     return { ...p, sizes: oldSizes ? d.sizes : p.sizes, materials: oldColours ? d.materials : p.materials };

@@ -3,8 +3,8 @@
 import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Loader2, FileText, ShoppingBag, MessageCircle, Send, Link2, Copy } from 'lucide-react';
-import { apparelHex, type StudioProduct, type StudioSide } from '@/data/studio';
-import { SizePicker, MaterialPicker, SizeQuantities, apparelSizeText } from './Options';
+import { METHOD_NOTES, type StudioProduct, type StudioSide } from '@/data/studio';
+import { SizePicker, MaterialPicker, SizeQuantities, apparelSizeText, pickedSizes } from './Options';
 import { isPrinted, sideDims, ensureFonts, renderSide, canvasBlob, type Design, type Options } from './engine';
 import { sendBlob, type Uploaded } from './upload';
 import { SideView } from './Canvas';
@@ -103,7 +103,7 @@ export function ProductPage({ product, opts, setOpts, copy, hasDraft, onBack, on
           <h1 className="text-[30px] font-extrabold leading-[1.1] tracking-[-.035em] sm:text-[38px]">{product.name}</h1>
           <p className="mt-2 text-[15.5px] leading-[1.6] text-[#55534D]">{product.desc}</p>
           <div className="mt-6 grid gap-5">
-            <div><div className="mb-2 text-[13px] font-bold">Printing</div><div className="flex flex-wrap gap-2">{product.methods.map(m => <Chip key={m} on={opts.method === m} onClick={() => setOpts({ ...opts, method: m })}>{m}</Chip>)}</div></div>
+            <div><div className="mb-2 text-[13px] font-bold">Printing</div><MethodCards product={product} opts={opts} setOpts={setOpts} /></div>
             <div><div className="mb-2 text-[13px] font-bold">{product.style === 'apparel' ? 'Sizes' : 'Size'}</div><SizePicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} />
               {/custom/i.test(opts.size) && <p className="mt-2 text-[12.5px] text-[#6B6860]">You can type your exact size in the studio.</p>}</div>
             <div><div className="mb-2 text-[13px] font-bold">{product.style === 'apparel' ? 'Colour' : 'Material'}</div><MaterialPicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} /></div>
@@ -213,8 +213,14 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF(x => ({ ...x, [k]: e.target.value }));
   const designed = sides.filter(s => design[s.name]?.layers.some(l => !l.hidden));
 
+  const missing = [
+    product.methods.length > 1 && !opts.method ? 'printing method' : '',
+    product.style === 'apparel' ? (!pickedSizes(product, opts).length ? 'sizes' : '') : product.sizes.length > 1 && !opts.size ? 'size' : '',
+    product.materials.length > 1 && !opts.material ? (product.style === 'apparel' ? 'colour' : 'material') : '',
+  ].filter(Boolean);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(null);
+    if (missing.length) { setErr({ text: `Please choose your ${missing.join(', ').replace(/, ([^,]*)$/, ' and $1')} above.` }); document.getElementById('studio-choices')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     try {
       setBusy('Preparing your design…');
       await ensureFonts(design);
@@ -265,6 +271,12 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
                 ))}
               </div>
             </fieldset>
+            <fieldset id="studio-choices" className="grid scroll-mt-24 gap-4 rounded-2xl border border-[#E6E8EF] p-4 sm:p-5">
+              <legend className="px-1 text-[15px] font-bold">Your options</legend>
+              <div><div className="mb-2 text-[13px] font-semibold text-[#374151]">Printing</div><MethodCards product={product} opts={opts} setOpts={setOpts} /></div>
+              {product.sizes.length > 0 && <div><div className="mb-2 text-[13px] font-semibold text-[#374151]">{product.style === 'apparel' ? 'Sizes' : 'Size'}</div><SizePicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <button key={z} type="button" aria-pressed={on} onClick={onClick} className={cx('min-h-10 rounded-lg border px-3.5 py-2 text-[13.5px] font-semibold transition', on ? 'border-[#0B0D12] ring-1 ring-[#0B0D12]' : 'border-[#E3E6EE] hover:border-[#B9B2A3]')}>{z}</button>} /></div>}
+              {product.materials.length > 0 && <div><div className="mb-2 text-[13px] font-semibold text-[#374151]">{product.style === 'apparel' ? 'Colour' : 'Material'}</div><MaterialPicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <button key={z} type="button" aria-pressed={on} onClick={onClick} className={cx('min-h-10 rounded-lg border px-3.5 py-2 text-[13.5px] font-semibold transition', on ? 'border-[#0B0D12] ring-1 ring-[#0B0D12]' : 'border-[#E3E6EE] hover:border-[#B9B2A3]')}>{z}</button>} /></div>}
+            </fieldset>
             <div className="grid gap-4 sm:grid-cols-2">
               {field('name', 'Your name', { autoComplete: 'name', required: true })}
               {field('company', 'Company (optional)', { autoComplete: 'organization' })}
@@ -275,9 +287,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">{product.style === 'apparel' ? 'Total quantity' : 'Quantity'}</span>
                 <input className={input} inputMode="numeric" placeholder={product.minQty ? `Minimum ${product.minQty}` : 'For example 500'} value={opts.qty} onChange={e => setOpts({ ...opts, qty: e.target.value.slice(0, 30) })} /></label>
-              {product.style === 'apparel' ? <div className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">Colour</span><div className="flex h-12 items-center gap-2.5 rounded-xl border border-[#E3E6EE] px-3 text-[14px] font-semibold"><span className="h-6 w-6 rounded-md border border-black/10" style={{ background: apparelHex(opts.material) || '#fff' }} />{opts.material}</div></div>
-                : <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">Size</span>
-                <select className={input} value={opts.size} onChange={e => setOpts({ ...opts, size: e.target.value })}>{product.sizes.map(o => <option key={o}>{o}</option>)}</select></label>}
+
             </div>
             <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">Anything else we should know? (optional)</span>
               <textarea className={cx(input, 'h-28 resize-none py-3')} value={f.notes} onChange={set('notes')} placeholder="Delivery city, deadline, finishes such as foil or matte lamination…" maxLength={3000} /></label>
@@ -294,7 +304,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
             <div className="rounded-3xl border border-[#E6E8EF] bg-white p-5">
               <div className="flex items-center gap-3">
                 <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#F6F7FB]"><img src={product.image} alt="" className="h-full w-full object-cover" /></span>
-                <div><div className="text-[15px] font-bold">{product.name}</div><div className="text-[12.5px] text-[#6B7280]">{sizeText(opts, product)} · {opts.material} · {opts.method}</div></div>
+                <div><div className="text-[15px] font-bold">{product.name}</div><div className="text-[12.5px] text-[#6B7280]">{[sizeText(opts, product), opts.material, opts.method].filter(Boolean).join(' · ') || 'Choose your options'}</div></div>
               </div>
               {designed.length > 0 ? (
                 <div className="mt-4 grid grid-cols-3 gap-2">
@@ -319,5 +329,23 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
         <button type="submit" form="studio-send" disabled={!!busy} className="ap-sbtn ap-sbtn-pri hidden h-11 rounded-full px-6 text-[14px] disabled:opacity-70 lg:flex">{busy ? <><Loader2 size={17} className="animate-spin" />{busy}</> : <><Send size={16} />Send to ALL PACK</>}</button>
       } />
     </>
+  );
+}
+
+/** Printing methods as cards with a one-line explanation (like Printful's printing type cards). */
+export function MethodCards({ product, opts, setOpts }: { product: StudioProduct; opts: Options; setOpts: (o: Options) => void }) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      {product.methods.map(m => {
+        const on = opts.method === m;
+        return (
+          <button key={m} type="button" aria-pressed={on} onClick={() => setOpts({ ...opts, method: m })}
+            className={cx('flex items-start gap-3 rounded-xl border bg-white px-3.5 py-3 text-left transition', on ? 'border-[#0B0D12] ring-1 ring-[#0B0D12]' : 'border-[#E7E2D8] hover:border-[#B9B2A3]')}>
+            <span className={cx('mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-2', on ? 'border-[#0B0D12]' : 'border-[#C9C4B9]')}>{on && <span className="h-2 w-2 rounded-full bg-[#0B0D12]" />}</span>
+            <span><span className="block text-[14px] font-bold text-[#0B0D12]">{m}</span><span className="mt-0.5 block text-[12.5px] leading-[1.45] text-[#6B6860]">{METHOD_NOTES[m] ?? 'Our team will confirm the best option for your design.'}</span></span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
