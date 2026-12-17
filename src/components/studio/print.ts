@@ -54,14 +54,14 @@ async function placeArt(doc: PDFDocument, page: PDFPage, dl: Dieline, sides: Stu
   }
 }
 
-function drawLines(page: PDFPage, dl: Dieline, ox: number, oy: number, pageH: number, font: PDFFont, labels: boolean) {
+function drawLines(page: PDFPage, dl: Dieline, ox: number, oy: number, pageH: number, font: PDFFont, labels: boolean, all = false) {
   const X = (v: number) => (ox + v) * PT, Y = (v: number) => pageH - (oy + v) * PT;
   for (const s of dl.cuts) page.drawLine({ start: { x: X(s.x1), y: Y(s.y1) }, end: { x: X(s.x2), y: Y(s.y2) }, thickness: 0.75, color: CUT });
   for (const s of dl.folds) page.drawLine({ start: { x: X(s.x1), y: Y(s.y1) }, end: { x: X(s.x2), y: Y(s.y2) }, thickness: 0.75, color: FOLD, dashArray: [5, 3] });
-  if (labels) for (const p of dl.panels) if (!p.side && p.label) {
-    const size = Math.min(8, p.h * PT * 0.3, (p.w * PT) / (p.label.length * 0.6)); if (size < 4) continue;
-    const tw = font.widthOfTextAtSize(p.label, size);
-    page.drawText(p.label, { x: X(p.x + p.w / 2) - tw / 2, y: Y(p.y + p.h / 2) - size / 3, size, font, color: SOFT });
+  if (labels) for (const p of dl.panels) { const label = p.side && all ? p.side : !p.side ? p.label : ''; if (!label) continue;
+    const size = Math.min(all && p.side ? 14 : 8, p.h * PT * 0.3, (p.w * PT) / (label.length * 0.6)); if (size < 4) continue;
+    const tw = font.widthOfTextAtSize(label, size);
+    page.drawText(label, { x: X(p.x + p.w / 2) - tw / 2, y: Y(p.y + p.h / 2) - size / 3, size, font, color: SOFT });
   }
 }
 
@@ -92,8 +92,9 @@ export async function buildPrintPdf(p: DesignPayload, ref = ''): Promise<Uint8Ar
   // 1. Outside print on the dieline.
   const page = doc.addPage([pageW, pageH]);
   await placeArt(doc, page, dl, p.sides, p.design, MARGIN, MARGIN, pageH, s => renderSide(s, p.design[s.name], ppi(s), { bleed: BLEED }), false);
-  drawLines(page, dl, MARGIN, MARGIN, pageH, font, true);
-  titleBlock(page, font, bold, pageW, info, `ALL PACK · Print-ready file${ref ? ` · Ref ${ref.toUpperCase()}` : ''}`);
+  const tpl = ref === 'template';
+  drawLines(page, dl, MARGIN, MARGIN, pageH, font, true, tpl);
+  titleBlock(page, font, bold, pageW, tpl ? [info[0].replace(/ · Digital.*$| · Offset.*$| · Flexo.*$/, ''), dl.note, 'Template: design inside the cut lines (pink), let colours run 0.125 in past them, keep text 0.125 in inside. Fold lines are green dashed.'] : info, tpl ? 'ALL PACK · Artwork template' : `ALL PACK · Print-ready file${ref ? ` · Ref ${ref.toUpperCase()}` : ''}`);
 
   // 2. Sides that are not on the outside dieline (inside lid, sleeves…), each at trim size with bleed.
   const placed = new Set(dl.panels.map(q => q.side).filter(Boolean));

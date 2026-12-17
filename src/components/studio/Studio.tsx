@@ -24,6 +24,7 @@ import { Properties, ProductOptions } from './Props';
 import { BgRemover, Cropper, ContextMenu, type MenuItem } from './Modals';
 import { garmentFor, garmentKind } from './garments';
 import { Catalog, ProductPage, SendStep, Mockup3D, ShirtMockup, payload } from './Steps';
+import { StartPanel } from './Start';
 import { SideView } from './Canvas';
 import { DEFAULT_BRAND, fixBrand, type Brand } from './templates';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
@@ -267,6 +268,19 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
     const r = u.origW / u.origH || 1, lw = Math.min(w * 0.6, h * 0.6 * r);
     add({ id: uid(), kind: 'image', x: w / 2, y: h / 2, w: lw, h: lw / r, rot: 0, opacity: 1, image: { src: u.url, name: u.name, origW: u.origW, origH: u.origH } });
   };
+  const [artBusy, setArtBusy] = useState('');
+  /** "Upload my file": place a finished artwork picture over a whole side. */
+  const artFor = async (name: string, f: File) => {
+    const s = sides.find(x => x.name === name); if (!s) return;
+    setArtBusy(name);
+    try {
+      const u = await uploadFile(f); remember(u);
+      const t = sideDims(s), r = u.origW / u.origH || 1, cw = Math.max(t.w, t.h * r), ch = cw / r;
+      apply({ ...cur.current, [name]: { bg: 'none', layers: [{ id: uid(), kind: 'image', x: t.w / 2, y: t.h / 2, w: cw, h: ch, rot: 0, opacity: 1, image: { src: u.url, name: u.name, origW: u.origW, origH: u.origH } }] } });
+      toast(`Artwork placed on ${name}`);
+    } catch (e) { toast((e as Error).message); } finally { setArtBusy(''); }
+  };
+  const start = opts.start ?? 'online';
   const remember = (u: Uploaded) => setDraft(x => (x ? { ...x, uploads: [u, ...x.uploads.filter(y => y.url !== u.url)].slice(0, 30) } : x));
   const onFiles = async (files: FileList | File[]) => {
     const list = [...files].slice(0, 10);
@@ -443,7 +457,10 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
         <span className="mx-1 hidden h-6 w-px bg-[#E7E2D8] sm:block" />
         <span className="hidden max-w-[200px] truncate text-[14px] font-semibold text-[#6B6860] md:block">{product.name}</span>
         <button type="button" onClick={onChangeProduct} className="whitespace-nowrap rounded-lg px-2 py-1.5 text-[13.5px] font-semibold text-[#2B43F0] hover:bg-[#F4F1EB]">Change product</button>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="mx-auto hidden rounded-lg bg-[#F1EFEA] p-1 md:flex" role="tablist" aria-label="How do you want to add your design?">
+          {([['online', 'Design online'], ['file', 'Upload my file'], ['later', 'Design later']] as const).map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={start === k} onClick={() => { setOpts({ ...opts, start: k }); setMode('design'); setSel([]); setEditing(null); }} className={cx('h-8 whitespace-nowrap rounded-md px-3 text-[13px] font-semibold transition', start === k ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{t}</button>)}
+        </div>
+        <div className="ml-auto flex items-center gap-1 md:ml-0">
           <span className={cx('mr-2 hidden text-[12px] font-semibold xl:block', saved ? 'text-[#8A8578]' : 'text-[#B9B2A3]')}>{saved ? 'Saved' : 'Saving…'}</span>
           <IconBtn title="Undo (Ctrl+Z)" disabled={!H.past.length && H.base === design} onClick={undo}><Undo2 size={18} /></IconBtn>
           <IconBtn title="Redo (Ctrl+Shift+Z)" disabled={!H.future.length} onClick={redo}><Redo2 size={18} /></IconBtn>
@@ -456,7 +473,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
 
       <div className="flex min-h-0 flex-1">
         {/* Left: icon rail + panel */}
-        {mode === 'design' && <>
+        {mode === 'design' && start === 'online' && <>
           <nav aria-label="Tools" className="hidden w-[78px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-[#E7E2D8] bg-white py-3 lg:flex">
             {TABS.map(t => {
               const on = tab === t.id && !selected.length && panelOpen;
@@ -489,7 +506,11 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
 
         {/* Centre */}
         <section className="relative flex min-w-0 flex-1 flex-col">
-          {mode === 'design' ? <>
+          <div className="mx-3 mt-2 grid grid-cols-3 rounded-lg bg-[#F1EFEA] p-1 md:hidden" role="tablist" aria-label="How do you want to add your design?">
+            {([['online', 'Design online'], ['file', 'My file'], ['later', 'Later']] as const).map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={start === k} onClick={() => { setOpts({ ...opts, start: k }); setMode('design'); setSel([]); }} className={cx('h-8 rounded-md text-[12.5px] font-semibold', start === k ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{t}</button>)}
+          </div>
+          {mode === 'design' && start !== 'online' ? <StartPanel product={product} sides={sides} design={design} opts={opts} setOpts={setOpts} onArt={artFor} uploading={artBusy} onNext={onNext} onOnline={() => setOpts({ ...opts, start: 'online' })} onProduct={() => { setOpts({ ...opts, start: 'online' }); setTab('product'); setPanelOpen(true); }} />
+          : mode === 'design' ? <>
             <div className="flex items-center gap-1 px-3 pt-3 sm:px-5">
               <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
                 {sides.map(s => (
@@ -556,14 +577,15 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                   ? <FlatView product={product} sides={sides} design={design} opts={opts} current={sideDef.name} onPick={n => { setSide(n); setSel([]); setLayout('side'); }} />
                   : <Canvas depth={boxy} w={w} h={h} sd={sd} sel={sel} zoom={zoom} setZoom={setZoom} guides={guides} grid={grid} rulers={rulers} editing={editing} stock={stock} garment={garment}
                     onUploadClick={() => fileIn.current?.click()} onDropFiles={f => onFiles(f)}
-                    emptyHint={<div className="grid w-full grid-cols-2 gap-2 text-[13px] font-semibold">
+                    emptyHint={<div className="grid w-full grid-cols-3 gap-2 text-[13px] font-semibold">
+                      <button type="button" onClick={() => { setTab('starter'); setPanelOpen(true); setSheet('tools'); }} className="h-10 rounded-lg border border-[#0A1433] bg-[#0A1433] text-white hover:bg-[#1A2550]">Quick start</button>
                       <button type="button" onClick={() => { setTab('templates'); setPanelOpen(true); setSheet('tools'); }} className="h-10 rounded-lg border border-[#E6E3DC] bg-white hover:border-[#0B0D12]">Use a template</button>
                       <button type="button" onClick={() => api.add(textLayerFor())} className="h-10 rounded-lg border border-[#E6E3DC] bg-white hover:border-[#0B0D12]">Add text</button>
                     </div>}
                     onSelect={ids2 => { select(ids2); setAlignAt(null); if (ids2.length && window.innerWidth < 1024) setSheet(null); }} onChange={ls => updateMany(ls, 'live')} onCommit={() => commit()}
                     onEdit={editText} onEditText={(id, text) => { const l = curSd().layers.find(x => x.id === id); if (l?.kind === 'text') updateMany([fitText({ ...l, text: { ...l.text, text } })], 'live'); }}
                     onEditDone={() => { setEditing(null); commit(); }} onContext={(x, y) => setMenu({ x, y })} />}
-                <input ref={fileIn} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" multiple hidden onChange={e => { if (e.target.files?.length) onFiles(e.target.files); e.target.value = ''; }} />
+                <input ref={fileIn} id="studio-file-in" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" multiple hidden onChange={e => { if (e.target.files?.length) onFiles(e.target.files); e.target.value = ''; }} />
                 {!(layout === 'flat' && !boxy && product.style !== 'bag') && <div className="pointer-events-none absolute left-3 top-3 hidden max-w-[60%] truncate rounded-full border border-[#E7E2D8] bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-[#6B6860] backdrop-blur md:block">
                   {layout === 'flat' ? 'Every side laid out flat · click a side to edit it' : `${sideDef.name} · print area ${+w.toFixed(2)} × ${+h.toFixed(2)} in${opts.material ? ` · on ${opts.material.replace(/\s*\(.*\)$/, '').toLowerCase()}` : ''}`}
                 </div>}
@@ -608,15 +630,16 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
           </> : (
             <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 sm:p-5 lg:grid-cols-[1fr_260px]">
               <div className="overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_35%,#fff_0,#ECE8E1_78%)]">
-                {product.style === 'apparel' ? <ShirtMockup product={product} sides={sides} design={design} material={opts.material} /> : <Mockup3D product={product} sides={sides} design={design} material={opts.material} height={typeof window !== 'undefined' && window.innerWidth < 640 ? 380 : Math.max(420, (typeof window !== 'undefined' ? window.innerHeight : 800) - 230)} />}
+                {product.style === 'apparel' ? <ShirtMockup product={product} sides={sides} design={design} material={opts.material} /> : <Mockup3D onPick={n => { setSide(n); setSel([]); setEditing(null); setLayout('side'); setMode('design'); }} product={product} sides={sides} design={design} material={opts.material} height={typeof window !== 'undefined' && window.innerWidth < 640 ? 380 : Math.max(420, (typeof window !== 'undefined' ? window.innerHeight : 800) - 230)} />}
               </div>
               <div className="grid content-start gap-3">
-                <div className="text-[12px] font-bold uppercase tracking-[.08em] text-[#8A8578]">Every side</div>
+                <div className="text-[12px] font-bold uppercase tracking-[.08em] text-[#8A8578]">Every side · click to edit</div>
                 <div className="grid grid-cols-3 gap-2.5 lg:grid-cols-2">
                   {sides.map(s => { const d = sideDims(s); return (
                     <button key={s.name} type="button" onClick={() => { setSide(s.name); setMode('design'); }} className="text-center">
                       <div className="grid aspect-square place-items-center rounded-xl bg-white p-2 ring-[#2B43F0] transition hover:ring-2"><SideView w={d.w} h={d.h} sd={design[s.name]} stock={stock} className="max-h-full max-w-full shadow-sm" /></div>
                       <div className="mt-1 truncate text-[11.5px] font-semibold text-[#6B6860]">{s.name}</div>
+                      <div className={cx('text-[11px] font-semibold', used(s.name) ? 'text-[#1E6B3E]' : /inside/i.test(s.name) ? 'text-[#2B43F0]' : 'text-[#A19B8E]')}>{used(s.name) ? 'Designed' : /inside/i.test(s.name) ? '+ Add print' : 'Blank'}</div>
                     </button>
                   ); })}
                 </div>
@@ -647,10 +670,10 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
             <button type="button" onClick={() => { commit(); onNext(); }} className="ap-sbtn ap-sbtn-black h-11 rounded-full px-5 text-[14px]">Request a quote<ArrowRight size={17} /></button>
           </div>
         </div>
-        {mode === 'design' && <div className="grid grid-cols-7 border-t border-[#EFEBE3] lg:hidden">
+        {mode === 'design' && start === 'online' && <div className="grid grid-cols-8 border-t border-[#EFEBE3] lg:hidden">
           {TABS.map(t => (
             <button key={t.id} type="button" onClick={() => { setSel([]); setTab(t.id); setSheet('tools'); }} className={cx('flex flex-col items-center gap-1 py-2 text-[10px] font-semibold leading-tight', sheet === 'tools' && tab === t.id ? 'text-[#0A208C]' : 'text-[#4B4A45]')}>
-              <t.icon size={19} strokeWidth={1.8} /><span className="max-w-[54px] truncate">{t.id === 'templates' ? 'Designs' : t.id === 'background' ? 'Fill' : t.label}</span>
+              <t.icon size={19} strokeWidth={1.8} /><span className="max-w-[48px] truncate">{t.id === 'templates' ? 'Designs' : t.id === 'background' ? 'Fill' : t.id === 'starter' ? 'Start' : t.label}</span>
             </button>
           ))}
         </div>}

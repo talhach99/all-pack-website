@@ -102,8 +102,8 @@ async function pouch(front: StudioSide, back: StudioSide | undefined, design: De
   const bulge = (u: number, v: number) => d * Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.7) * (1 - Math.pow(v, 2.2)) * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, v * 1.6 + 0.2)));
   const fm = await faceMaterial(front, design, base, aniso), bm = back ? await faceMaterial(back, design, base, aniso) : plain(base);
   fm.side = THREE.DoubleSide; bm.side = THREE.DoubleSide;
-  const f = new THREE.Mesh(bulged(w, h, bulge), fm); f.position.y = h / 2; f.castShadow = true;
-  const b = new THREE.Mesh(bulged(w, h, bulge), bm); b.rotation.y = Math.PI; b.position.y = h / 2; b.castShadow = true;
+  const f = tag(new THREE.Mesh(bulged(w, h, bulge), fm), [front.name]); f.position.y = h / 2; f.castShadow = true;
+  const b = tag(new THREE.Mesh(bulged(w, h, bulge), bm), [back?.name]); b.rotation.y = Math.PI; b.position.y = h / 2; b.castShadow = true;
   g.add(f, b, ovalBase(w * 0.98, d * 0.9, plain(base)));
   const seal = new THREE.MeshStandardMaterial({ color: base.color, roughness: Math.min(1, base.rough + 0.05) });
   const top = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.07, 0.03), seal); top.position.y = h - h * 0.035; g.add(top);
@@ -118,9 +118,9 @@ async function tote(front: StudioSide, back: StudioSide | undefined, design: Des
   const fm = await faceMaterial(front, design, base, aniso), bm = back ? await faceMaterial(back, design, base, aniso) : plain(base);
   fm.side = THREE.DoubleSide; bm.side = THREE.DoubleSide;
   const shell = plain(base); shell.side = THREE.DoubleSide;
-  const mk = (m: THREE.Material, ry: number) => { const p = new THREE.Mesh(bulged(w * 1.06, bh, bulge), shell); p.rotation.y = ry; p.position.y = bh / 2; p.castShadow = true; g.add(p);
-    const art = new THREE.Mesh(bulged(w, h, (u, v) => bulge(0.03 + u * 0.94, 0.08 + v * 0.8) + 0.004), m); art.rotation.y = ry; art.position.y = bh * 0.08 + h / 2; g.add(art); };
-  mk(fm, 0); mk(bm, Math.PI);
+  const mk = (m: THREE.Material, ry: number, nm?: string) => { const p = new THREE.Mesh(bulged(w * 1.06, bh, bulge), shell); p.rotation.y = ry; p.position.y = bh / 2; p.castShadow = true; g.add(p);
+    const art = tag(new THREE.Mesh(bulged(w, h, (u, v) => bulge(0.03 + u * 0.94, 0.08 + v * 0.8) + 0.004), m), [nm]); art.rotation.y = ry; art.position.y = bh * 0.08 + h / 2; g.add(art); };
+  mk(fm, 0, front.name); mk(bm, Math.PI, back?.name);
   g.add(ovalBase(w * 1.04, d * 0.8, shell));
   const strap = new THREE.MeshStandardMaterial({ color: base.color, roughness: 0.98 });
   for (const z of [d * 0.5, -d * 0.5]) {
@@ -142,11 +142,17 @@ async function plainSkin(w: number, h: number, base: { color: string; rough: num
 }
 
 /** Realistic 3D mockup: drag to turn, scroll or pinch to zoom, open the lid, download a picture. */
-export function Mockup3D({ product, sides, design, material, height = 460 }: { product: StudioProduct; sides: StudioSide[]; design: Design; material: string; height?: number }) {
+/** Which printed side each material slot of a mesh shows (for click-to-edit). */
+const tag = <O extends THREE.Object3D>(o: O, names: (string | undefined)[]) => { o.userData.sides = names; return o; };
+
+export function Mockup3D({ product, sides, design, material, height = 460, onPick }: { product: StudioProduct; sides: StudioSide[]; design: Design; material: string; height?: number; onPick?: (side: string) => void }) {
   const host = useRef<HTMLDivElement>(null);
+  const pickRef = useRef(onPick); pickRef.current = onPick;
+  const [hover, setHover] = useState<{ name: string; x: number; y: number } | null>(null);
   const api = useRef<{ snap: () => string; toggleLid: () => void; spin: (on: boolean) => void } | null>(null);
   const [ready, setReady] = useState(false), [open, setOpen] = useState(false), [spin, setSpin] = useState(true);
   const hasLid = product.style === 'mailer' || product.style === 'tray';
+  const insideName = sides.find(x => /inside/i.test(x.name))?.name;
 
   useEffect(() => {
     const el = host.current; if (!el) return;
@@ -175,7 +181,7 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
     const root = new THREE.Group(); scene.add(root);
-    let lid: THREE.Group | null = null, lidTarget = 0;
+    let lid: THREE.Group | null = null, lidTarget = 0, zoomGoal = 0;
     const base = stock(material), aniso = renderer.capabilities.getMaxAnisotropy();
     MATERIAL = material;
     const face = (f: StudioFace) => sides.find(s => s.face === f);
@@ -201,7 +207,7 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
           jar.add(mesh(new THREE.CylinderGeometry(r, r, h * 1.7, 64), glass));
           const cap = mesh(new THREE.CylinderGeometry(r * 1.02, r * 1.02, h * 0.35, 64), new THREE.MeshStandardMaterial({ color: '#1F2937', roughness: 0.4, metalness: 0.3 })); cap.position.y = h * 1.7 / 2 + h * 0.17; jar.add(cap);
           const lm = await faceMaterial(front, design, base, aniso); lm.side = THREE.FrontSide;
-          const label = mesh(new THREE.CylinderGeometry(r * 1.005, r * 1.005, h, 64, 1, true, -(w / r) / 2, w / r), lm); jar.add(label);
+          const label = tag(mesh(new THREE.CylinderGeometry(r * 1.005, r * 1.005, h, 64, 1, true, -(w / r) / 2, w / r), lm), [front.name]); jar.add(label);
           jar.position.y = h * 1.7 / 2; jar.rotation.y = Math.PI / 4; root.add(jar); // label faces the camera
         } else if (/pouch/i.test(product.id + product.name)) {
           root.add(await pouch(front, back, design, base, aniso, w, h));
@@ -212,10 +218,10 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
           const mats = [plain(base), plain(base), plain(base), plain(base), await faceMaterial(front, design, base, aniso), back ? await faceMaterial(back, design, base, aniso) : plain(base)];
           // Front stands upright facing the viewer; the back leans behind it to the right, turned to show its print.
           const lean = Math.min(0.12, 0.6 / Math.max(h, 1));
-          const card = mesh(new THREE.BoxGeometry(w, h, thick), mats);
+          const card = tag(mesh(new THREE.BoxGeometry(w, h, thick), mats), [undefined, undefined, undefined, undefined, front.name, back?.name]);
           card.rotation.set(-lean, -0.18, 0); card.position.set(-w * 0.18, h / 2 * Math.cos(lean), w * 0.12);
           if (back) {
-            const card2 = mesh(new THREE.BoxGeometry(w, h, thick), [...mats.slice(0, 4), mats[5], mats[4]]);
+            const card2 = tag(mesh(new THREE.BoxGeometry(w, h, thick), [...mats.slice(0, 4), mats[5], mats[4]]), [undefined, undefined, undefined, undefined, back.name, front.name]);
             card2.rotation.set(-lean, 0.42, 0); card2.position.set(w * 0.42, h / 2 * Math.cos(lean), -w * 0.35); root.add(card2);
           }
           root.add(card);
@@ -229,7 +235,7 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
         const wall = async (f: StudioFace, w: number, pos: THREE.Vector3, ry: number) => {
           const edge = corr ? flute(w, base.color) : inner, side = corr ? flute(Hh, base.color) : inner;
           const mats = [side, side, edge, edge, await faceMaterial(face(f), design, base, aniso, { w, h: Hh }), wallIn];
-          const m = mesh(new THREE.BoxGeometry(w, Hh, T), mats); m.position.copy(pos); m.rotation.y = ry; tray.add(m);
+          const m = tag(mesh(new THREE.BoxGeometry(w, Hh, T), mats), [, , , , face(f)?.name]); m.position.copy(pos); m.rotation.y = ry; tray.add(m);
         };
         await wall('front', L, new THREE.Vector3(0, Hh / 2, D / 2 - T / 2), 0);
         await wall('back', L, new THREE.Vector3(0, Hh / 2, -D / 2 + T / 2), Math.PI);
@@ -240,20 +246,20 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
         lid = new THREE.Group(); lid.position.set(0, Hh, -D / 2);
         const top = await faceMaterial(face('top'), design, base, aniso, { w: L, h: D }), inside = await faceMaterial(named(/inside/i), design, base, aniso, { w: L, h: D });
         const le = corr ? flute(D, base.color) : inner, fe = corr ? flute(L, base.color) : inner;
-        const lp = mesh(new RoundedBoxGeometry(L + 0.02, T, D + 0.02, 2, T * 0.45), [le, le, top, inside, fe, fe]);
+        const lp = tag(mesh(new RoundedBoxGeometry(L + 0.02, T, D + 0.02, 2, T * 0.45), [le, le, top, inside, fe, fe]), [, , face('top')?.name, named(/inside/i)?.name]);
         // BoxGeometry face order: +x, -x, +y (top), -y (bottom), +z, -z. Top art on +y; rotate so the art reads from the front.
         lp.position.set(0, T / 2, D / 2); lid.add(lp);
-        const flap = mesh(new THREE.BoxGeometry(L - 0.1, Hh * 0.92, T), await plainSkin(L, Hh, base, aniso)); flap.position.set(0, -Hh * 0.46 + T, D); lid.add(flap);
+        const flap = mesh(new THREE.BoxGeometry(L - 0.1, Hh * 0.92, T), await plainSkin(L, Hh, base, aniso)); flap.position.set(0, -Hh * 0.46 + T, D - 2.2 * T); lid.add(flap); // tucks inside the front wall
         root.add(lid);
       } else if (st === 'rigid') {
         const { L, H: Hh, D } = dims, baseH = Hh * 2.2;
         root.add(at(mesh(new RoundedBoxGeometry(L - 0.08, baseH, D - 0.08, 3, 0.04), plain({ color: '#F3F1EC', rough: 0.7 })), 0, baseH / 2, 0));
         const mats = [await faceMaterial(face('right'), design, base, aniso, { w: D, h: Hh }), await faceMaterial(face('left'), design, base, aniso, { w: D, h: Hh }), await faceMaterial(face('top'), design, base, aniso, { w: L, h: D }), inner, await faceMaterial(face('front'), design, base, aniso, { w: L, h: Hh }), await faceMaterial(face('back'), design, base, aniso, { w: L, h: Hh })];
-        root.add(at(mesh(new RoundedBoxGeometry(L, Hh, D, 3, 0.05), mats), 0, baseH - Hh / 2 + 0.05, 0));
+        root.add(tag(at(mesh(new RoundedBoxGeometry(L, Hh, D, 3, 0.05), mats), 0, baseH - Hh / 2 + 0.05, 0), [face('right')?.name, face('left')?.name, face('top')?.name, undefined, face('front')?.name, face('back')?.name]));
       } else {
         const { L, H: Hh, D } = dims;
         const mats = [await faceMaterial(face('right'), design, base, aniso, { w: D, h: Hh }), await faceMaterial(face('left'), design, base, aniso, { w: D, h: Hh }), await faceMaterial(face('top'), design, base, aniso, { w: L, h: D }), plain(base), await faceMaterial(face('front'), design, base, aniso, { w: L, h: Hh }), await faceMaterial(face('back'), design, base, aniso, { w: L, h: Hh })];
-        const b = mesh(st === 'bag' ? new THREE.BoxGeometry(L, Hh, D) : new RoundedBoxGeometry(L, Hh, D, 3, Math.min(0.06, Math.min(L, Hh, D) * 0.02)), mats); b.position.y = Hh / 2; root.add(b);
+        const b = mesh(st === 'bag' ? new THREE.BoxGeometry(L, Hh, D) : new RoundedBoxGeometry(L, Hh, D, 3, Math.min(0.06, Math.min(L, Hh, D) * 0.02)), mats); b.position.y = Hh / 2; tag(b, [face('right')?.name, face('left')?.name, face('top')?.name, undefined, face('front')?.name, face('back')?.name]); root.add(b);
         if (st === 'bag') { // rope handles
           const rope = new THREE.MeshStandardMaterial({ color: '#1F2937', roughness: 0.8 });
           for (const z of [D / 2 - 0.05, -D / 2 + 0.05]) {
@@ -287,18 +293,39 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
     const tick = () => {
       raf = requestAnimationFrame(tick);
       if (lid) { lid.rotation.x += (lidTarget - lid.rotation.x) * 0.12; }
+      if (zoomGoal) { const v = camera.position.clone().sub(controls.target), d = v.length(), nd = d + (zoomGoal - d) * 0.1; v.setLength(nd); camera.position.copy(controls.target).add(v); if (Math.abs(nd - zoomGoal) < 0.01) zoomGoal = 0; }
       controls.update(); renderer.render(scene, camera);
     };
     tick();
+    // Click a printed side to edit it; hover shows its name.
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    const hit = (e: PointerEvent): string | null => {
+      const r = renderer.domElement.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      for (const it of ray.intersectObjects(root.children, true)) {
+        let o: THREE.Object3D | null = it.object; while (o && !o.userData.sides) o = o.parent;
+        if (!o) return null;
+        const list = o.userData.sides as (string | undefined)[], nm = list.length === 1 ? list[0] : list[it.face?.materialIndex ?? -1];
+        return nm ?? null;
+      }
+      return null;
+    };
+    let down: { x: number; y: number } | null = null;
+    const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; };
+    const onUp = (e: PointerEvent) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6 && pickRef.current) { const n = hit(e); if (n) pickRef.current(n); } down = null; };
+    const onMove = (e: PointerEvent) => { if (!pickRef.current || e.buttons) { setHover(null); return; } const n = hit(e), r = el.getBoundingClientRect(); renderer.domElement.style.cursor = n ? 'pointer' : 'grab'; setHover(n ? { name: n, x: e.clientX - r.left, y: e.clientY - r.top } : null); };
+    const onLeave = () => setHover(null);
+    renderer.domElement.addEventListener('pointerdown', onDown); renderer.domElement.addEventListener('pointerup', onUp); renderer.domElement.addEventListener('pointermove', onMove); renderer.domElement.addEventListener('pointerleave', onLeave);
     const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); });
     ro.observe(el);
     api.current = {
       snap: () => { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
-      toggleLid: () => { lidTarget = lidTarget ? 0 : -Math.PI * 0.62; },
+      toggleLid: () => { const opening = !lidTarget; lidTarget = opening ? -Math.PI * 0.62 : 0; zoomGoal = Math.min(controls.maxDistance, camera.position.distanceTo(controls.target) * (opening ? 1.4 : 1 / 1.4)); },
       spin: on => { controls.autoRotate = on; },
     };
     return () => {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
+      renderer.domElement.removeEventListener('pointerdown', onDown); renderer.domElement.removeEventListener('pointerup', onUp); renderer.domElement.removeEventListener('pointermove', onMove); renderer.domElement.removeEventListener('pointerleave', onLeave);
       scene.traverse(o => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : []; mats.forEach(x => { Object.values(x).forEach(v => { if (v instanceof THREE.Texture) v.dispose(); }); x.dispose(); }); });
       pmrem.dispose(); renderer.dispose(); renderer.domElement.remove();
     };
@@ -308,6 +335,9 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
   return (
     <div className="relative w-full" style={{ height }}>
       <div ref={host} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
+      {hover && <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[130%] whitespace-nowrap rounded-full bg-[#0A1433] px-3 py-1.5 text-[12px] font-semibold text-white shadow-lg" style={{ left: hover.x, top: hover.y }}>{hover.name} · click to design</div>}
+      {ready && onPick && <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#E6E8EF] bg-white/95 px-3.5 py-1.5 text-[12.5px] font-semibold text-[#3A3934] shadow-sm backdrop-blur">Click any side to design it · drag to turn</div>}
+      {open && onPick && insideName && !design[insideName]?.layers?.length && <button type="button" onClick={() => onPick(insideName)} className="absolute right-3 top-3 rounded-xl border border-[#E6E8EF] bg-white px-3.5 py-2.5 text-left text-[12.5px] shadow-md hover:border-[#0A1433]"><span className="block font-bold">Print the inside too?</span><span className="text-[#6B7280]">Add a message or pattern inside the lid →</span></button>}
       {!ready && <div className="absolute inset-0 grid place-items-center"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-[#6B7280]"><Loader2 size={17} className="animate-spin" />Building your 3D mockup…</span></div>}
       <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-[#E6E8EF] bg-white/95 p-1 shadow-sm backdrop-blur">
         {hasLid && <button type="button" onClick={() => { api.current?.toggleLid(); setOpen(o => !o); }} className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[12.5px] font-semibold hover:bg-[#F1F3F9] sm:px-3">{open ? <Package size={16} /> : <PackageOpen size={16} />}{open ? 'Close lid' : 'Open lid'}</button>}

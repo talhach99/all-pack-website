@@ -1,5 +1,6 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
+import { planText, planShort } from './Start';
 import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Loader2, FileText, ShoppingBag, MessageCircle, Send, Link2, Copy } from 'lucide-react';
@@ -207,7 +208,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
   const t0 = useRef(Date.now());
   const [intent, setIntent] = useState<(typeof INTENTS)[number]['id']>('quote');
   const [f, setF] = useState({ name: '', company: '', email: '', whatsapp: '', notes: '', website: '' });
-  const [help, setHelp] = useState(false);
+  const [help, setHelp] = useState(opts.later === 'designers' && opts.start === 'later');
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState<{ text: string; field?: string } | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF(x => ({ ...x, [k]: e.target.value }));
@@ -238,7 +239,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
       const finishes = [...new Set(Object.values(design).flatMap(sd => sd.layers.flatMap(l => (l.finish && !l.hidden ? [l.finish] : []))))];
       const r = await fetch('/api/studio/send', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...f, intent, designHelp: help, qty: opts.qty, product: product.name, size: sizeText(opts, product), material: opts.material, method: opts.method, finishes, proofs, files: [...used].filter(u => u.startsWith('/media/')), design: payload(product, sides, design, opts), elapsed: Date.now() - t0.current }),
+        body: JSON.stringify({ ...f, notes: [planText(opts), f.notes].filter(Boolean).join('\n\n'), intent, designHelp: help, qty: opts.qty, product: product.name, size: sizeText(opts, product), material: opts.material, method: opts.method, finishes, proofs, files: [...used].filter(u => u.startsWith('/media/')), design: payload(product, sides, design, opts), elapsed: Date.now() - t0.current }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErr({ text: j.error || 'Something went wrong. Please try again.', field: j.field }); setBusy(''); return; }
@@ -310,7 +311,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
                 <div className="mt-4 grid grid-cols-3 gap-2">
                   {designed.map(s => { const d = sideDims(s); return <div key={s.name} className="text-center"><div className="grid aspect-square place-items-center rounded-lg bg-[#F6F7FB] p-1.5"><SideView w={d.w} h={d.h} sd={design[s.name]} stock={opts.material} className="max-h-full max-w-full shadow-sm" /></div><div className="mt-1 truncate text-[11px] font-semibold text-[#6B7280]">{s.name}</div></div>; })}
                 </div>
-              ) : <p className="mt-4 rounded-xl bg-[#FFFBEB] p-3 text-[12.5px] font-semibold text-[#92400E]">No design yet — that’s fine. Tick “help with my design” and describe what you need.</p>}
+              ) : planShort(opts) ? <p className="mt-4 rounded-xl bg-[#F3FBF5] p-3 text-[12.5px] font-semibold text-[#1E6B3E]">{planShort(opts)}</p> : <p className="mt-4 rounded-xl bg-[#FFFBEB] p-3 text-[12.5px] font-semibold text-[#92400E]">No design yet — that’s fine. Tick “help with my design” and describe what you need.</p>}
             </div>
             <div className="rounded-3xl border border-[#E6E8EF] bg-white p-5">
               <Label>What happens next</Label>

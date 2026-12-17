@@ -145,6 +145,8 @@ export type CanvasProps = {
 };
 
 /** The editable panel: click to select (Shift for more), drag to move, corners to resize, top knob to rotate, drag on empty space to select an area. */
+const dim = (v: number) => `${+v.toFixed(2)} in · ${+(v * 2.54).toFixed(1)} cm`;
+
 export function Canvas({ depth, stock, garment, onUploadClick, onDropFiles, emptyHint, w, h, sd, sel, zoom, setZoom, guides, grid, rulers, editing, onSelect, onChange, onCommit, onEdit, onEditText, onEditDone, onContext }: CanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null), boxRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -358,6 +360,14 @@ export function Canvas({ depth, stock, garment, onUploadClick, onDropFiles, empt
             {ticks(w).map(v => <g key={`rx${v}`}><line x1={v * U} y1={-m * 0.5} x2={v * U} y2={-m * (Number.isInteger(v) ? 0.75 : 0.62)} stroke="#9CA3AF" strokeWidth={px} />{Number.isInteger(v) && <text x={v * U + 3 * px} y={-m * 0.66}>{v}</text>}</g>)}
             {ticks(h).map(v => <g key={`ry${v}`}><line x1={-m * 0.5} y1={v * U} x2={-m * (Number.isInteger(v) ? 0.75 : 0.62)} y2={v * U} stroke="#9CA3AF" strokeWidth={px} />{Number.isInteger(v) && <text x={-m * 0.95} y={v * U + 10 * px}>{v}</text>}</g>)}
             <text x={w * U} y={-m * 0.66} textAnchor="end" fill="#9CA3AF">in</text>
+          </g>}
+          {!rulers && !garment && <g pointerEvents="none" fill="#8A8578" stroke="#B9B2A3" fontSize={11 * px} fontFamily="ui-sans-serif, system-ui" fontWeight={600}>
+            {/* Real size on the edges (inches and cm), like a dieline */}
+            <line x1={0} y1={-m * 0.42} x2={w * U} y2={-m * 0.42} strokeWidth={px} /><line x1={0} y1={-m * 0.55} x2={0} y2={-m * 0.29} strokeWidth={px} /><line x1={w * U} y1={-m * 0.55} x2={w * U} y2={-m * 0.29} strokeWidth={px} />
+            <rect x={w * U / 2 - 62 * px} y={-m * 0.42 - 8 * px} width={124 * px} height={16 * px} fill="#fff" stroke="none" />
+            <text x={w * U / 2} y={-m * 0.42 + 4 * px} textAnchor="middle" stroke="none">{dim(w)}</text>
+            <line x1={-m * 0.42} y1={0} x2={-m * 0.42} y2={h * U} strokeWidth={px} /><line x1={-m * 0.55} y1={0} x2={-m * 0.29} y2={0} strokeWidth={px} /><line x1={-m * 0.55} y1={h * U} x2={-m * 0.29} y2={h * U} strokeWidth={px} />
+            <g transform={`translate(${-m * 0.42} ${h * U / 2}) rotate(-90)`}><rect x={-62 * px} y={-8 * px} width={124 * px} height={16 * px} fill="#fff" stroke="none" /><text y={4 * px} textAnchor="middle" stroke="none">{dim(h)}</text></g>
           </g>}
           {snaps.v.map(v => <line key={`sv${v}`} x1={v * U} y1={-m * 0.3} x2={v * U} y2={h * U + m * 0.3} stroke="#DB2777" strokeWidth={px} pointerEvents="none" />)}
           {snaps.h.map(v => <line key={`sh${v}`} x1={-m * 0.3} y1={v * U} x2={w * U + m * 0.3} y2={v * U} stroke="#DB2777" strokeWidth={px} pointerEvents="none" />)}

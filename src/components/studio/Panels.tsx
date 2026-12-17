@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   UploadCloud, Smartphone, Loader2, Type, Square, Circle, Triangle, Star, Minus, RectangleHorizontal, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown,
-  LayoutTemplate, Shapes, PaintBucket, Layers, Search, QrCode, Group, Package,
+  LayoutTemplate, Shapes, PaintBucket, Layers, Search, QrCode, Group, Package, Wand2,
 } from 'lucide-react';
 import type { StudioProduct, StudioSide } from '@/data/studio';
 import { fitText, uid, isPrinted, stockOf, sideDims, type Layer, type SideDesign, type ShapeKind, type TextProps, type Pattern, type Design } from './engine';
@@ -31,6 +31,7 @@ export type EditorApi = {
 export const TABS = [
   { id: 'product', label: 'Product', icon: Package },
   { id: 'layers', label: 'Layers', icon: Layers },
+  { id: 'starter', label: 'Quick start', icon: Wand2 },
   { id: 'upload', label: 'Uploads', icon: UploadCloud },
   { id: 'text', label: 'Text', icon: Type },
   { id: 'graphics', label: 'Clipart', icon: Shapes },
@@ -91,6 +92,86 @@ function UploadPanel({ api }: { api: EditorApi }) {
       )}
       <p className="rounded-xl bg-[#F6F7FB] p-3.5 text-[12.5px] leading-[1.55] text-[#4B5563]">After adding a picture, select it and use <b>Remove background</b> in the toolbar above your design to cut out your logo or photo, and <b>Crop</b> to trim it.</p>
       <p className="rounded-xl bg-[#F6F7FB] p-3.5 text-[12.5px] leading-[1.55] text-[#4B5563]">{api.copy['studio.upload.noArt']}</p>
+    </div>
+  );
+}
+
+/* ---------------- Quick start: brand + what to show + style → three starter designs ---------------- */
+const STYLES: [string, string[]][] = [
+  ['Minimal', ['gallery', 'clinical', 'minimal', 'pill', 'swiss', 'monogram', 'skincare', 'corporate']],
+  ['Luxury', ['frame', 'burgundy', 'jewel', 'midnight', 'navy', 'luxury', 'spine', 'charcoal', 'brass']],
+  ['Festive', ['eid', 'festive', 'ramadan', 'arch', 'plum', 'sweets', 'wedding', 'seal']],
+  ['Natural', ['forest', 'organic', 'kraft', 'teal', 'honey', 'eco', 'tea', 'candle', 'sand', 'leaf']],
+  ['Bold', ['tech', 'stripes', 'signal', 'cobalt', 'slate', 'orange', 'pizza', 'fashion', 'launch', 'varsity', 'snack']],
+  ['Playful', ['kids', 'pet', 'bakery', 'fastfood', 'thanks-script', 'script', 'event']],
+];
+const SHOW: [keyof Brand, string][] = [['tagline', 'Tagline'], ['website', 'Website'], ['phone', 'Phone'], ['email', 'Email'], ['address', 'Address']];
+const isLight = (c: string) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 200; };
+/** Swaps a template's main and accent colours for the brand's (most used strong colour → main, next → accent). */
+function recolour(d: Design, c1: string, c2: string): Design {
+  const strong = (c: string) => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, bl = n & 255; return Math.max(r, g, bl) - Math.min(r, g, bl) > 28 && !isLight(c); };
+  const count = new Map<string, number>(), bump = (c?: string) => { if (c && /^#[0-9a-f]{6}$/i.test(c) && strong(c)) count.set(c.toUpperCase(), (count.get(c.toUpperCase()) ?? 0) + 1); };
+  for (const sd of Object.values(d)) { bump(sd.bg); bump(sd.bg); for (const l of sd.layers) { if (l.kind === 'text') bump(l.text.color); if (l.kind === 'shape') bump(l.shape.fill); if (l.kind === 'path') bump(l.path.color); } }
+  const [a, b] = [...count.entries()].sort((x, y) => y[1] - x[1]).map(x => x[0]);
+  const map = (c?: string) => (c && a && c.toUpperCase() === a ? c1 : c && b && c.toUpperCase() === b ? c2 : c);
+  return Object.fromEntries(Object.entries(d).map(([k, sd]) => [k, { ...sd, bg: map(sd.bg) ?? sd.bg, layers: sd.layers.map(l => l.kind === 'text' ? { ...l, text: { ...l.text, color: map(l.text.color)! } } : l.kind === 'shape' ? { ...l, shape: { ...l.shape, fill: map(l.shape.fill)!, stroke: map(l.shape.stroke)! } } : l.kind === 'path' ? { ...l, path: { ...l.path, color: map(l.path.color)! } } : l) }]));
+}
+/** Drops text that only held a field the customer chose not to show. */
+const tidy = (d: Design, hide: string[]): Design => Object.fromEntries(Object.entries(d).map(([k, sd]) => [k, { ...sd, layers: sd.layers.filter(l => !(l.kind === 'text' && (!l.text.text.trim() || hide.some(h => h && l.text.text.trim() === h)))) }]));
+
+function StarterPanel({ api }: { api: EditorApi }) {
+  const all = useMemo(() => templatesFor(api.product), [api.product]);
+  const b = api.brand, logo = api.uploads[0];
+  const [style, setStyle] = useState('Luxury'), [hide, setHide] = useState<string[]>(['phone', 'email', 'address']), [mine, setMine] = useState(false), [page, setPage] = useState(0);
+  const set = (k: keyof Brand) => (e: React.ChangeEvent<HTMLInputElement>) => api.setBrand({ ...b, [k]: e.target.value });
+  const matches = useMemo(() => { const keys = STYLES.find(s => s[0] === style)?.[1] ?? [], m = all.filter(t => keys.some(k => (t.id + ' ' + t.name).toLowerCase().includes(k))); return m.length >= 3 ? m : [...m, ...all.filter(t => !m.includes(t))]; }, [all, style]);
+  const picks = matches.length ? [0, 1, 2].map(i => matches[(page * 3 + i) % matches.length]).filter((t, i, a) => a.indexOf(t) === i) : [];
+  const brand: Brand = { ...b, ...Object.fromEntries(hide.map(h => [h, ''])), logo: b.logo ?? (logo ? { url: logo.url, name: logo.name, origW: logo.origW, origH: logo.origH } : undefined) };
+  const build = (t: Template, sides = api.sides) => { let d = tidy(applyTemplate(t, sides, brand), []); if (mine) d = recolour(d, b.c1, b.c2); return d; };
+  const first = api.sides[0], fd = sideDims(first);
+  const inp = 'h-9 w-full rounded-lg border border-[#E3E6EE] px-2.5 text-[13px] outline-none focus:border-[#2B43F0]';
+  const chip = (on: boolean) => cx('rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition', on ? 'border-[#0A1433] bg-[#0A1433] text-white' : 'border-[#E0DDD6] bg-white hover:border-[#B9B2A3]');
+  return (
+    <div className="grid gap-5">
+      <H sub="Tell us about your brand, pick a style and choose one of three starter designs. Everything stays editable.">Quick start</H>
+      <div>
+        <Label>1 · Your brand</Label>
+        <div className="grid gap-2">
+          <input className={inp} placeholder="Brand name" value={b.name} onChange={set('name')} aria-label="Brand name" />
+          <input className={inp} placeholder="Tagline" value={b.tagline} onChange={set('tagline')} aria-label="Tagline" />
+          <input className={inp} placeholder="Website or Instagram" value={b.website} onChange={set('website')} aria-label="Website" />
+          <div className="flex items-center gap-4">
+            <label className="flex items-center gap-2 text-[12.5px] font-semibold"><input type="color" value={b.c1} onChange={set('c1')} className="h-8 w-10 cursor-pointer rounded border border-[#E3E6EE]" />Main</label>
+            <label className="flex items-center gap-2 text-[12.5px] font-semibold"><input type="color" value={b.c2} onChange={set('c2')} className="h-8 w-10 cursor-pointer rounded border border-[#E3E6EE]" />Accent</label>
+          </div>
+          <p className="text-[11.5px] text-[#6B7280]">{logo ? 'Your latest upload is used as the logo.' : <>Have a logo? <button type="button" className="font-semibold text-[#2B43F0]" onClick={() => document.getElementById('studio-file-in')?.click()}>Upload it</button> and it is placed for you.</>}</p>
+        </div>
+      </div>
+      <div>
+        <Label>2 · What to show</Label>
+        <div className="flex flex-wrap gap-1.5">{SHOW.map(([k, t]) => { const on = !hide.includes(k); return <button key={k} type="button" aria-pressed={on} onClick={() => setHide(h => (on ? [...h, k] : h.filter(x => x !== k)))} className={chip(on)}>{on ? '✓ ' : ''}{t}</button>; })}</div>
+      </div>
+      <div>
+        <Label>3 · Style</Label>
+        <div className="flex flex-wrap gap-1.5">{STYLES.map(([n]) => <button key={n} type="button" aria-pressed={style === n} onClick={() => { setStyle(n); setPage(0); }} className={chip(style === n)}>{n}</button>)}</div>
+        <label className="mt-3 flex cursor-pointer items-center gap-2 text-[13px] font-semibold"><input type="checkbox" checked={mine} onChange={e => setMine(e.target.checked)} className="h-4 w-4 accent-[#0A1433]" />Use my brand colours</label>
+      </div>
+      <div>
+        <Label right={matches.length > 3 ? <button type="button" onClick={() => setPage(p => p + 1)} className="normal-case tracking-normal text-[#2B43F0]">Show 3 more</button> : undefined}>Your starter designs</Label>
+        {!picks.length ? <p className="text-[13px] text-[#6B7280]">No starter designs for this product yet. Try Templates or ask our designers.</p> : (
+          <div className="grid gap-3">
+            {picks.map(t => (
+              <button key={t.id} type="button" onClick={() => { api.setDesign(build(t)); api.select([]); }} className="group text-left">
+                <div className="grid aspect-[16/10] place-items-center overflow-hidden rounded-xl border border-[#E6E8EF] bg-[#F6F7FB] p-3 transition group-hover:border-[#0A1433]">
+                  <SideView w={fd.w} h={fd.h} sd={build(t, [first])[first.name]} className="max-h-full max-w-full shadow-[0_2px_8px_rgba(11,26,92,.12)]" />
+                </div>
+                <div className="mt-1.5 flex items-center justify-between text-[12.5px] font-semibold"><span>{t.name}</span><span className="text-[#2B43F0]">Use this design →</span></div>
+              </button>
+            ))}
+          </div>
+        )}
+        <p className="mt-2 text-[12px] text-[#9CA3AF]">Using a design replaces what is on every side. Undo takes you back.</p>
+      </div>
     </div>
   );
 }
@@ -181,6 +262,24 @@ const PACK_TEXT: { label: React.ReactNode; title: string; t: Partial<TextProps>;
   { label: <span className="text-[16px]" style={{ fontFamily: 'Playfair Display' }}>Est. 2024</span>, title: 'Established year', t: { text: 'Est. 2024', font: 'Playfair Display' }, k: 0.06 },
   { label: <span className="text-[11px] font-semibold leading-[1.35]">Store in a cool,<br />dry place</span>, title: 'Storage line', t: { text: 'Store in a cool, dry place', }, k: 0.04 },
 ];
+/** Ready headings (Packhelp-style): two or three lines in matching fonts, added as one group. */
+type Line = { t: Partial<TextProps>; k: number };
+const HEADLINES: { title: string; lines: Line[]; preview: React.ReactNode }[] = [
+  { title: 'Thank you for your order', lines: [{ t: { text: 'THANK YOU', font: 'Cormorant Garamond', bold: true, spacing: 6 }, k: 0.14 }, { t: { text: 'FOR YOUR ORDER', font: 'Montserrat', spacing: 30 }, k: 0.04 }], preview: <span className="leading-tight"><span className="block text-[17px]" style={{ fontFamily: 'Cormorant Garamond', fontWeight: 700, letterSpacing: '.06em' }}>THANK YOU</span><span className="block text-[8px] tracking-[.3em]" style={{ fontFamily: 'Montserrat' }}>FOR YOUR ORDER</span></span> },
+  { title: 'Eid Mubarak', lines: [{ t: { text: 'Eid Mubarak', font: 'Great Vibes' }, k: 0.17 }, { t: { text: 'WITH LOVE AND BEST WISHES', font: 'Montserrat', spacing: 25 }, k: 0.035 }], preview: <span className="leading-tight"><span className="block text-[22px]" style={{ fontFamily: 'Great Vibes' }}>Eid Mubarak</span><span className="block text-[7px] tracking-[.25em]" style={{ fontFamily: 'Montserrat' }}>WITH LOVE AND BEST WISHES</span></span> },
+  { title: 'Fresh baked daily', lines: [{ t: { text: 'FRESH', font: 'Anton', spacing: 4 }, k: 0.18 }, { t: { text: 'BAKED DAILY', font: 'Montserrat', bold: true, spacing: 35 }, k: 0.045 }], preview: <span className="leading-none"><span className="block text-[22px]" style={{ fontFamily: 'Anton' }}>FRESH</span><span className="block text-[8px] font-bold tracking-[.35em]" style={{ fontFamily: 'Montserrat' }}>BAKED DAILY</span></span> },
+  { title: 'Handmade with love', lines: [{ t: { text: 'Handmade', font: 'Dancing Script', bold: true }, k: 0.15 }, { t: { text: 'WITH LOVE', font: 'Montserrat', spacing: 30 }, k: 0.04 }], preview: <span className="leading-tight"><span className="block text-[20px] font-bold" style={{ fontFamily: 'Dancing Script' }}>Handmade</span><span className="block text-[8px] tracking-[.3em]" style={{ fontFamily: 'Montserrat' }}>WITH LOVE</span></span> },
+  { title: 'Brand and established year', lines: [{ t: { text: 'YOUR BRAND', font: 'Cinzel', bold: true, spacing: 12 }, k: 0.1 }, { t: { text: 'EST. 2026', font: 'Montserrat', spacing: 40 }, k: 0.035 }], preview: <span className="leading-tight"><span className="block text-[14px] font-bold tracking-[.12em]" style={{ fontFamily: 'Cinzel' }}>YOUR BRAND</span><span className="block text-[8px] tracking-[.4em]" style={{ fontFamily: 'Montserrat' }}>EST. 2026</span></span> },
+  { title: 'Follow us', lines: [{ t: { text: 'Share your unboxing', font: 'Playfair Display', italic: true }, k: 0.07 }, { t: { text: '@yourbrand', font: 'Montserrat', bold: true }, k: 0.06 }], preview: <span className="leading-tight"><span className="block text-[13px] italic" style={{ fontFamily: 'Playfair Display' }}>Share your unboxing</span><span className="block text-[11px] font-bold" style={{ fontFamily: 'Montserrat' }}>@yourbrand</span></span> },
+  { title: 'Ramadan Kareem', lines: [{ t: { text: 'RAMADAN', font: 'Cinzel', bold: true, spacing: 20 }, k: 0.1 }, { t: { text: 'Kareem', font: 'Great Vibes' }, k: 0.12 }], preview: <span className="leading-tight"><span className="block text-[13px] font-bold tracking-[.2em]" style={{ fontFamily: 'Cinzel' }}>RAMADAN</span><span className="block text-[18px]" style={{ fontFamily: 'Great Vibes' }}>Kareem</span></span> },
+  { title: 'Product and weight', lines: [{ t: { text: 'Product Name', font: 'Playfair Display', bold: true }, k: 0.09 }, { t: { text: 'NET WT. 250 g', font: 'Montserrat', spacing: 20 }, k: 0.04 }], preview: <span className="leading-tight"><span className="block text-[15px] font-bold" style={{ fontFamily: 'Playfair Display' }}>Product Name</span><span className="block text-[8px] tracking-[.2em]" style={{ fontFamily: 'Montserrat' }}>NET WT. 250 g</span></span> },
+];
+const headline = (api: EditorApi, lines: Line[]): Layer[] => {
+  const ls = lines.map(x => textLayer(api, x.t, x.k)), gap = Math.min(api.w, api.h) * 0.025, total = ls.reduce((a, l) => a + l.h, 0) + gap * (ls.length - 1), g = uid();
+  let y = api.h / 2 - total / 2;
+  return ls.map(l => { const out = { ...l, y: y + l.h / 2, group: g }; y += l.h + gap; return out; });
+};
+
 function TextPanel({ api }: { api: EditorApi }) {
   const fontIn = useRef<HTMLInputElement>(null);
   return (
@@ -191,6 +290,12 @@ function TextPanel({ api }: { api: EditorApi }) {
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className="ap-sbtn justify-center" onClick={() => api.add(textLayer(api, { text: 'Subheading', bold: true }, 0.07))}>Subheading</button>
           <button type="button" className="ap-sbtn justify-center" onClick={() => api.add(textLayer(api, { text: 'Small text' }, 0.045))}>Small text</button>
+        </div>
+      </div>
+      <div>
+        <Label>Ready headings</Label>
+        <div className="grid grid-cols-2 gap-2.5">
+          {HEADLINES.map(c => <Tile key={c.title} title={`Add ${c.title}`} onClick={() => api.add(headline(api, c.lines))} className="h-[76px] px-1.5 text-center text-[#0B0D12]">{c.preview}</Tile>)}
         </div>
       </div>
       <div>
@@ -221,6 +326,7 @@ const SHAPES: [ShapeKind, React.ReactNode, string][] = [
   ['rect', <Square key="r" size={22} />, 'Square'], ['rounded', <RectangleHorizontal key="rr" size={22} />, 'Rounded rectangle'], ['circle', <Circle key="c" size={22} />, 'Circle'],
   ['triangle', <Triangle key="t" size={22} />, 'Triangle'], ['star', <Star key="s" size={22} />, 'Star'], ['line', <Minus key="l" size={22} />, 'Line'],
 ];
+const PACK_ICONS: [string, string][] = [['wine', 'Fragile'], ['arrow-big-up', 'This way up'], ['umbrella', 'Keep dry'], ['snowflake', 'Keep frozen'], ['thermometer', 'Keep cool'], ['recycle', 'Recyclable'], ['leaf', 'Eco-friendly'], ['sprout', 'Compostable'], ['utensils', 'Food safe'], ['badge-check', 'Quality checked'], ['hand-heart', 'Handle with care'], ['truck', 'Fast delivery']];
 function GraphicsPanel({ api }: { api: EditorApi }) {
   const [q, setQ] = useState('');
   const [icons, setIcons] = useState<IconData[]>([]);
@@ -239,6 +345,16 @@ function GraphicsPanel({ api }: { api: EditorApi }) {
         <Label>QR code</Label>
         <button type="button" className="ap-sbtn w-full justify-center" onClick={() => setQrOpen(o => !o)} aria-expanded={qrOpen}><QrCode size={16} />Add a QR code</button>
         {qrOpen && <QrForm api={api} onDone={() => setQrOpen(false)} />}
+      </div>
+      <div>
+        <Label>Packaging icons</Label>
+        <div className="grid grid-cols-4 gap-2">
+          {PACK_ICONS.map(([n, label]) => { const ic = icons.find(i => i.n === n); return ic ? (
+            <Tile key={n} title={`Add ${label}`} onClick={() => { const icl = iconLayer(ic, api.w / 2, api.h * 0.42, k * 0.22, color), tl = textLayer(api, { text: label.toUpperCase(), bold: true, spacing: 10, color }, 0.035), g = uid(); api.add([{ ...icl, group: g }, { ...tl, y: icl.y + icl.h / 2 + tl.h * 0.9, group: g }]); }} className="h-[70px] flex-col gap-1 p-1.5 text-[#1F2937]">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">{ic.p.map((d, i) => <path key={i} d={d} />)}</svg>
+              <span className="text-[10px] font-semibold leading-tight">{label}</span>
+            </Tile>) : null; })}
+        </div>
       </div>
       <div>
         <Label>Shapes</Label>
@@ -367,6 +483,7 @@ export function LeftPanel({ tab, api, product }: { tab: TabId; api: EditorApi; p
   if (tab === 'product') return <>{product}</>;
   if (tab === 'upload') return <UploadPanel api={api} />;
   if (tab === 'templates') return <TemplatesPanel api={api} />;
+  if (tab === 'starter') return <StarterPanel api={api} />;
   if (tab === 'text') return <TextPanel api={api} />;
   if (tab === 'graphics') return <GraphicsPanel api={api} />;
   if (tab === 'background') return <BackgroundPanel api={api} />;

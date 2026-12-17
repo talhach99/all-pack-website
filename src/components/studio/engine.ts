@@ -27,7 +27,7 @@ export type Layer = ImageLayer | TextLayer | ShapeLayer | PathLayer;
 export type Pattern = { kind: 'none' | 'dots' | 'stripes' | 'grid' | 'diagonal' | 'chevron' | 'checks' | 'kraft' | 'linen'; color: string; scale: number; opacity: number };
 export type SideDesign = { bg: string; layers: Layer[]; pattern?: Pattern };
 export type Design = Record<string, SideDesign>;
-export type Options = { size: string; material: string; method: string; qty: string; custom?: { l: string; w: string; h: string }; /** apparel: quantity per size */ sizeQty?: Record<string, string> };
+export type Options = { size: string; material: string; method: string; qty: string; custom?: { l: string; w: string; h: string }; /** apparel: quantity per size */ sizeQty?: Record<string, string>; /** how the customer is supplying artwork */ start?: 'online' | 'file' | 'later'; /** chosen 'design later' option */ later?: 'upload' | 'designers' | 'plain' };
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 export const num = (v: string | number, d = 1) => { const n = parseFloat(String(v)); return Number.isFinite(n) && n > 0 ? n : d; };
