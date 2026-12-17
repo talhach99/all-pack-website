@@ -21,7 +21,7 @@ export function FlatView({ product, sides, design, opts, current, onPick }: {
   const dark = (() => { const n = parseInt(base.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 140; })();
   const ink = dark ? '#FFFFFF' : '#0B0D12';
   return (
-    <div className="grid h-full w-full place-items-center overflow-auto px-4 pb-4 pt-14">
+    <div className="grid h-full w-full place-items-center overflow-auto bg-[#F7F7F5] px-4 pb-4 pt-14">
       <svg viewBox={`${-pad} ${-pad} ${vw} ${vh}`} className="h-full max-h-full w-full max-w-full" role="img" aria-label={`${product.name} laid out flat with every side`}>
         {dl.panels.map((p, i) => {
           const s = p.side ? sides.find(x => x.name === p.side) : undefined;

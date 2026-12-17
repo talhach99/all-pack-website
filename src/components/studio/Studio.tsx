@@ -32,7 +32,7 @@ type Font = { name: string; url: string };
 type Draft = { productId: string; designs: Record<string, Design>; opts: Record<string, Options>; uploads: Uploaded[]; session: string; brand?: Brand; fonts?: Font[] };
 const KEY = 'ap-studio-draft-v1';
 const hex = () => Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b => b.toString(16).padStart(2, '0')).join('');
-const defOpts = (p: StudioProduct): Options => ({ size: defaultSizes(p), material: p.materials[0] ?? '', method: p.methods[0] ?? '', qty: '' });
+const defOpts = (p: StudioProduct): Options => ({ size: defaultSizes(p), material: (p.style === 'apparel' ? p.materials.find(m => /^white\b/i.test(m)) : undefined) ?? p.materials[0] ?? '', method: p.methods[0] ?? '', qty: '' });
 
 export type StudioLinks = { whatsapp: string; email: string; logo: string };
 

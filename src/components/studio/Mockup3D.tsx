@@ -160,9 +160,14 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
         } else {
           const thick = Math.max(0.02, Math.min(w, h) * 0.012);
           const mats = [plain(base), plain(base), plain(base), plain(base), await faceMaterial(front, design, base, aniso), back ? await faceMaterial(back, design, base, aniso) : plain(base)];
+          // Front stands upright facing the viewer; the back leans behind it to the right, turned to show its print.
+          const lean = Math.min(0.12, 0.6 / Math.max(h, 1));
           const card = mesh(new THREE.BoxGeometry(w, h, thick), mats);
-          card.rotation.set(-Math.PI / 2, 0, -0.12); card.position.set(-w * 0.12, thick / 2, h * 0.08);
-          if (back) { const card2 = card.clone(); card2.rotation.set(-Math.PI / 2, Math.PI, 0.22); card2.position.set(w * 0.22, thick / 2, -h * 0.25); root.add(card2); }
+          card.rotation.set(-lean, -0.18, 0); card.position.set(-w * 0.18, h / 2 * Math.cos(lean), w * 0.12);
+          if (back) {
+            const card2 = mesh(new THREE.BoxGeometry(w, h, thick), [...mats.slice(0, 4), mats[5], mats[4]]);
+            card2.rotation.set(-lean, 0.42, 0); card2.position.set(w * 0.42, h / 2 * Math.cos(lean), -w * 0.35); root.add(card2);
+          }
           root.add(card);
         }
       } else if (st === 'mailer' || st === 'tray') {
@@ -214,9 +219,17 @@ export function Mockup3D({ product, sides, design, material, height = 460 }: { p
       // Frame the camera on the object.
       const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
       const cs = contactShadow(size.x, size.z); cs.position.x = centre.x; cs.position.z = centre.z; scene.add(cs);
-      const flat = product.style === 'flat' && !/label/i.test(product.name), r = size.length() / 2, dist = r / Math.sin((camera.fov * Math.PI) / 360) * (flat ? 0.82 : 1.0);
-      controls.target.copy(centre); if (flat) camera.position.set(centre.x + dist * 0.25, centre.y + dist * 0.85, centre.z + dist * 0.5); else camera.position.set(centre.x + dist * 0.62, centre.y + dist * 0.55, centre.z + dist * 0.62); camera.near = dist / 50; camera.far = dist * 10; camera.updateProjectionMatrix();
-      controls.minDistance = dist * 0.45; controls.maxDistance = dist * 2.2; controls.maxPolarAngle = Math.PI * 0.49;
+      const r = size.length() / 2, dir = new THREE.Vector3(0.62, 0.5, 0.62).normalize();
+      const corners = [0, 1].flatMap(i => [0, 1].flatMap(j => [0, 1].map(k => new THREE.Vector3(i ? box.max.x : box.min.x, j ? box.max.y : box.min.y, k ? box.max.z : box.min.z))));
+      camera.aspect = Math.max(0.3, el.clientWidth / Math.max(1, el.clientHeight)); camera.updateProjectionMatrix();
+      let dist = r * 0.8;
+      for (let i = 0; i < 80; i++) { // step back until all eight corners sit inside 82% of the view
+        camera.position.copy(centre).addScaledVector(dir, dist); camera.lookAt(centre); camera.updateMatrixWorld();
+        if (corners.every(c => { const p = c.clone().project(camera); return Math.abs(p.x) < 0.82 && Math.abs(p.y) < 0.8; })) break;
+        dist *= 1.06;
+      }
+      controls.target.copy(centre); camera.near = dist / 50; camera.far = dist * 10; camera.updateProjectionMatrix();
+      controls.minDistance = dist * 0.5; controls.maxDistance = dist * 2.2; controls.maxPolarAngle = Math.PI * 0.49;
       sun.shadow.camera.left = -r * 2; sun.shadow.camera.right = r * 2; sun.shadow.camera.top = r * 2; sun.shadow.camera.bottom = -r * 2; sun.position.set(centre.x + r * 2, r * 5, centre.z + r * 3); sun.shadow.camera.updateProjectionMatrix();
       setReady(true);
     })();
