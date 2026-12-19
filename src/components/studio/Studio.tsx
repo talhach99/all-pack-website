@@ -493,7 +493,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   const props = <Properties api={api} product={product} opts={opts} setOpts={setOpts} checks={checks} onFix={fix} textRef={textRef} />;
   const productPanel = <ProductOptions api={api} product={product} opts={opts} setOpts={setOpts} checks={checks} onFix={fix} />;
   const TB = ({ icon: I, label, onClick, active, danger, iconOnly }: { icon: typeof Copy; label: string; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; active?: boolean; danger?: boolean; iconOnly?: boolean }) => (
-    <button type="button" onClick={onClick} title={label} aria-label={label} className={cx('flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg text-[13px] font-semibold transition hover:bg-[#F1EFEA]', iconOnly ? 'w-9 justify-center' : 'px-2.5', active && 'bg-[#EEF1FF] text-[#0A208C]', danger && 'text-[#B42318] hover:!bg-[#FEF2F2]')}><I size={17} strokeWidth={1.9} />{!iconOnly && <span className="hidden md:inline">{label}</span>}</button>
+    <button type="button" onClick={onClick} title={label} aria-label={label} className={cx('flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg text-[13px] font-semibold transition hover:bg-[#F1EFEA]', iconOnly ? 'w-9 justify-center' : 'px-2.5', active && 'bg-[#EEF1FF] text-[#0A208C]', danger && 'text-[#B42318] hover:!bg-[#FEF2F2]')}><I size={17} strokeWidth={1.9} />{!iconOnly && <span className="hidden xl:inline">{label}</span>}</button>
   );
   const [sharing, setSharing] = useState<'' | 'busy' | 'done'>('');
   const share = async () => {
@@ -568,7 +568,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
         <section className="relative flex min-w-0 flex-1 flex-col">
           {mode === 'design' && start !== 'online' ? <StartPanel product={product} sides={sides} design={design} opts={opts} setOpts={setOpts} onArt={artFor} uploading={artBusy} onNext={onNext} onOnline={() => setOpts({ ...opts, start: 'online' })} onProduct={() => { setOpts({ ...opts, start: 'online' }); setTab('product'); setPanelOpen(true); }} />
           : mode === 'design' ? <>
-            <div className="flex items-center gap-1 px-3 pt-3 sm:px-5">
+            <div className="flex items-center gap-2 px-3 pt-2 sm:px-5">
               <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
                 {sides.map(s => (
                   <button key={s.name} type="button" onClick={() => { setSide(s.name); setSel([]); setEditing(null); setLayout('side'); }}
@@ -577,10 +577,21 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                   </button>
                 ))}
               </div>
+              {layout === 'side' ? <div className="flex shrink-0 items-center gap-0.5">
+                <TB icon={UploadCloud} label="Upload" onClick={() => fileIn.current?.click()} />
+                <TB icon={Type} label="Text" onClick={() => api.add(textLayerFor())} />
+                <TB icon={LayoutTemplate} label="Template" onClick={() => { setSel([]); setTab('templates'); setPanelOpen(true); if (window.innerWidth < 1024) setSheet('tools'); }} />
+                <select value={start} onChange={e => { setOpts({ ...opts, start: e.target.value as 'online' | 'file' | 'later' }); setSel([]); }} aria-label="How do you want to add your design?" className="ml-1 h-8 shrink-0 rounded-lg border border-[#E7E2D8] bg-white px-2 text-[12.5px] font-semibold xl:hidden">
+                  <option value="online">Design online</option><option value="file">Upload my file</option><option value="later">Design later</option>
+                </select>
+              </div> : <span className="hidden whitespace-nowrap text-[12.5px] font-medium text-[#8A8578] xl:block">{boxy || product.style === 'bag' ? 'Some sides show turned: that is how they sit on the printed sheet.' : 'Every side of your product. Click one to edit it.'}</span>}
             </div>
-            {/* Context toolbar (only when something is selected), like Printful: short labelled tools, then icon-only actions on the right */}
-            <div className="relative mx-3 mt-2 sm:mx-5">
-              <div className={cx('flex h-12 items-center gap-0.5 overflow-x-auto rounded-xl border border-[#E7E2D8] bg-white px-1.5 shadow-[0_1px_2px_rgba(0,0,0,.04)] transition [scrollbar-width:none]', selected.length && layout === 'side' ? 'opacity-100' : 'pointer-events-none opacity-0')} aria-hidden={!selected.length || layout !== 'side'}>
+            {/* The design area: a white card with the product, tools on the right and the zoom bar underneath */}
+            <div className="relative mx-3 mt-2 flex min-h-[320px] flex-1 flex-col overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white sm:mx-5">
+              <div className="relative min-h-0 flex-1">
+                {/* Floating edit bar inside the design area, only when something is selected (owner, 19 Dec 2026: no extra rows above the design) */}
+                {selected.length > 0 && layout === 'side' && <div className="absolute left-1/2 top-2 z-20 w-max max-w-[calc(100%-16px)] -translate-x-1/2"><div className="relative">
+              <div className="flex h-11 items-center gap-0.5 overflow-x-auto rounded-xl border border-[#E7E2D8] bg-white/95 px-1.5 shadow-[0_8px_24px_-12px_rgba(11,13,18,.3)] backdrop-blur [scrollbar-width:none]">
                 {one?.kind === 'text' && <>
                   <TB icon={Pencil} label="Edit text" onClick={() => editText(one.id)} />
                   <TB icon={Palette} label="Colour" onClick={() => goto('sp-colour')} />
@@ -593,26 +604,13 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                 {one && <TB icon={RotateCw} label="Rotate" onClick={() => goto('sp-position')} />}
                 {one && product.style !== 'apparel' && <TB icon={Sparkles} label="Finish" onClick={() => goto('sp-finish')} />}
                 {selected.length > 1 && <TB icon={grouped ? Ungroup : Group} label={grouped ? 'Ungroup' : 'Group'} onClick={() => (grouped ? ungroup(ids) : group(ids))} />}
-                <div className="min-w-2 flex-1" />
+                <span className="mx-1 h-6 w-px shrink-0 bg-[#E7E2D8]" />
                 <TB iconOnly icon={BringToFront} label="Bring to front" onClick={() => arrange(ids, 'front')} />
                 <TB iconOnly icon={SendToBack} label="Send to back" onClick={() => arrange(ids, 'back')} />
                 <TB iconOnly icon={Copy} label="Duplicate (Ctrl+D)" onClick={() => duplicate(ids)} />
                 <TB iconOnly icon={selected.every(l => l.locked) ? Unlock : Lock} label={selected.every(l => l.locked) ? 'Unlock' : 'Lock'} onClick={() => updateMany(selected.map(l => ({ ...l, locked: !selected.every(x => x.locked) })))} />
                 <TB iconOnly danger icon={Trash2} label="Delete (Del)" onClick={() => remove(ids)} />
               </div>
-              {(!selected.length || layout !== 'side') && (
-                <div className="absolute inset-0 flex items-center gap-1 overflow-x-auto rounded-xl px-1.5 [scrollbar-width:none]">
-                  <span className="hidden whitespace-nowrap px-2 text-[12.5px] font-medium text-[#8A8578] xl:block">{layout === 'flat' ? (boxy || product.style === 'bag' ? 'Some sides show turned: that is how they sit on the printed sheet.' : 'Every side of your product. Click one to edit it.') : 'Select anything on your design to edit it, or add:'}</span>
-                  {layout === 'side' && <>
-                    <select value={start} onChange={e => { setOpts({ ...opts, start: e.target.value as 'online' | 'file' | 'later' }); setSel([]); }} aria-label="How do you want to add your design?" className="order-last ml-auto h-8 shrink-0 rounded-lg border border-[#E7E2D8] bg-white px-2 text-[12.5px] font-semibold xl:hidden">
-                      <option value="online">Design online</option><option value="file">Upload my file</option><option value="later">Design later</option>
-                    </select>
-                    <TB icon={UploadCloud} label="Upload" onClick={() => fileIn.current?.click()} />
-                    <TB icon={Type} label="Text" onClick={() => api.add(textLayerFor())} />
-                    <TB icon={LayoutTemplate} label="Template" onClick={() => { setSel([]); setTab('templates'); setPanelOpen(true); if (window.innerWidth < 1024) setSheet('tools'); }} />
-                  </>}
-                </div>
-              )}
               {alignAt !== null && selected.length > 0 && <>
                 <button type="button" aria-label="Close" className="fixed inset-0 z-20 cursor-default" onClick={() => setAlignAt(null)} />
                 <div className="absolute top-[54px] z-30 grid w-[236px] gap-1 rounded-xl border border-[#E7E2D8] bg-white p-2 shadow-[0_12px_32px_-12px_rgba(11,13,18,.25)]" style={{ left: Math.max(0, alignAt - 8) }}>
@@ -628,11 +626,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                   </div>}
                 </div>
               </>}
-            </div>
-
-            {/* The design area: a white card with the product, tools on the right and the zoom bar underneath */}
-            <div className="relative mx-3 mt-2 flex min-h-[320px] flex-1 flex-col overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white sm:mx-5">
-              <div className="relative min-h-0 flex-1">
+            </div></div>}
                 {layout === 'flat'
                   ? <FlatView product={product} sides={sides} design={design} opts={opts} current={sideDef.name} onPick={n => { setSide(n); setSel([]); setLayout('side'); }} />
                   : <Canvas depth={boxy} w={w} h={h} sd={sd} sel={sel} zoom={zoom} setZoom={setZoom} guides={guides} grid={grid} rulers={rulers} editing={editing} stock={stock} garment={garment}
@@ -646,10 +640,10 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                     onEdit={editText} onEditText={(id, text) => { const l = curSd().layers.find(x => x.id === id); if (l?.kind === 'text') updateMany([fitText({ ...l, text: { ...l.text, text } })], 'live'); }}
                     onEditDone={() => { setEditing(null); commit(); }} onContext={(x, y) => setMenu({ x, y })} />}
                 <input ref={fileIn} id="studio-file-in" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" multiple hidden onChange={e => { if (e.target.files?.length) onFiles(e.target.files); e.target.value = ''; }} />
-                {!(layout === 'flat' && !boxy && product.style !== 'bag') && <div className="pointer-events-none absolute left-3 top-3 hidden max-w-[38%] truncate rounded-full border border-[#E7E2D8] bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-[#6B6860] backdrop-blur md:block">
+                {!(layout === 'flat' && !boxy && product.style !== 'bag') && !selected.length && <div className="pointer-events-none absolute left-3 top-3 hidden max-w-[38%] truncate rounded-full border border-[#E7E2D8] bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-[#6B6860] backdrop-blur md:block">
                   {layout === 'flat' ? 'Every side laid out flat · click a side to edit it' : `${sideDef.name} · print area ${+w.toFixed(2)} × ${+h.toFixed(2)} in${opts.material ? ` · on ${opts.material.replace(/\s*\(.*\)$/, '').toLowerCase()}` : ''}`}
                 </div>}
-                {layout === 'side' && <div className="absolute right-3 top-3 flex flex-col rounded-xl border border-[#E7E2D8] bg-white p-1 shadow-[0_2px_8px_rgba(0,0,0,.05)]">
+                {layout === 'side' && !selected.length && <div className="absolute right-3 top-3 flex flex-col rounded-xl border border-[#E7E2D8] bg-white p-1 shadow-[0_2px_8px_rgba(0,0,0,.05)]">
                   <IconBtn title="Print area guides (safe area and trim)" active={guides} onClick={() => setGuides(g => !g)}><Scan size={17} /></IconBtn>
                   <IconBtn title="Rulers" active={rulers} onClick={() => setRulers(g => !g)} className="hidden sm:grid"><Ruler size={17} /></IconBtn>
                   <IconBtn title="Grid" active={grid} onClick={() => setGrid(g => !g)}><Grid3x3 size={17} /></IconBtn>
@@ -685,7 +679,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
             </div>
 
 
-            <div className="h-3 shrink-0" />
+            <div className="h-2 shrink-0" />
           </> : threeD ? (
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
               <div className="min-w-0 flex-1 p-3 sm:p-5">

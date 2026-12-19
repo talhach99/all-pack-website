@@ -152,7 +152,7 @@ export function Canvas({ depth, stock, garment, onUploadClick, onDropFiles, empt
   const [drag, setDrag] = useState<Drag | null>(null);
   const [snaps, setSnaps] = useState<{ v: number[]; h: number[] }>({ v: [], h: [] });
   const [fit, setFit] = useState({ cw: 600, ch: 450 });
-  const m = Math.max(w, h) * 0.09 * U; // margin around the panel for handles and rulers
+  const m = Math.max(w, h) * 0.065 * U; // margin around the panel for handles and rulers
   // Apparel: the garment is drawn around the print area, scaled so the print area keeps its real size.
   const gs = garment ? (w * U) / garment.box.w : 0, gx = garment ? -garment.box.x * gs : 0, gy = garment ? -garment.box.y * gs : 0;
   const vb = garment
@@ -168,7 +168,7 @@ export function Canvas({ depth, stock, garment, onUploadClick, onDropFiles, empt
     const ro = new ResizeObserver(() => setFit({ cw: el.clientWidth, ch: el.clientHeight }));
     ro.observe(el); return () => ro.disconnect();
   }, []);
-  const base = Math.min(fit.cw / vb.w, fit.ch / vb.h) * 0.97, scale = base * zoom, px = 1 / scale;
+  const base = Math.min(fit.cw / vb.w, fit.ch / vb.h) * 0.985, scale = base * zoom, px = 1 / scale;
   const dispW = vb.w * scale, dispH = vb.h * scale;
   const tolIn = (7 * px) / U; // snapping distance in inches
 
