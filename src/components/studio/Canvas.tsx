@@ -413,10 +413,10 @@ export function Canvas({ depth, stock, garment, onUploadClick, onDropFiles, empt
       )}
       {!sd.layers.length && onUploadClick && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
-          <div className="pointer-events-auto grid w-[min(300px,80%)] justify-items-center gap-2.5 rounded-2xl border border-[#E6E3DC] bg-white/95 px-4 py-4 text-center sm:gap-3 sm:px-5 sm:py-6 shadow-[0_18px_50px_-20px_rgba(11,13,18,.35)] backdrop-blur">
-            <button type="button" onClick={onUploadClick} className="group grid justify-items-center gap-3 focus-visible:outline-none">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#0B0D12] sm:h-12 sm:w-12 text-white transition group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-[#2B43F0] group-focus-visible:ring-offset-2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg></span>
-              <span className="grid gap-1"><span className="text-[15.5px] font-bold text-[#0B0D12]">Upload your logo or artwork</span><span className="hidden text-[12.5px] leading-snug text-[#6B6860] sm:block">Drag a file here or click to browse. PNG, JPG, SVG or WebP.</span></span>
+          <div className="pointer-events-auto grid w-[min(272px,78%)] justify-items-center gap-2 rounded-2xl border border-[#E6E3DC] bg-white/95 px-3.5 py-3.5 text-center shadow-[0_14px_40px_-20px_rgba(11,13,18,.35)] backdrop-blur sm:gap-2.5 sm:px-4 sm:py-4">
+            <button type="button" onClick={onUploadClick} className="group grid justify-items-center gap-2 focus-visible:outline-none">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0B0D12] text-white sm:h-10 sm:w-10 transition group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-[#2B43F0] group-focus-visible:ring-offset-2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg></span>
+              <span className="grid gap-0.5"><span className="text-[14.5px] font-bold text-[#0B0D12]">Upload your logo</span><span className="hidden text-[12px] leading-snug text-[#6B6860] sm:block">Drag a file here or click. PNG, JPG, SVG, WebP.</span></span>
             </button>
             <div className="hidden w-full items-center gap-2 text-[11px] font-semibold uppercase tracking-[.08em] text-[#A29D92] sm:flex"><span className="h-px flex-1 bg-[#ECE9E2]" />or<span className="h-px flex-1 bg-[#ECE9E2]" /></div>
             {emptyHint}

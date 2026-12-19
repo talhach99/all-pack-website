@@ -66,11 +66,24 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
   const [draft, setDraft] = useState<Draft | null>(null);
   const [toast, setToast] = useState('');
   const [sent, setSent] = useState<string | null>(null);
+  /** Each step gets its own address, so the browser's Back button (and swiping back on a phone) goes one step back. */
   const setView = (v: View, pid?: string) => {
     setViewState(v);
     const id = pid ?? draft?.productId;
-    history.replaceState(null, '', v === 'catalog' ? '/studio' : `/studio?product=${id}${v === 'editor' ? '&design=1' : ''}`);
+    const url = v === 'catalog' ? '/studio' : `/studio?product=${id}${v === 'editor' ? '&design=1' : v === 'send' ? '&send=1' : ''}`;
+    if (location.pathname + location.search !== url) history.pushState({ studio: v }, '', url);
   };
+  useEffect(() => {
+    const on = () => {
+      const q = new URLSearchParams(location.search), p = products.find(x => x.id === q.get('product'));
+      setSent(null);
+      if (!p) { setViewState('catalog'); return; }
+      setDraft(x => (x ? { ...x, productId: p.id } : x));
+      setViewState(q.get('send') ? 'send' : q.get('design') ? 'editor' : 'product');
+    };
+    window.addEventListener('popstate', on); return () => window.removeEventListener('popstate', on);
+  }, [products]);
+  const [leave, setLeave] = useState(false);
 
   useEffect(() => {
     let d: Draft | null = null;
@@ -139,7 +152,7 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
     <div className={cx('ap flex flex-col text-[#0B0D12]', editing ? 'h-[100dvh] overflow-hidden bg-[#F2F0EC]' : 'min-h-[100dvh] bg-[#FBFAF7]')}>
       {!editing && (
         <header className="sticky top-0 z-30 flex h-[64px] shrink-0 items-center gap-3 border-b border-[#E7E2D8] bg-white/95 px-4 backdrop-blur sm:px-6">
-          <Link href="/" aria-label="ALL PACK home" className="shrink-0"><img src={links.logo} alt="ALL PACK" className="h-8 w-auto lg:h-9" /></Link>
+          <Link href="/" onClick={e => { if (lastDraft && !sent) { e.preventDefault(); setLeave(true); } }} aria-label="ALL PACK home" className="shrink-0"><img src={links.logo} alt="ALL PACK" className="h-8 w-auto lg:h-9" /></Link>
           <span className="h-7 w-px bg-[#E7E2D8]" />
           <button type="button" onClick={() => { setSent(null); setView('catalog'); }} className="text-[14px] font-bold">Design Studio</button>
           <div className="ml-auto flex items-center gap-2">
@@ -152,19 +165,32 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
       {sent ? <Done copy={copy} refId={sent} links={links} onNew={() => { setDraft(x => x && product ? { ...x, designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); setSent(null); setView('catalog'); }} />
         : view === 'catalog' || !product || !design || !opts ? <Catalog products={products} copy={copy} draftId={lastDraft} onOpen={open} onContinue={() => setView('editor')} />
         : view === 'product' ? <ProductPage product={product} opts={opts} setOpts={setOpts} copy={copy} hasDraft={hasDraft(product.id)} onBack={() => setView('catalog')} onDesign={() => setView('editor')} onQuote={() => setView('send')} />
-        : view === 'editor' ? <EditorGuard onReset={() => { setDraft(x => x && product ? { ...x, brand: fixBrand(x.brand), designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); }}><Editor key={product.id} product={product} sides={sides} design={design} setDesign={setDesign} opts={opts} setOpts={setOpts} draft={draft} setDraft={setDraft} copy={copy} checks={checks} toast={setToast} saved={saved} logo={links.logo} whatsapp={links.whatsapp} email={links.email}
+        : view === 'editor' ? <EditorGuard onReset={() => { setDraft(x => x && product ? { ...x, brand: fixBrand(x.brand), designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); }}><Editor key={product.id} product={product} sides={sides} design={design} setDesign={setDesign} opts={opts} setOpts={setOpts} draft={draft} setDraft={setDraft} copy={copy} checks={checks} toast={setToast} saved={saved} logo={links.logo} whatsapp={links.whatsapp} email={links.email} onLeave={() => setLeave(true)}
             onChangeProduct={() => setView('catalog')} onClose={() => setView('product')} onNext={() => setView('send')} /></EditorGuard>
         : <SendStep product={product} sides={sides} design={design} opts={opts} setOpts={setOpts} uploads={draft.uploads} copy={copy} links={links} onBack={() => setView(hasDraft(product.id) ? 'editor' : 'product')} onSent={setSent} />}
 
+      {leave && (
+        <div className="fixed inset-0 z-[60] grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="leave-title">
+          <button type="button" aria-label="Stay in the studio" className="absolute inset-0 bg-[#0B0D12]/35" onClick={() => setLeave(false)} />
+          <div className="relative w-full max-w-[420px] rounded-2xl bg-white p-6 shadow-2xl">
+            <h2 id="leave-title" className="text-[18px] font-extrabold tracking-[-.02em]">Leave the Design Studio?</h2>
+            <p className="mt-2 text-[14px] leading-[1.6] text-[#55534D]">Your design stays saved on this device, so you can come back and carry on. To open it on another device, use <b>Save and share</b> first.</p>
+            <div className="mt-5 grid gap-2 sm:grid-cols-2">
+              <button type="button" autoFocus onClick={() => setLeave(false)} className="ap-sbtn ap-sbtn-black h-11 justify-center">Stay in the studio</button>
+              <Link href="/" className="ap-sbtn h-11 justify-center">Go to the website</Link>
+            </div>
+          </div>
+        </div>
+      )}
       {toast && <div role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-[#0B0D12] px-4 py-3 text-[13.5px] font-semibold text-white shadow-2xl lg:bottom-8">{toast}</div>}
     </div>
   );
 }
 
 /* ---------------- Step 2: the editor ---------------- */
-function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDraft, copy, checks, toast, saved, logo, whatsapp, email, onChangeProduct, onClose, onNext }: {
+function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDraft, copy, checks, toast, saved, logo, whatsapp, email, onLeave, onChangeProduct, onClose, onNext }: {
   product: StudioProduct; sides: StudioSide[]; design: Design; setDesign: (d: Design) => void; opts: Options; setOpts: (o: Options) => void; draft: Draft; setDraft: React.Dispatch<React.SetStateAction<Draft | null>>;
-  copy: Record<string, string>; checks: PCheck[]; toast: (s: string) => void; saved: boolean; logo: string; whatsapp: string; email: string; onChangeProduct: () => void; onClose: () => void; onNext: () => void;
+  copy: Record<string, string>; checks: PCheck[]; toast: (s: string) => void; saved: boolean; logo: string; whatsapp: string; email: string; onLeave: () => void; onChangeProduct: () => void; onClose: () => void; onNext: () => void;
 }) {
   /** Boxes, bags and pouches open on the 3D view on computers (owner pick "Sample B", 19 Dec 2026); phones start flat. */
   const threeD = ['mailer', 'tuck', 'rsc', 'rigid', 'tray', 'bag'].includes(product.style) || /pouch/i.test(product.id + product.name);
@@ -267,9 +293,13 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   };
   const brandColors = useMemo(() => [...new Set([draft.brand?.c1, draft.brand?.c2, ...Object.values(design).flatMap(s => [s.bg, ...s.layers.flatMap(l => (l.kind === 'text' ? [l.text.color] : l.kind === 'shape' ? [l.shape.fill, l.shape.stroke] : l.kind === 'path' ? [l.path.color] : []))])].filter((c): c is string => !!c && c !== 'none' && c.toUpperCase() !== '#FFFFFF'))].slice(0, 8), [design, draft.brand]);
 
+  const [offer, setOffer] = useState<string | null>(null);
+  useEffect(() => { if (!offer) return; const t = setTimeout(() => setOffer(null), 15000); return () => clearTimeout(t); }, [offer]);
+  useEffect(() => { setOffer(null); }, [side]);
   const addImage = (u: Uploaded) => {
-    const r = u.origW / u.origH || 1, lw = Math.min(w * 0.6, h * 0.6 * r);
-    add({ id: uid(), kind: 'image', x: w / 2, y: h / 2, w: lw, h: lw / r, rot: 0, opacity: 1, image: { src: u.url, name: u.name, origW: u.origW, origH: u.origH } });
+    const r = u.origW / u.origH || 1, lw = Math.min(w * 0.6, h * 0.6 * r), id = uid();
+    add({ id, kind: 'image', x: w / 2, y: h / 2, w: lw, h: lw / r, rot: 0, opacity: 1, image: { src: u.url, name: u.name, origW: u.origW, origH: u.origH } });
+    return id;
   };
   const [artBusy, setArtBusy] = useState('');
   /** "Upload my file": place a finished artwork picture over a whole side. */
@@ -289,7 +319,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
     const list = [...files].slice(0, 10);
     setUploading(n => n + list.length);
     for (const f of list) {
-      try { const u = await uploadFile(f); remember(u); addImage(u); }
+      try { const u = await uploadFile(f); remember(u); const id = addImage(u); if (list.length === 1 && sides.length > 1) setOffer(id); }
       catch (e) { toast((e as Error).message); }
       finally { setUploading(n => n - 1); }
     }
@@ -458,21 +488,21 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Top bar */}
       <header className="flex h-[58px] shrink-0 items-center gap-2 border-b border-[#E7E2D8] bg-white px-2 sm:px-4">
-        <Link href="/" aria-label="ALL PACK home" className="hidden shrink-0 sm:block"><img src={logo} alt="ALL PACK" className="h-7 w-auto" /></Link>
+        <Link href="/" onClick={e => { e.preventDefault(); commit(); onLeave(); }} aria-label="ALL PACK home" className="hidden shrink-0 sm:block"><img src={logo} alt="ALL PACK" className="h-7 w-auto" /></Link>
         <span className="mx-1 hidden h-6 w-px bg-[#E7E2D8] sm:block" />
+        <button type="button" onClick={() => { commit(); onClose(); }} title="Back to the product page (your design is saved)" className="flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13.5px] font-semibold text-[#0B0D12] hover:bg-[#F4F1EB]"><ArrowLeft size={17} /><span className="hidden sm:inline">Back</span></button>
         <span className="hidden max-w-[200px] truncate text-[14px] font-semibold text-[#6B6860] md:block">{product.name}</span>
+        <span className={cx('hidden text-[12px] font-semibold lg:block', saved ? 'text-[#1E6B3E]' : 'text-[#B9B2A3]')}>{saved ? '· Saved' : '· Saving…'}</span>
         <button type="button" onClick={onChangeProduct} className="whitespace-nowrap rounded-lg px-2 py-1.5 text-[13.5px] font-semibold text-[#2B43F0] hover:bg-[#F4F1EB]">Change product</button>
         <div className="mx-auto hidden rounded-lg bg-[#F1EFEA] p-1 md:flex" role="tablist" aria-label="How do you want to add your design?">
           {([['online', 'Design online'], ['file', 'Upload my file'], ['later', 'Design later']] as const).map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={start === k} onClick={() => { setOpts({ ...opts, start: k }); setMode('design'); setSel([]); setEditing(null); }} className={cx('h-8 whitespace-nowrap rounded-md px-3 text-[13px] font-semibold transition', start === k ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{t}</button>)}
         </div>
         <div className="ml-auto flex items-center gap-1 md:ml-0">
-          <span className={cx('mr-2 hidden text-[12px] font-semibold xl:block', saved ? 'text-[#8A8578]' : 'text-[#B9B2A3]')}>{saved ? 'Saved' : 'Saving…'}</span>
           <IconBtn title="Undo (Ctrl+Z)" disabled={!H.past.length && H.base === design} onClick={undo}><Undo2 size={18} /></IconBtn>
           <IconBtn title="Redo (Ctrl+Shift+Z)" disabled={!H.future.length} onClick={redo}><Redo2 size={18} /></IconBtn>
           <div className="mx-1 grid grid-cols-2 rounded-lg bg-[#F1EFEA] p-1" role="tablist" aria-label="View">
             {(threeD ? ['mockups', 'design'] as const : ['design', 'mockups'] as const).map(m => <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setSel([]); setEditing(null); }} className={cx('h-8 whitespace-nowrap rounded-md px-3 text-[13px] font-semibold transition sm:px-4', mode === m ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{m === 'design' ? 'Design' : product.style === 'apparel' ? 'Preview' : threeD ? <><span className="sm:hidden">3D</span><span className="hidden sm:inline">3D view</span></> : <><span className="sm:hidden">3D</span><span className="hidden sm:inline">3D preview</span></>}</button>)}
           </div>
-          <IconBtn title="Close the studio" onClick={onClose} className="hidden sm:grid"><X size={19} /></IconBtn>
         </div>
       </header>
 
@@ -514,9 +544,6 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
 
         {/* Centre */}
         <section className="relative flex min-w-0 flex-1 flex-col">
-          <div className="mx-3 mt-2 grid grid-cols-3 rounded-lg bg-[#F1EFEA] p-1 md:hidden" role="tablist" aria-label="How do you want to add your design?">
-            {([['online', 'Design online'], ['file', 'My file'], ['later', 'Later']] as const).map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={start === k} onClick={() => { setOpts({ ...opts, start: k }); setMode('design'); setSel([]); }} className={cx('h-8 rounded-md text-[12.5px] font-semibold', start === k ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{t}</button>)}
-          </div>
           {mode === 'design' && start !== 'online' ? <StartPanel product={product} sides={sides} design={design} opts={opts} setOpts={setOpts} onArt={artFor} uploading={artBusy} onNext={onNext} onOnline={() => setOpts({ ...opts, start: 'online' })} onProduct={() => { setOpts({ ...opts, start: 'online' }); setTab('product'); setPanelOpen(true); }} />
           : mode === 'design' ? <>
             <div className="flex items-center gap-1 px-3 pt-3 sm:px-5">
@@ -555,6 +582,9 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                 <div className="absolute inset-0 flex items-center gap-1 overflow-x-auto rounded-xl px-1.5 [scrollbar-width:none]">
                   <span className="hidden whitespace-nowrap px-2 text-[12.5px] font-medium text-[#8A8578] md:block">{layout === 'flat' ? (boxy || product.style === 'bag' ? 'Some sides show turned: that is how they sit on the printed sheet.' : 'Every side of your product. Click one to edit it.') : 'Select anything on your design to edit it, or add:'}</span>
                   {layout === 'side' && <>
+                    <select value={start} onChange={e => { setOpts({ ...opts, start: e.target.value as 'online' | 'file' | 'later' }); setSel([]); }} aria-label="How do you want to add your design?" className="order-last ml-auto h-8 shrink-0 rounded-lg border border-[#E7E2D8] bg-white px-2 text-[12.5px] font-semibold md:hidden">
+                      <option value="online">Design online</option><option value="file">Upload my file</option><option value="later">Design later</option>
+                    </select>
                     <TB icon={UploadCloud} label="Upload" onClick={() => fileIn.current?.click()} />
                     <TB icon={Type} label="Text" onClick={() => api.add(textLayerFor())} />
                     <TB icon={LayoutTemplate} label="Template" onClick={() => { setSel([]); setTab('templates'); setPanelOpen(true); if (window.innerWidth < 1024) setSheet('tools'); }} />
@@ -604,6 +634,15 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                   <IconBtn title={full ? 'Exit full screen' : 'Full screen'} onClick={toggleFull} className="hidden sm:grid">{full ? <Minimize size={17} /> : <Maximize size={17} />}</IconBtn>
                 </div>}
               </div>
+              {offer && layout === 'side' && sd.layers.some(l => l.id === offer) && (
+                <div className="absolute inset-x-3 bottom-[62px] z-20 mx-auto flex max-w-[460px] flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E7E2D8] bg-white px-3.5 py-2.5 shadow-[0_12px_32px_-14px_rgba(11,13,18,.35)]" role="status">
+                  <span className="text-[13.5px] font-semibold">Put this logo on every side?</span>
+                  <span className="flex gap-1.5">
+                    <button type="button" onClick={() => setOffer(null)} className="h-8 rounded-full px-3 text-[12.5px] font-semibold text-[#6B6860] hover:bg-[#F4F1EB]">No thanks</button>
+                    <button type="button" onClick={() => { copyToSides([offer]); setOffer(null); }} className="h-8 rounded-full bg-[#0A1433] px-3.5 text-[12.5px] font-semibold text-white">Every side</button>
+                  </span>
+                </div>
+              )}
               <div className="flex h-[52px] shrink-0 items-center gap-2 border-t border-[#F0EDE7] px-2 sm:px-3">
                 <button type="button" onClick={() => setAiOpen(true)} className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#0A1433] px-3 text-[12.5px] font-semibold text-white sm:hidden"><Sparkles size={15} />AI</button>
                 <button type="button" onClick={() => setAiOpen(true)} title="Describe a change and the AI edits your design" className="hidden h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#E7E2D8] px-3.5 text-[12.5px] font-semibold text-[#0A1433] hover:bg-[#F4F1EB] sm:flex"><Sparkles size={15} />Ask AI to edit</button>

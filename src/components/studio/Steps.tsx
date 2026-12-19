@@ -3,7 +3,7 @@
 import { planText, planShort } from './Start';
 import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Loader2, FileText, ShoppingBag, MessageCircle, Send, Link2, Copy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Loader2, FileText, ShoppingBag, MessageCircle, Send, Link2, Copy, CheckCircle2 } from 'lucide-react';
 import { METHOD_NOTES, type StudioProduct, type StudioSide } from '@/data/studio';
 import { SizePicker, MaterialPicker, SizeQuantities, apparelSizeText, pickedSizes } from './Options';
 import { isPrinted, sideDims, ensureFonts, renderSide, canvasBlob, type Design, type Options } from './engine';
@@ -90,6 +90,12 @@ export function ProductPage({ product, opts, setOpts, copy, hasDraft, onBack, on
   );
   return (
     <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
+      {hasDraft && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E8E6E1] bg-white px-4 py-3 sm:px-5">
+          <span className="flex items-center gap-2 text-[14px] font-semibold"><CheckCircle2 size={18} className="text-[#1E6B3E]" />Your {product.name.toLowerCase()} design is saved on this device.</span>
+          <button type="button" onClick={onDesign} className="ap-sbtn ap-sbtn-black h-10 rounded-full px-4 text-[13.5px]">Continue your design<ArrowRight size={16} /></button>
+        </div>
+      )}
       <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-[#6B6860]">
         <button type="button" onClick={onBack} className="hover:text-[#0B0D12] hover:underline">Design Studio</button><span>/</span><span>{product.category}</span><span>/</span><span className="text-[#0B0D12]">{product.name}</span>
       </nav>
