@@ -107,7 +107,7 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
     }
     d.fonts?.forEach(registerFont);
     const want = products.find(p => p.id === initialProduct);
-    if (want) { d.productId = want.id; setViewState(new URLSearchParams(location.search).get('design') ? 'editor' : 'product'); }
+    if (want) { const q = new URLSearchParams(location.search); d.productId = want.id; setViewState(q.get('send') ? 'send' : q.get('design') ? 'editor' : 'product'); }
     if (initialDesign) { // a shared link: load that design
       const base = d;
       fetch(`/api/studio/design?id=${initialDesign}`).then(r => (r.ok ? r.json() : null)).then((j: { product?: StudioProduct; opts?: Options; design?: Design; fonts?: Font[] } | null) => {
@@ -256,7 +256,12 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
     // A single new item that would land on top of something: place it in the free space below instead.
     if (arr.length === 1 && Math.abs(arr[0].x - w / 2) < 1e-6 && Math.abs(arr[0].y - h / 2) < 1e-6) {
       const n = arr[0], hit = s.layers.filter(x => !x.hidden && (() => { const b = boxOf(x); return b.l < n.x + n.w / 2 && b.r > n.x - n.w / 2 && b.t < n.y + n.h / 2 && b.b > n.y - n.h / 2; })());
-      if (hit.length) { const bottom = Math.max(...hit.map(x => boxOf(x).b)), y = bottom + n.h / 2 + Math.min(w, h) * 0.04; if (y + n.h / 2 < h - Math.min(0.25, Math.min(w, h) * 0.06)) arr = [{ ...n, y }]; }
+      if (hit.length) {
+        const gap = Math.min(w, h) * 0.04, edge = Math.min(0.25, Math.min(w, h) * 0.06);
+        const below = Math.max(...hit.map(x => boxOf(x).b)) + n.h / 2 + gap, above = Math.min(...hit.map(x => boxOf(x).t)) - n.h / 2 - gap;
+        if (below + n.h / 2 < h - edge) arr = [{ ...n, y: below }];
+        else if (above - n.h / 2 > edge) arr = [{ ...n, y: above }];
+      }
     }
     setSideDesign({ ...s, layers: [...s.layers, ...arr] }); setSel(arr.map(x => x.id)); setSheet(null);
   };
@@ -378,6 +383,14 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A text item emptied by the customer is removed once they move on (it would print nothing and clutter Layers).
+  const prevSel = useRef<string[]>([]);
+  useEffect(() => {
+    const gone = prevSel.current.filter(id => !sel.includes(id)); prevSel.current = sel;
+    if (!gone.length || editing) return;
+    const s = curSd(), empty = s.layers.filter(l => gone.includes(l.id) && l.kind === 'text' && !l.text.text.trim()).map(l => l.id);
+    if (empty.length) setSideDesign({ ...s, layers: s.layers.filter(l => !empty.includes(l.id)) });
+  }, [sel, editing]); // eslint-disable-line react-hooks/exhaustive-deps
   const selected = sd.layers.filter(l => sel.includes(l.id));
   const editText = (id: string) => { setSel([id]); if (window.innerWidth < 1024) { setSheet('edit'); setTimeout(() => { textRef.current?.focus(); textRef.current?.select(); }, 80); } else setEditing(id); };
 
@@ -501,12 +514,12 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
         <span className="mx-1 hidden h-6 w-px bg-[#E7E2D8] sm:block" />
         <button type="button" onClick={() => { commit(); onClose(); }} title="Back to the product page (your design is saved)" className="flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13.5px] font-semibold text-[#0B0D12] hover:bg-[#F4F1EB]"><ArrowLeft size={17} /><span className="hidden sm:inline">Back</span></button>
         <span className="hidden max-w-[200px] truncate text-[14px] font-semibold text-[#6B6860] md:block">{product.name}</span>
-        <span className={cx('hidden text-[12px] font-semibold lg:block', saved ? 'text-[#1E6B3E]' : 'text-[#B9B2A3]')}>{saved ? '· Saved' : '· Saving…'}</span>
+        <span className={cx('hidden whitespace-nowrap text-[12px] font-semibold xl:block', saved ? 'text-[#1E6B3E]' : 'text-[#B9B2A3]')}>{saved ? '· Saved' : '· Saving…'}</span>
         <button type="button" onClick={onChangeProduct} className="whitespace-nowrap rounded-lg px-2 py-1.5 text-[13.5px] font-semibold text-[#2B43F0] hover:bg-[#F4F1EB]">Change product</button>
-        <div className="mx-auto hidden rounded-lg bg-[#F1EFEA] p-1 md:flex" role="tablist" aria-label="How do you want to add your design?">
+        <div className="mx-auto hidden rounded-lg bg-[#F1EFEA] p-1 xl:flex" role="tablist" aria-label="How do you want to add your design?">
           {([['online', 'Design online'], ['file', 'Upload my file'], ['later', 'Design later']] as const).map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={start === k} onClick={() => { setOpts({ ...opts, start: k }); setMode('design'); setSel([]); setEditing(null); }} className={cx('h-8 whitespace-nowrap rounded-md px-3 text-[13px] font-semibold transition', start === k ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{t}</button>)}
         </div>
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
+        <div className="ml-auto flex items-center gap-1 xl:ml-0">
           <IconBtn title="Undo (Ctrl+Z)" disabled={!H.past.length && H.base === design} onClick={undo}><Undo2 size={18} /></IconBtn>
           <IconBtn title="Redo (Ctrl+Shift+Z)" disabled={!H.future.length} onClick={redo}><Redo2 size={18} /></IconBtn>
           <div className="mx-1 grid grid-cols-2 rounded-lg bg-[#F1EFEA] p-1" role="tablist" aria-label="View">
@@ -589,9 +602,9 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
               </div>
               {(!selected.length || layout !== 'side') && (
                 <div className="absolute inset-0 flex items-center gap-1 overflow-x-auto rounded-xl px-1.5 [scrollbar-width:none]">
-                  <span className="hidden whitespace-nowrap px-2 text-[12.5px] font-medium text-[#8A8578] md:block">{layout === 'flat' ? (boxy || product.style === 'bag' ? 'Some sides show turned: that is how they sit on the printed sheet.' : 'Every side of your product. Click one to edit it.') : 'Select anything on your design to edit it, or add:'}</span>
+                  <span className="hidden whitespace-nowrap px-2 text-[12.5px] font-medium text-[#8A8578] xl:block">{layout === 'flat' ? (boxy || product.style === 'bag' ? 'Some sides show turned: that is how they sit on the printed sheet.' : 'Every side of your product. Click one to edit it.') : 'Select anything on your design to edit it, or add:'}</span>
                   {layout === 'side' && <>
-                    <select value={start} onChange={e => { setOpts({ ...opts, start: e.target.value as 'online' | 'file' | 'later' }); setSel([]); }} aria-label="How do you want to add your design?" className="order-last ml-auto h-8 shrink-0 rounded-lg border border-[#E7E2D8] bg-white px-2 text-[12.5px] font-semibold md:hidden">
+                    <select value={start} onChange={e => { setOpts({ ...opts, start: e.target.value as 'online' | 'file' | 'later' }); setSel([]); }} aria-label="How do you want to add your design?" className="order-last ml-auto h-8 shrink-0 rounded-lg border border-[#E7E2D8] bg-white px-2 text-[12.5px] font-semibold xl:hidden">
                       <option value="online">Design online</option><option value="file">Upload my file</option><option value="later">Design later</option>
                     </select>
                     <TB icon={UploadCloud} label="Upload" onClick={() => fileIn.current?.click()} />
@@ -633,7 +646,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                     onEdit={editText} onEditText={(id, text) => { const l = curSd().layers.find(x => x.id === id); if (l?.kind === 'text') updateMany([fitText({ ...l, text: { ...l.text, text } })], 'live'); }}
                     onEditDone={() => { setEditing(null); commit(); }} onContext={(x, y) => setMenu({ x, y })} />}
                 <input ref={fileIn} id="studio-file-in" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" multiple hidden onChange={e => { if (e.target.files?.length) onFiles(e.target.files); e.target.value = ''; }} />
-                {!(layout === 'flat' && !boxy && product.style !== 'bag') && <div className="pointer-events-none absolute left-3 top-3 hidden max-w-[60%] truncate rounded-full border border-[#E7E2D8] bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-[#6B6860] backdrop-blur md:block">
+                {!(layout === 'flat' && !boxy && product.style !== 'bag') && <div className="pointer-events-none absolute left-3 top-3 hidden max-w-[38%] truncate rounded-full border border-[#E7E2D8] bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-[#6B6860] backdrop-blur md:block">
                   {layout === 'flat' ? 'Every side laid out flat · click a side to edit it' : `${sideDef.name} · print area ${+w.toFixed(2)} × ${+h.toFixed(2)} in${opts.material ? ` · on ${opts.material.replace(/\s*\(.*\)$/, '').toLowerCase()}` : ''}`}
                 </div>}
                 {layout === 'side' && <div className="absolute right-3 top-3 flex flex-col rounded-xl border border-[#E7E2D8] bg-white p-1 shadow-[0_2px_8px_rgba(0,0,0,.05)]">
@@ -666,7 +679,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                   <button type="button" onClick={() => setZoom(1)} className="h-8 w-[52px] rounded-lg border border-[#E7E2D8] text-center text-[12px] font-bold tabular-nums text-[#3A3934] hover:bg-[#F4F1EB]" title="Fit to screen">{Math.round(zoom * 100)}%</button>
                 </div>
                 {sides.length > 1 && <div className="ml-auto grid shrink-0 grid-cols-2 rounded-lg bg-[#F1EFEA] p-0.5 sm:ml-0" role="tablist" aria-label="Layout">
-                  {(['side', 'flat'] as const).map(v => <button key={v} type="button" role="tab" aria-selected={layout === v} onClick={() => { setLayout(v); setSel([]); setEditing(null); setAlignAt(null); }} className={cx('h-8 whitespace-nowrap rounded-md px-2.5 text-[12.5px] font-semibold transition sm:px-3', layout === v ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{v === 'side' ? 'One side' : boxy || product.style === 'bag' ? <><span className="sm:hidden">Flat</span><span className="hidden sm:inline">Flat (all sides)</span></> : 'All sides'}</button>)}
+                  {(['side', 'flat'] as const).map(v => <button key={v} type="button" role="tab" aria-selected={layout === v} onClick={() => { setLayout(v); setSel([]); setEditing(null); setAlignAt(null); }} className={cx('h-8 whitespace-nowrap rounded-md px-2.5 text-[12.5px] font-semibold transition sm:px-3', layout === v ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{v === 'side' ? 'One side' : boxy || product.style === 'bag' ? <><span className="2xl:hidden">Flat</span><span className="hidden 2xl:inline">Flat (all sides)</span></> : 'All sides'}</button>)}
                 </div>}
               </div>
             </div>

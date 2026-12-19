@@ -16,10 +16,19 @@ import type { StudioLinks } from './Studio';
 export const Mockup3D = dynamic(() => import('./Mockup3D').then(m => m.Mockup3D), { ssr: false, loading: () => <div className="grid h-[460px] place-items-center text-[13.5px] font-semibold text-[#6B7280]"><Loader2 size={18} className="animate-spin" /></div> });
 
 /* ---------------- Catalog ---------------- */
+/** Forgiving product search: ignores case, spaces and hyphens, and knows common words (tee, shirt, sticker…). */
+const SEARCH_WORDS: Record<string, string> = { tee: 'tshirt', tees: 'tshirt', shirt: 'tshirt', shirts: 'tshirt', sticker: 'labels', stickers: 'labels', label: 'labels', carton: 'box', cartons: 'box', boxes: 'box', bags: 'bag', pouches: 'pouch', card: 'cards', hoody: 'hoodie', hoodies: 'hoodie', tag: 'tags', mailer: 'mailer', pizza: 'food' };
+const flat = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]+/g, '');
+function matchesSearch(text: string, q: string) {
+  const words = flat(q).split(/\s+/).filter(Boolean); if (!words.length) return true;
+  const hay = flat(text), joined = hay.replace(/\s+/g, '');
+  return words.every(w => { const v = SEARCH_WORDS[w] ?? w; return hay.includes(v) || joined.includes(v) || hay.includes(w) || (w.endsWith('s') && hay.includes(w.slice(0, -1))); });
+}
+
 export function Catalog({ products, copy, draftId, onOpen, onContinue }: { products: StudioProduct[]; copy: Record<string, string>; draftId: string; onOpen: (p: StudioProduct) => void; onContinue: () => void }) {
   const cats = useMemo(() => [...new Set(products.map(p => p.category || 'Other'))], [products]);
   const [cat, setCat] = useState('All products'), [q, setQ] = useState('');
-  const list = products.filter(p => (cat === 'All products' || (p.category || 'Other') === cat) && (!q || `${p.name} ${p.desc} ${p.category}`.toLowerCase().includes(q.toLowerCase())));
+  const list = products.filter(p => (cat === 'All products' || (p.category || 'Other') === cat) && matchesSearch(`${p.name} ${p.desc} ${p.category} ${p.style}`, q));
   const draft = products.find(p => p.id === draftId);
   return (
     <main className="mx-auto grid w-full max-w-[1320px] flex-1 gap-8 px-4 pb-16 pt-6 sm:px-6 lg:grid-cols-[220px_1fr] lg:pt-10">
@@ -70,7 +79,7 @@ export function Catalog({ products, copy, draftId, onOpen, onContinue }: { produ
             </button>
           ))}
         </div>
-        {!list.length && <p className="mt-10 text-center text-[14px] text-[#6B6860]">No products match “{q}”.</p>}
+        {!list.length && <p className="mt-10 text-center text-[14px] text-[#6B6860]">No products match “{q}”. <button type="button" onClick={() => { setQ(''); setCat('All products'); }} className="font-semibold text-[#2B43F0]">Show all products</button></p>}
       </div>
     </main>
   );
@@ -184,7 +193,7 @@ export function ShirtMockup({ product, sides, design, material }: { product: Stu
     const used = design[s.name]?.layers.some(l => !l.hidden);
     return (
       <figure key={s.name} className="text-center">
-        <svg viewBox={`0 0 ${GARMENT_BOUNDS.w} ${GARMENT_BOUNDS.h}`} className="mx-auto w-full max-w-[300px] drop-shadow-[0_18px_24px_rgba(31,26,16,.14)]">
+        <svg viewBox={`0 0 ${GARMENT_BOUNDS.w} ${GARMENT_BOUNDS.h}`} className={cx('mx-auto w-full drop-shadow-[0_18px_24px_rgba(31,26,16,.14)]', /sleeve/i.test(s.name) ? 'max-w-[170px]' : 'max-w-[300px]')}>
           {g.shapes.map((sh, i) => <path key={i} d={sh.d} {...shapeStyle(sh.as, fabric, dark)} />)}
           <foreignObject x={g.box.x} y={g.box.y} width={d.w * k} height={d.h * k}><SideView w={d.w} h={d.h} sd={{ ...design[s.name], bg: isPrinted(design[s.name]?.bg ?? '') ? design[s.name].bg : 'transparent' }} style={{ width: '100%', height: '100%' }} /></foreignObject>
         </svg>
@@ -194,9 +203,8 @@ export function ShirtMockup({ product, sides, design, material }: { product: Stu
   };
   const main = sides.filter(s => !/sleeve/i.test(s.name)), sleeves = sides.filter(s => /sleeve/i.test(s.name));
   return (
-    <div className="grid gap-8 p-6 sm:p-10">
-      <div className="grid gap-6 sm:grid-cols-2">{main.map(view)}</div>
-      {sleeves.length > 0 && <div className="mx-auto grid w-full max-w-[420px] grid-cols-2 gap-6">{sleeves.map(view)}</div>}
+    <div className="grid h-full content-center gap-6 p-5 sm:grid-cols-2 sm:p-8 xl:grid-cols-[1fr_1fr_.6fr_.6fr] xl:items-end">
+      {main.map(view)}{sleeves.map(view)}
     </div>
   );
 }
@@ -216,7 +224,9 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
   const [f, setF] = useState({ name: '', company: '', email: '', whatsapp: '', notes: '', website: '' });
   const [help, setHelp] = useState(opts.later === 'designers' && opts.start === 'later');
   const [busy, setBusy] = useState('');
-  const [err, setErr] = useState<{ text: string; field?: string } | null>(null);
+  const [err, setErr] = useState<{ text: string; field?: string; fields?: string[] } | null>(null);
+  /** Quantity typed in, or for clothing the total of the per-size quantities. */
+  const totalQty = () => { const n = parseInt(String(opts.qty ?? '').replace(/[^\d]/g, ''), 10); if (n) return n; return Object.values(opts.sizeQty ?? {}).reduce((a: number, v) => a + (parseInt(String(v), 10) || 0), 0); };
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF(x => ({ ...x, [k]: e.target.value }));
   const designed = sides.filter(s => design[s.name]?.layers.some(l => !l.hidden));
 
@@ -228,6 +238,19 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(null);
     if (missing.length) { setErr({ text: `Please choose your ${missing.join(', ').replace(/, ([^,]*)$/, ' and $1')} above.` }); document.getElementById('studio-choices')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    // Check the contact details and quantity here first, all at once, before any picture is uploaded.
+    const probs: [string, string][] = [];
+    if (f.name.trim().length < 2) probs.push(['name', 'your name']);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) probs.push(['email', 'a valid email address']);
+    const digits = f.whatsapp.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 15 || !/^[+\d\s()-]+$/.test(f.whatsapp.trim())) probs.push(['whatsapp', 'a valid WhatsApp number']);
+    const qn = totalQty();
+    const minQ = parseInt(String(product.minQty ?? '').replace(/[^\d]/g, ''), 10) || 0;
+    if (intent !== 'question') {
+      if (!qn) probs.push(['qty', 'the quantity']);
+      else if (minQ && qn < minQ) probs.push(['qty', `a quantity of at least ${minQ} (minimum order)`]);
+    }
+    if (probs.length) { setErr({ text: `Please enter ${probs.map(p => p[1]).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`, fields: probs.map(p => p[0]) }); return; }
     try {
       setBusy('Preparing your design…');
       await ensureFonts(design);
@@ -257,7 +280,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
   const input = 'h-12 w-full rounded-xl border border-[#E3E6EE] bg-white px-3.5 text-[15px] outline-none transition focus:border-[#2B43F0] focus:ring-2 focus:ring-[#2B43F0]/15';
   const field = (k: 'name' | 'company' | 'email' | 'whatsapp', label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">{label}</span>
-      <input className={cx(input, err?.field === k && '!border-[#DC2626] ring-2 ring-[#DC2626]/15')} value={f[k]} onChange={set(k)} {...props} /></label>
+      <input className={cx(input, (err?.field === k || err?.fields?.includes(k)) && '!border-[#DC2626] ring-2 ring-[#DC2626]/15')} value={f[k]} onChange={set(k)} {...props} /></label>
   );
   return (
     <>
@@ -293,7 +316,8 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
             {product.style === 'apparel' && <div><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">How many of each size?</span><SizeQuantities product={product} opts={opts} setOpts={setOpts} inputCls={input} /></div>}
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">{product.style === 'apparel' ? 'Total quantity' : 'Quantity'}</span>
-                <input className={input} inputMode="numeric" placeholder={product.minQty ? `Minimum ${product.minQty}` : 'For example 500'} value={opts.qty} onChange={e => setOpts({ ...opts, qty: e.target.value.slice(0, 30) })} /></label>
+                <input className={cx(input, err?.fields?.includes('qty') && '!border-[#DC2626] ring-2 ring-[#DC2626]/15')} inputMode="numeric" placeholder={product.minQty ? `Minimum ${product.minQty}` : 'For example 500'} value={opts.qty} onChange={e => setOpts({ ...opts, qty: e.target.value.replace(/[^\d,]/g, '').slice(0, 9) })} />
+                {product.minQty ? <span className="mt-1 block text-[12px] text-[#6B7280]">Minimum order: {product.minQty} pieces</span> : null}</label>
 
             </div>
             <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">Anything else we should know? (optional)</span>

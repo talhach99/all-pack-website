@@ -40,6 +40,7 @@ export function stockOf(material = ''): { color: string; grain: Pattern | null; 
   const m = material.toLowerCase();
   const ah = apparelHex(material); // apparel colours from the swatch grid
   if (ah) { const n = parseInt(ah.slice(1), 16), lum = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000; return { color: ah, grain: { kind: 'linen', color: lum < 110 ? '#FFFFFF' : '#6B7280', scale: 40, opacity: lum < 110 ? 0.05 : 0.08 }, rough: 0.98 }; }
+  if (m.includes('white kraft') || m.includes('bleached')) return { color: '#F6F3EC', grain: { kind: 'kraft', color: '#B9AE98', scale: 60, opacity: 0.18 }, rough: 0.9 };
   if (m.includes('kraft') || m.includes('brown')) return { color: '#C9A574', grain: { kind: 'kraft', color: '#5A3B1A', scale: 60, opacity: 0.45 }, rough: 0.92 };
   if (m.includes('navy')) return { color: '#1F2A48', grain: null, rough: 0.9 };
   if (m.includes('black')) return { color: '#1C1C1E', grain: null, rough: 0.8 };

@@ -320,7 +320,7 @@ export function Mockup3D({ product, sides, design, material, height = 460, onPic
     ro.observe(el);
     api.current = {
       snap: () => { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
-      toggleLid: () => { const opening = !lidTarget; lidTarget = opening ? -Math.PI * 0.62 : 0; zoomGoal = Math.min(controls.maxDistance, camera.position.distanceTo(controls.target) * (opening ? 1.4 : 1 / 1.4)); },
+      toggleLid: () => { const opening = !lidTarget; lidTarget = opening ? -Math.PI * 0.62 : 0; zoomGoal = Math.min(controls.maxDistance, camera.position.distanceTo(controls.target) * (opening ? 1.75 : 1 / 1.75)); },
       spin: on => { controls.autoRotate = on; },
     };
     return () => {
@@ -336,7 +336,7 @@ export function Mockup3D({ product, sides, design, material, height = 460, onPic
     <div className="relative w-full" style={{ height }}>
       <div ref={host} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
       {hover && <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[130%] whitespace-nowrap rounded-full bg-[#0A1433] px-3 py-1.5 text-[12px] font-semibold text-white shadow-lg" style={{ left: hover.x, top: hover.y }}>{hover.name} · click to design</div>}
-      {ready && onPick && <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#E6E8EF] bg-white/95 px-3.5 py-1.5 text-[12.5px] font-semibold text-[#3A3934] shadow-sm backdrop-blur">Click any side to design it · drag to turn</div>}
+      {ready && onPick && !open && <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#E6E8EF] bg-white/95 px-3.5 py-1.5 text-[12.5px] font-semibold text-[#3A3934] shadow-sm backdrop-blur">Click any side to design it · drag to turn</div>}
       {open && onPick && insideName && !design[insideName]?.layers?.length && <button type="button" onClick={() => onPick(insideName)} className="absolute right-3 top-3 rounded-xl border border-[#E6E8EF] bg-white px-3.5 py-2.5 text-left text-[12.5px] shadow-md hover:border-[#0A1433]"><span className="block font-bold">Print the inside too?</span><span className="text-[#6B7280]">Add a message or pattern inside the lid →</span></button>}
       {!ready && <div className="absolute inset-0 grid place-items-center"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-[#6B7280]"><Loader2 size={17} className="animate-spin" />Building your 3D mockup…</span></div>}
       <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-[#E6E8EF] bg-white/95 p-1 shadow-sm backdrop-blur">

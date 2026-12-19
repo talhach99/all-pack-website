@@ -1,4 +1,5 @@
 'use client';
+import { isBoxStyle } from '@/data/studio';
 import { useRef, useState } from 'react';
 import { Download, UploadCloud, Loader2, Check, PenTool, Clock, Users, Package, ArrowRight } from 'lucide-react';
 import type { StudioProduct, StudioSide } from '@/data/studio';
@@ -22,22 +23,24 @@ export function StartPanel({ product, sides, design, opts, setOpts, onArt, uploa
   const [busy, setBusy] = useState(false), pick = useRef<HTMLInputElement>(null), target = useRef('');
   const sized = !!opts.size && !(/custom/i.test(opts.size) && !opts.custom?.l);
   const template = async () => { setBusy(true); try { await downloadPrintPdf(payload(product, sides, blank(sides), opts), 'template'); } finally { setBusy(false); } };
+  const wear = product.style === 'apparel', boxy = isBoxStyle(product.style || 'flat');
   const card = 'rounded-2xl border border-[#E7E2D8] bg-white p-5 sm:p-7';
   const n = (i: number) => <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0A1433] text-[13px] font-bold text-white">{i}</span>;
   if (opts.start === 'file') return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-5"><div className={cx(card, 'mx-auto max-w-[760px]')}>
       <div className="text-[11.5px] font-bold uppercase tracking-[.08em] text-[#8A8578]">Upload my file</div>
       <h2 className="mt-1 text-[22px] font-bold tracking-[-.01em]">Already have print-ready artwork?</h2>
-      <p className="mt-1 text-[14px] text-[#6B6860]">For designers and agencies. Use our template so everything lines up with the cut and fold lines.</p>
+      <p className="mt-1 text-[14px] text-[#6B6860]">{wear ? 'For designers and agencies. Send one print-ready file for each print area.' : `For designers and agencies. Use our template so everything lines up with the cut${boxy ? ' and fold' : ''} lines.`}</p>
       <div className="mt-6 grid gap-6">
-        <div className="flex gap-3.5">{n(1)}<div className="min-w-0 flex-1"><b className="text-[15px]">Download the template</b>
-          {sized ? <><div className="mt-2.5"><button type="button" onClick={template} disabled={busy} className="ap-sbtn">{busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}PDF template</button></div>
-            <p className="mt-1.5 text-[12.5px] text-[#8A8578]">Exact size with bleed, cut and fold lines for {/custom/i.test(opts.size) ? 'your custom size' : opts.size}. Opens in Illustrator, CorelDRAW or any PDF editor.</p></>
+        <div className="flex gap-3.5">{n(1)}<div className="min-w-0 flex-1"><b className="text-[15px]">{wear ? 'Check the print areas' : 'Download the template'}</b>
+          {wear ? <p className="mt-1.5 text-[13px] text-[#6B6860]">No template needed for clothing. Use the print area sizes below: {sides.map(s => `${s.name} ${+sideDims(s).w.toFixed(1)} × ${+sideDims(s).h.toFixed(1)} in`).join(' · ')}.</p>
+            : sized ? <><div className="mt-2.5"><button type="button" onClick={template} disabled={busy} className="ap-sbtn">{busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}PDF template</button></div>
+            <p className="mt-1.5 text-[12.5px] text-[#8A8578]">Exact size with bleed and cut{boxy ? ' and fold' : ''} lines for {/custom/i.test(opts.size) ? 'your custom size' : opts.size}. Opens in Illustrator, CorelDRAW or any PDF editor.</p></>
             : <p className="mt-1.5 text-[13px] text-[#7A4B00]">Choose a size first. <button type="button" onClick={onProduct} className="font-semibold underline">Choose size</button></p>}
         </div></div>
-        <div className="flex gap-3.5">{n(2)}<div><b className="text-[15px]">Design it in your own software</b><p className="mt-1 text-[13px] text-[#6B6860]">Keep text at least 3 mm (⅛ in) inside the cut line, let backgrounds run into the bleed, and use CMYK at 300 dpi.</p></div></div>
+        <div className="flex gap-3.5">{n(2)}<div><b className="text-[15px]">Design it in your own software</b><p className="mt-1 text-[13px] text-[#6B6860]">{wear ? 'Use a transparent background (PNG) or a vector file (PDF, AI, SVG), at least 300 dpi at the print size. Do not add the shirt colour behind your design.' : 'Keep text at least 3 mm (⅛ in) inside the cut line, let backgrounds run into the bleed, and use CMYK at 300 dpi.'}</p></div></div>
         <div className="flex gap-3.5">{n(3)}<div className="min-w-0 flex-1"><b className="text-[15px]">Upload a picture of each side</b>
-          <p className="mt-1 text-[13px] text-[#6B6860]">PNG or JPG, one per side. We place it on the 3D box so you can check it. Send your PDF or AI file with the request or on WhatsApp.</p>
+          <p className="mt-1 text-[13px] text-[#6B6860]">PNG or JPG, one per side. {wear ? 'We place it on the garment so you can check it.' : boxy ? 'We place it on the 3D box so you can check it.' : 'We place it on the preview so you can check it.'} Send your PDF or AI file with the request or on WhatsApp.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {sides.map(s => { const d = sideDims(s), done = design[s.name]?.layers.some(l => l.kind === 'image'); return (
               <button key={s.name} type="button" onClick={() => { target.current = s.name; pick.current?.click(); }} disabled={!!uploading}
