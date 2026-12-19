@@ -663,16 +663,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
             </div>
 
 
-            {/* Every side as a small picture, like Printful's colour strip */}
-            {sides.length > 1 && layout === 'side' && <div className="hidden justify-center gap-2.5 overflow-x-auto px-5 pb-3 pt-2.5 [scrollbar-width:none] md:flex">
-              {sides.map(s => { const d = sideDims(s), on = s.name === side && layout === 'side'; return (
-                <button key={s.name} type="button" onClick={() => { setSide(s.name); setSel([]); setEditing(null); setLayout('side'); }} className="group w-[76px] shrink-0 text-center" title={`Edit ${s.name}`}>
-                  <span className={cx('grid h-[52px] place-items-center rounded-lg bg-white p-1 transition', on ? 'ring-2 ring-[#0A208C]' : 'ring-1 ring-[#E1DCD2] group-hover:ring-[#0B0D12]/40')}><SideView w={d.w} h={d.h} sd={design[s.name]} stock={stock} className="max-h-full max-w-full" /></span>
-                  <span className={cx('mt-1 block truncate text-[11px] font-semibold', on ? 'text-[#0A208C]' : 'text-[#6B6860]')}>{s.name}</span>
-                </button>
-              ); })}
-            </div>}
-            {(sides.length <= 1 || layout === 'flat') && <div className="h-3 shrink-0" />}
+            <div className="h-3 shrink-0" />
           </> : threeD ? (
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
               <div className="min-w-0 flex-1 p-3 sm:p-5">
