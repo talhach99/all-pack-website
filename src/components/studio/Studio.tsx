@@ -23,7 +23,7 @@ import { AiBox, aiContext, applyAiOps } from './Ai';
 import { Properties, ProductOptions } from './Props';
 import { BgRemover, Cropper, ContextMenu, type MenuItem } from './Modals';
 import { garmentFor, garmentKind } from './garments';
-import { Catalog, ProductPage, SendStep, Mockup3D, ShirtMockup, payload } from './Steps';
+import { Catalog, SendStep, Mockup3D, ShirtMockup, payload } from './Steps';
 import { StartPanel } from './Start';
 import { BoxPanel } from './BoxPanel';
 import { SideView } from './Canvas';
@@ -76,7 +76,7 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
   const setView = (v: View, pid?: string) => {
     setViewState(v);
     const id = pid ?? draft?.productId;
-    const url = v === 'catalog' ? '/studio' : `/studio?product=${id}${v === 'editor' ? '&design=1' : v === 'send' ? '&send=1' : ''}`;
+    const url = v === 'catalog' ? '/studio' : `/studio?product=${id}${v === 'send' ? '&send=1' : '&design=1'}`;
     if (location.pathname + location.search !== url) history.pushState({ studio: v }, '', url);
   };
   useEffect(() => {
@@ -85,7 +85,7 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
       setSent(null);
       if (!p) { setViewState('catalog'); return; }
       setDraft(x => (x ? { ...x, productId: p.id } : x));
-      setViewState(q.get('send') ? 'send' : q.get('design') ? 'editor' : 'product');
+      setViewState(q.get('send') ? 'send' : 'editor');
     };
     window.addEventListener('popstate', on); return () => window.removeEventListener('popstate', on);
   }, [products]);
@@ -107,7 +107,7 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
     }
     d.fonts?.forEach(registerFont);
     const want = products.find(p => p.id === initialProduct);
-    if (want) { const q = new URLSearchParams(location.search); d.productId = want.id; setViewState(q.get('send') ? 'send' : q.get('design') ? 'editor' : 'product'); }
+    if (want) { const q = new URLSearchParams(location.search); d.productId = want.id; setViewState(q.get('send') ? 'send' : 'editor'); }
     if (initialDesign) { // a shared link: load that design
       const base = d;
       fetch(`/api/studio/design?id=${initialDesign}`).then(r => (r.ok ? r.json() : null)).then((j: { product?: StudioProduct; opts?: Options; design?: Design; fonts?: Font[] } | null) => {
@@ -148,7 +148,7 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
     const designs = sizeChanged && x.designs[product.id] ? { ...x.designs, [product.id]: rescale(x.designs[product.id], resolveSides(product, prev.size, prev.custom), resolveSides(product, o.size, o.custom)) } : x.designs;
     return { ...x, designs, opts: { ...x.opts, [product.id]: o } };
   });
-  const open = (p: StudioProduct) => { setDraft(x => (x ? { ...x, productId: p.id } : x)); setView('product', p.id); };
+  const open = (p: StudioProduct) => { setDraft(x => (x ? { ...x, productId: p.id } : x)); setView('editor', p.id); };
   const checks = product && design ? checkDesign(sides, design) : [];
 
   if (!draft) return <div className="grid min-h-[100dvh] place-items-center bg-[#F6F3EE]"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#DCD5C8] border-t-[#0B0D12]" /></div>;
@@ -170,10 +170,9 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
 
       {sent ? <Done copy={copy} refId={sent} links={links} onNew={() => { setDraft(x => x && product ? { ...x, designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); setSent(null); setView('catalog'); }} />
         : view === 'catalog' || !product || !design || !opts ? <Catalog products={products} copy={copy} draftId={lastDraft} onOpen={open} onContinue={() => setView('editor')} />
-        : view === 'product' ? <ProductPage product={product} opts={opts} setOpts={setOpts} copy={copy} hasDraft={hasDraft(product.id)} onBack={() => setView('catalog')} onDesign={() => setView('editor')} onQuote={() => setView('send')} />
-        : view === 'editor' ? <EditorGuard onReset={() => { setDraft(x => x && product ? { ...x, brand: fixBrand(x.brand), designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); }}><Editor key={product.id} product={product} sides={sides} design={design} setDesign={setDesign} opts={opts} setOpts={setOpts} draft={draft} setDraft={setDraft} copy={copy} checks={checks} toast={setToast} saved={saved} logo={links.logo} whatsapp={links.whatsapp} email={links.email} onLeave={() => setLeave(true)}
-            onChangeProduct={() => setView('catalog')} onClose={() => setView('product')} onNext={() => setView('send')} /></EditorGuard>
-        : <SendStep product={product} sides={sides} design={design} opts={opts} setOpts={setOpts} uploads={draft.uploads} copy={copy} links={links} onBack={() => setView(hasDraft(product.id) ? 'editor' : 'product')} onSent={setSent} />}
+        : view === 'editor' || view === 'product' ? <EditorGuard onReset={() => { setDraft(x => x && product ? { ...x, brand: fixBrand(x.brand), designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); }}><Editor key={product.id} product={product} sides={sides} design={design} setDesign={setDesign} opts={opts} setOpts={setOpts} draft={draft} setDraft={setDraft} copy={copy} checks={checks} toast={setToast} saved={saved} logo={links.logo} whatsapp={links.whatsapp} email={links.email} onLeave={() => setLeave(true)}
+            onChangeProduct={() => setView('catalog')} onClose={() => setView('catalog')} onNext={() => setView('send')} /></EditorGuard>
+        : <SendStep product={product} sides={sides} design={design} opts={opts} setOpts={setOpts} uploads={draft.uploads} copy={copy} links={links} onBack={() => setView('editor')} onSent={setSent} />}
 
       {leave && (
         <div className="fixed inset-0 z-[60] grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="leave-title">
@@ -512,7 +511,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
       <header className="flex h-[58px] shrink-0 items-center gap-2 border-b border-[#E7E2D8] bg-white px-2 sm:px-4">
         <Link href="/" onClick={e => { e.preventDefault(); commit(); onLeave(); }} aria-label="ALL PACK home" className="hidden shrink-0 sm:block"><img src={logo} alt="ALL PACK" className="h-7 w-auto" /></Link>
         <span className="mx-1 hidden h-6 w-px bg-[#E7E2D8] sm:block" />
-        <button type="button" onClick={() => { commit(); onClose(); }} title="Back to the product page (your design is saved)" className="flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13.5px] font-semibold text-[#0B0D12] hover:bg-[#F4F1EB]"><ArrowLeft size={17} /><span className="hidden sm:inline">Back</span></button>
+        <button type="button" onClick={() => { commit(); onClose(); }} title="Back to all products (your design is saved)" className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[13.5px] font-semibold text-[#0B0D12] hover:bg-[#F4F1EB]"><ArrowLeft size={17} /><span className="hidden sm:inline">All products</span></button>
         <span className="hidden max-w-[200px] truncate text-[14px] font-semibold text-[#6B6860] md:block">{product.name}</span>
         <span className={cx('hidden whitespace-nowrap text-[12px] font-semibold xl:block', saved ? 'text-[#1E6B3E]' : 'text-[#B9B2A3]')}>{saved ? '· Saved' : '· Saving…'}</span>
         <button type="button" onClick={onChangeProduct} className="whitespace-nowrap rounded-lg px-2 py-1.5 text-[13.5px] font-semibold text-[#2B43F0] hover:bg-[#F4F1EB]">Change product</button>

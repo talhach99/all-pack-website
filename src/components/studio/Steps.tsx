@@ -3,7 +3,7 @@
 import { planText, planShort } from './Start';
 import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Loader2, FileText, ShoppingBag, MessageCircle, Send, Link2, Copy, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Loader2, FileText, ShoppingBag, MessageCircle, Send, Link2, Copy } from 'lucide-react';
 import { METHOD_NOTES, isBoxStyle, type StudioProduct, type StudioSide } from '@/data/studio';
 import { SizePicker, MaterialPicker, SizeQuantities, apparelSizeText, pickedSizes, CustomSize, customReady, customText } from './Options';
 import { isPrinted, sideDims, ensureFonts, renderSide, canvasBlob, type Design, type Options } from './engine';
@@ -25,122 +25,67 @@ function matchesSearch(text: string, q: string) {
   return words.every(w => { const v = SEARCH_WORDS[w] ?? w; return hay.includes(v) || joined.includes(v) || hay.includes(w) || (w.endsWith('s') && hay.includes(w.slice(0, -1))); });
 }
 
+/** Short printing names for the small tags on product cards. */
+const shortMethod = (m: string) => ({ 'Flexographic printing': 'Flexo', 'Heat transfer vinyl': 'Vinyl', 'Rotogravure printing': 'Gravure' } as Record<string, string>)[m] ?? m.replace(/\s*printing$/i, '');
+
+/** Catalogue (owner pick "Sample B", 19 Dec 2026): sidebar with categories, the saved design and the three steps; a "most popular" row of bigger cards, then every other product. Clicking a product opens the studio. */
 export function Catalog({ products, copy, draftId, onOpen, onContinue }: { products: StudioProduct[]; copy: Record<string, string>; draftId: string; onOpen: (p: StudioProduct) => void; onContinue: () => void }) {
   const cats = useMemo(() => [...new Set(products.map(p => p.category || 'Other'))], [products]);
   const [cat, setCat] = useState('All products'), [q, setQ] = useState('');
   const list = products.filter(p => (cat === 'All products' || (p.category || 'Other') === cat) && matchesSearch(`${p.name} ${p.desc} ${p.category} ${p.style}`, q));
   const draft = products.find(p => p.id === draftId);
+  const popIds = (copy['studio.popular'] || '').split(',').map(x => x.trim()).filter(Boolean);
+  const popular = cat === 'All products' && !q.trim() ? popIds.map(id => products.find(p => p.id === id)).filter((p): p is StudioProduct => !!p).slice(0, 3) : [];
+  const rest = list.filter(p => !popular.includes(p));
+  const card = (p: StudioProduct, big?: boolean) => (
+    <button key={p.id} type="button" onClick={() => onOpen(p)} className="group flex flex-col items-stretch justify-start text-left focus-visible:outline-none">
+      <div className={cx('relative overflow-hidden rounded-2xl bg-[#F8F4EA] ring-[#0B0D12] transition group-focus-visible:ring-2', big ? 'aspect-[4/3] lg:aspect-auto lg:h-[250px]' : 'aspect-[4/3]')}>
+        {p.image && <img src={p.image} alt={p.name} loading="lazy" className={cx('h-full w-full transition duration-500 group-hover:scale-[1.04]', p.image.startsWith('/renders/') ? 'object-contain p-4' : 'object-cover')} />}
+        <span className="absolute inset-x-3 bottom-3 hidden h-10 items-center justify-center gap-1.5 rounded-full bg-[#0B0D12] text-[13.5px] font-semibold text-white opacity-0 shadow-sm transition group-hover:opacity-100 group-focus-visible:opacity-100 sm:flex">Design this<ArrowRight size={15} /></span>
+      </div>
+      <div className={cx('mt-3 font-bold leading-snug', big ? 'text-[16.5px]' : 'text-[15px]')}>{p.name}</div>
+      <div className="mt-1.5 flex flex-wrap gap-1">{p.methods.map(m => <span key={m} className="rounded-md bg-[#EFEDE8] px-2 py-0.5 text-[11.5px] font-semibold text-[#3A3934]">{shortMethod(m)}</span>)}</div>
+      {p.minQty && <div className="mt-1.5 text-[12.5px] text-[#8A8578]">Minimum {p.minQty} pcs</div>}
+    </button>
+  );
+  const continueCard = (cls: string) => draft && (
+    <div className={cx('rounded-2xl border border-[#E7E2D8] bg-white p-3.5', cls)}>
+      <div className="flex items-center gap-3"><img src={draft.image} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" /><div className="min-w-0"><div className="truncate text-[13.5px] font-bold">{draft.name} design</div><div className="text-[12px] text-[#6B6860]">Saved on this device</div></div></div>
+      <button type="button" onClick={onContinue} className="ap-sbtn ap-sbtn-black mt-3 h-10 w-full justify-center rounded-full text-[13.5px]">Continue<ArrowRight size={15} /></button>
+    </div>
+  );
   return (
     <main className="mx-auto grid w-full max-w-[1320px] flex-1 gap-8 px-4 pb-16 pt-6 sm:px-6 lg:grid-cols-[220px_1fr] lg:pt-10">
       <aside className="hidden lg:block">
-        <div className="sticky top-24 grid gap-0.5">
+        <div className="sticky top-24">
           <div className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[.08em] text-[#8A8578]">Categories</div>
-          {['All products', ...cats].map(c => (
-            <button key={c} type="button" onClick={() => setCat(c)} className={cx('flex items-center justify-between rounded-lg px-3 py-2 text-left text-[14.5px] font-semibold transition', cat === c ? 'bg-[#EFEBE3] text-[#0B0D12]' : 'text-[#4B4A45] hover:bg-[#F6F3EE]')}>
-              {c}<span className="text-[12px] font-medium text-[#8A8578]">{c === 'All products' ? products.length : products.filter(p => (p.category || 'Other') === c).length}</span>
-            </button>
-          ))}
+          <div className="grid gap-0.5">
+            {['All products', ...cats].map(c => (
+              <button key={c} type="button" onClick={() => setCat(c)} className={cx('flex items-center justify-between rounded-lg px-3 py-2 text-left text-[14.5px] font-semibold transition', cat === c ? 'bg-[#EFEBE3] text-[#0B0D12]' : 'text-[#4B4A45] hover:bg-[#F6F3EE]')}>
+                {c}<span className="text-[12px] font-medium text-[#8A8578]">{c === 'All products' ? products.length : products.filter(p => (p.category || 'Other') === c).length}</span>
+              </button>
+            ))}
+          </div>
+          {continueCard('mt-6')}
+          <div className="mt-6 px-3 text-[12.5px] leading-[1.7] text-[#6B6860]"><div className="font-bold text-[#0B0D12]">How it works</div>1 · Pick a product<br />2 · Design it in 3D<br />3 · Get a free proof</div>
         </div>
       </aside>
       <div className="min-w-0">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-.035em] sm:text-[36px]">{copy['studio.pick.title']}</h1>
-            <p className="mt-2 max-w-[620px] text-[15px] leading-[1.6] text-[#55534D]">{copy['studio.pick.text']}</p>
+            <p className="mt-2 max-w-[620px] text-[15px] leading-[1.6] text-[#55534D]">{popular.length ? copy['studio.pick.popular'] || copy['studio.pick.text'] : copy['studio.pick.text']}</p>
           </div>
           <label className="flex h-11 w-full items-center gap-2 rounded-full border border-[#E7E2D8] bg-white px-4 sm:w-[280px]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8578" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products" className="w-full bg-transparent text-[14px] outline-none" aria-label="Search products" /></label>
         </div>
-        <ol className="mt-6 hidden gap-px overflow-hidden rounded-2xl border border-[#E7E2D8] bg-[#E7E2D8] sm:grid sm:grid-cols-3">
-          {[['1', 'Choose a product', 'Pick a size and material.'], ['2', 'Design it online', 'Add your logo, text and colours. See it in 3D.'], ['3', 'Get a free proof', 'We check your files and reply with a quote.']].map(([n, t1, t2]) => (
-            <li key={n} className="flex items-start gap-3 bg-white px-4 py-3.5"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0B0D12] text-[12.5px] font-bold text-white">{n}</span><span><span className="block text-[14px] font-bold">{t1}</span><span className="block text-[12.5px] leading-snug text-[#6B6860]">{t2}</span></span></li>
-          ))}
-        </ol>
         <div className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:hidden">
           {['All products', ...cats].map(c => <button key={c} type="button" onClick={() => setCat(c)} className={cx('h-9 shrink-0 rounded-full border px-4 text-[13px] font-semibold', cat === c ? 'border-[#0B0D12] bg-[#0B0D12] text-white' : 'border-[#E7E2D8] bg-white')}>{c}</button>)}
         </div>
-        {draft && (
-          <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-[#E7E2D8] bg-white p-4">
-            <img src={draft.image} alt="" className="h-14 w-14 rounded-xl object-cover" />
-            <div className="min-w-0 flex-1"><div className="text-[15px] font-bold">Continue your {draft.name.toLowerCase()} design</div><div className="text-[13px] text-[#6B6860]">Saved on this device.</div></div>
-            <button type="button" onClick={onContinue} className="ap-sbtn ap-sbtn-black h-11 rounded-full px-5">Continue designing<ArrowRight size={16} /></button>
-          </div>
-        )}
-        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
-          {list.map(p => (
-            <button key={p.id} type="button" onClick={() => onOpen(p)} className="group flex flex-col items-stretch justify-start text-left focus-visible:outline-none">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#F8F4EA] ring-[#0B0D12] transition group-focus-visible:ring-2">
-                {p.image && <img src={p.image} alt={p.name} loading="lazy" className={cx('h-full w-full transition duration-500 group-hover:scale-[1.04]', p.image.startsWith('/renders/') ? 'object-contain p-4' : 'object-cover')} />}
-                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#0B0D12] px-3.5 py-1.5 text-[12px] font-semibold text-white opacity-0 shadow-sm transition group-hover:opacity-100">Start designing<ArrowRight size={13} /></span>
-              </div>
-              <div className="mt-3 text-[15.5px] font-bold leading-snug">{p.name}</div>
-              <div className="mt-0.5 line-clamp-2 text-[13px] leading-[1.45] text-[#6B6860]">{p.desc}</div>
-              <div className="mt-1.5 text-[12.5px] font-semibold text-[#55534D]">{p.methods.join(' · ')}</div>
-              {p.minQty && <div className="text-[12.5px] text-[#8A8578]">Minimum {p.minQty} pcs</div>}
-            </button>
-          ))}
-        </div>
+        {continueCard('mt-4 lg:hidden')}
+        {popular.length > 0 && <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-[1.25fr_1fr_1fr]">{popular.map(p => card(p, true))}</div>}
+        {popular.length > 0 && rest.length > 0 && <div className="mb-3 mt-10 text-[11.5px] font-bold uppercase tracking-[.08em] text-[#8A8578]">All products</div>}
+        <div className={cx('grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-5', !popular.length && 'mt-6')}>{rest.map(p => card(p))}</div>
         {!list.length && <p className="mt-10 text-center text-[14px] text-[#6B6860]">No products match “{q}”. <button type="button" onClick={() => { setQ(''); setCat('All products'); }} className="font-semibold text-[#2B43F0]">Show all products</button></p>}
-      </div>
-    </main>
-  );
-}
-
-/* ---------------- Product page ---------------- */
-export function ProductPage({ product, opts, setOpts, copy, hasDraft, onBack, onDesign, onQuote }: { product: StudioProduct; opts: Options; setOpts: (o: Options) => void; copy: Record<string, string>; hasDraft: boolean; onBack: () => void; onDesign: () => void; onQuote: () => void }) {
-  const pics = [product.image, ...(product.gallery ?? [])].filter((x, i, a) => x && a.indexOf(x) === i);
-  const [pic, setPic] = useState(0);
-  const [open, setOpen] = useState<string>('details');
-  const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => <button type="button" aria-pressed={on} onClick={onClick} className={cx('min-h-10 rounded-lg border px-3.5 py-2 text-[13.5px] font-semibold transition', on ? 'border-[#0B0D12] bg-white text-[#0B0D12] ring-1 ring-[#0B0D12]' : 'border-[#E7E2D8] bg-white text-[#3A3934] hover:border-[#B9B2A3]')}>{children}</button>;
-  const sec = (id: string, title: string, body: React.ReactNode) => (
-    <div className="border-t border-[#E7E2D8]">
-      <button type="button" onClick={() => setOpen(o => (o === id ? '' : id))} aria-expanded={open === id} className="flex w-full items-center justify-between py-4 text-left text-[15px] font-bold">{title}<span className="text-[20px] font-light">{open === id ? '−' : '+'}</span></button>
-      {open === id && <div className="pb-5 text-[14px] leading-[1.65] text-[#45433E]">{body}</div>}
-    </div>
-  );
-  return (
-    <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
-      {hasDraft && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E8E6E1] bg-white px-4 py-3 sm:px-5">
-          <span className="flex items-center gap-2 text-[14px] font-semibold"><CheckCircle2 size={18} className="text-[#1E6B3E]" />Your {product.name.toLowerCase()} design is saved on this device.</span>
-          <button type="button" onClick={onDesign} className="ap-sbtn ap-sbtn-black h-10 rounded-full px-4 text-[13.5px]">Continue your design<ArrowRight size={16} /></button>
-        </div>
-      )}
-      <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-[#6B6860]">
-        <button type="button" onClick={onBack} className="hover:text-[#0B0D12] hover:underline">Design Studio</button><span>/</span><span>{product.category}</span><span>/</span><span className="text-[#0B0D12]">{product.name}</span>
-      </nav>
-      <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
-        <div className="grid gap-3 self-start sm:grid-cols-[72px_1fr] lg:sticky lg:top-24">
-          <div className="order-2 flex gap-2 sm:order-1 sm:flex-col">
-            {pics.map((src, i) => <button key={src} type="button" onClick={() => setPic(i)} aria-label={`Picture ${i + 1}`} className={cx('h-16 w-16 overflow-hidden rounded-xl bg-[#F4F1EB] sm:h-[72px] sm:w-[72px]', i === pic ? 'ring-2 ring-[#0B0D12]' : 'opacity-80 hover:opacity-100')}><img src={src} alt="" className="h-full w-full object-cover" /></button>)}
-          </div>
-          <div className="order-1 aspect-[4/3] overflow-hidden rounded-3xl bg-[#F8F4EA] sm:order-2"><img src={pics[pic]} alt={product.name} className={cx('h-full w-full', pics[pic]?.startsWith('/renders/') ? 'object-contain p-6' : 'object-cover')} /></div>
-        </div>
-        <div>
-          <h1 className="text-[30px] font-extrabold leading-[1.1] tracking-[-.035em] sm:text-[38px]">{product.name}</h1>
-          <p className="mt-2 text-[15.5px] leading-[1.6] text-[#55534D]">{product.desc}</p>
-          <div className="mt-6 grid gap-5">
-            <div><div className="mb-2 text-[13px] font-bold">Printing</div><MethodCards product={product} opts={opts} setOpts={setOpts} /></div>
-            <div><div className="mb-2 text-[13px] font-bold">{product.style === 'apparel' ? 'Sizes' : 'Size'}</div><SizePicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} />
-              {/custom/i.test(opts.size) && <p className="mt-2 text-[12.5px] text-[#6B6860]">You can type your exact size in the studio.</p>}</div>
-            <div><div className="mb-2 text-[13px] font-bold">{product.style === 'apparel' ? 'Colour' : 'Material'}</div><MaterialPicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} /></div>
-            {product.minQty && <div className="text-[13.5px] text-[#45433E]"><b>Minimum order:</b> {product.minQty} pcs · Price confirmed in your free quote</div>}
-          </div>
-          <div className="mt-7 grid gap-2.5 sm:grid-cols-[1fr_auto]">
-            <button type="button" onClick={onDesign} className="ap-sbtn ap-sbtn-black h-[52px] justify-center rounded-full text-[15px]">{hasDraft ? 'Continue designing' : 'Start designing'}<ArrowRight size={17} /></button>
-            <button type="button" onClick={onQuote} className="ap-sbtn h-[52px] justify-center rounded-full px-6 text-[14.5px]">Get a quote without designing</button>
-          </div>
-          <div className="mt-5 grid gap-x-5 gap-y-2.5 rounded-2xl bg-[#F8F6F1] p-4 sm:grid-cols-2">
-            {['Free design check by our team', 'Free digital proof before printing', '3D preview of every side', 'Background remover, fonts and templates', 'Print-ready files prepared for you', 'Save and share a link for approval'].map(x => <div key={x} className="flex items-start gap-2 text-[13px] font-medium text-[#3A3934]"><Check size={15} className="mt-0.5 shrink-0 text-[#16A34A]" />{x}</div>)}
-          </div>
-          <div className="mt-8">
-            {sec('details', 'Details', <ul className="grid gap-1.5">{(product.details?.length ? product.details : [product.desc]).map(d => <li key={d} className="flex gap-2"><span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B0D12]" />{d}</li>)}</ul>)}
-            {sec('areas', 'Print areas', <ul className="grid gap-1">{product.sides.map(sd => <li key={sd.name} className="flex justify-between gap-4"><span>{sd.name}</span><span className="font-semibold">{+Number(sd.w).toFixed(2)} × {+Number(sd.h).toFixed(2)} in</span></li>)}<li className="pt-1 text-[12.5px] text-[#6B6860]">Shown for the first size; areas follow the size you pick.</li></ul>)}
-            {sec('files', 'File guidelines', <ul className="grid gap-1.5"><li>Upload PNG, JPG, SVG or WebP — or build everything in the studio.</li><li>Pictures of 150 DPI or more at printed size (300 DPI is best); the studio warns you if one is too small.</li><li>Keep text inside the safe area; backgrounds can run to the trim line (0.125 in bleed is added for you).</li><li>Need help? Tick “help with my design” when you send it and our designers will prepare it.</li></ul>)}
-            {sec('process', 'How ordering works', <ol className="grid gap-1.5"><li>1. Design it here, or send us your idea.</li><li>2. We check your files and confirm the price.</li><li>3. You approve a free digital proof.</li><li>4. We print and deliver.</li></ol>)}
-            <div className="border-t border-[#E7E2D8]" />
-          </div>
-          <p className="mt-4 text-[12.5px] text-[#8A8578]">{copy['studio.send.text']}</p>
-        </div>
       </div>
     </main>
   );

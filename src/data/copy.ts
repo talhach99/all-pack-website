@@ -122,6 +122,8 @@ export const COPY: CopyField[] = [
   f('Design studio', 'studio.step4', 'Step 4 name', 'Send'),
   f('Design studio', 'studio.pick.title', 'Product step: heading', 'What would you like to design?'),
   f('Design studio', 'studio.pick.text', 'Product step: text', 'Choose a product, add your logo, text and colors, then send it to us. Our team checks every design and replies with a free proof.', 'long'),
+  f('Design studio', 'studio.pick.popular', 'Catalogue: line under the heading', 'Most popular for brands starting out'),
+  f('Design studio', 'studio.popular', 'Catalogue: most popular products (product ids, comma-separated, up to 3)', 'mailer-box, paper-bag, labels'),
   f('Design studio', 'studio.upload.title', 'Upload panel: heading', 'Upload your artwork'),
   f('Design studio', 'studio.upload.hint', 'Upload panel: file types line', 'PNG, JPG, SVG or WebP'),
   f('Design studio', 'studio.upload.phone', 'Upload panel: phone card heading', 'Upload from your phone'),

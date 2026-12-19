@@ -1,11 +1,12 @@
 'use client';
+/* eslint-disable @next/next/no-img-element */
 import { SizePicker, MaterialPicker, CustomSize } from './Options';
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Copy, Trash2, Lock, Unlock, Bold, Italic, Underline, CaseUpper, AlignLeft, AlignCenter, AlignRight, FlipHorizontal2, FlipVertical2, CheckCircle2, AlertTriangle, Eraser, Crop,
   AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, BringToFront, SendToBack, Group, Ungroup, Search, ChevronDown, Layers2, AlignHorizontalSpaceAround, AlignVerticalSpaceAround, Info } from 'lucide-react';
 import { STUDIO_FONTS, fontLabel, isBoxStyle, type StudioProduct, METHOD_NOTES } from '@/data/studio';
-import { dpiOf, fitText, DEFAULT_ADJUST, type Layer, type TextProps, type Check, type Options, type Finish, type Mask, type Adjust } from './engine';
+import { dpiOf, fitText, sideDims, DEFAULT_ADJUST, type Layer, type TextProps, type Check, type Options, type Finish, type Mask, type Adjust } from './engine';
 import { layerName, QrForm, type EditorApi } from './Panels';
 import { Label, IconBtn, NumField, Slider, Swatches, Seg, cx } from './ui';
 
@@ -58,14 +59,45 @@ export function FontPicker({ value, onChange, custom }: { value: string; onChang
   );
 }
 
+/** Product photos and short description at the top of the Product tab (replaces the old product page, owner 19 Dec 2026). */
+function ProductInfoTop({ product }: { product: StudioProduct }) {
+  const pics = [product.image, ...(product.gallery ?? [])].filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 4);
+  const [big, setBig] = useState<string | null>(null);
+  return (
+    <div>
+      <div className="text-[17px] font-extrabold tracking-[-.02em]">{product.name}</div>
+      {product.desc && <p className="mt-1 text-[12.5px] leading-[1.5] text-[#6B7280]">{product.desc}</p>}
+      {big && <button type="button" onClick={() => setBig(null)} className="mt-3 block w-full overflow-hidden rounded-xl bg-[#F8F4EA]" title="Close the large picture"><img src={big} alt={product.name} className="aspect-[4/3] w-full object-cover" /></button>}
+      {pics.length > 1 && <div className="mt-3 grid grid-cols-4 gap-2">{pics.map(src => <button key={src} type="button" onClick={() => setBig(b => (b === src ? null : src))} aria-label="Show this picture larger" className={cx('aspect-[4/3] overflow-hidden rounded-lg bg-[#F8F4EA]', big === src && 'ring-2 ring-[#0A1433]')}><img src={src} alt="" className="h-full w-full object-cover" /></button>)}</div>}
+      {product.minQty && <div className="mt-2.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-[#1E6B3E]"><CheckCircle2 size={14} />Minimum {product.minQty} pcs · free proof before printing</div>}
+    </div>
+  );
+}
+/** Fold-away details, print areas, file guidelines and ordering steps (from the old product page). */
+function ProductInfoMore({ product, api }: { product: StudioProduct; api: EditorApi }) {
+  const [open, setOpen] = useState('');
+  const sec = (id: string, title: string, body: React.ReactNode) => (
+    <div className="border-t border-[#EFEBE3]">
+      <button type="button" onClick={() => setOpen(o => (o === id ? '' : id))} aria-expanded={open === id} className="flex w-full items-center justify-between py-3 text-left text-[14px] font-bold">{title}<span className="text-[18px] font-light">{open === id ? '−' : '+'}</span></button>
+      {open === id && <div className="pb-4 text-[13px] leading-[1.6] text-[#45433E]">{body}</div>}
+    </div>
+  );
+  return (
+    <div>
+      {sec('details', 'Product details', <ul className="grid gap-1.5">{(product.details?.length ? product.details : [product.desc]).map(d => <li key={d} className="flex gap-2"><span className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B0D12]" />{d}</li>)}</ul>)}
+      {sec('areas', 'Print areas', <ul className="grid gap-1">{api.sides.map(sd => { const d = sideDims(sd); return <li key={sd.name} className="flex justify-between gap-4"><span>{sd.name}</span><span className="font-semibold">{+d.w.toFixed(2)} × {+d.h.toFixed(2)} in</span></li>; })}</ul>)}
+      {sec('files', 'File guidelines', <div><FileGuide side={api.side} w={api.w} h={api.h} /><ul className="mt-2 grid gap-1.5"><li>Upload PNG, JPG, SVG or WebP, or build everything in the studio.</li><li>Pictures of 150 DPI or more at printed size (300 DPI is best). The studio warns you if one is too small.</li><li>Keep text inside the safe area; backgrounds can run to the trim line.</li></ul></div>)}
+      {sec('process', 'How ordering works', <ol className="grid gap-1"><li>1. Design it here, or send us your idea.</li><li>2. We check your files and confirm the price.</li><li>3. You approve a free digital proof.</li><li>4. We print and deliver.</li></ol>)}
+      <div className="border-t border-[#EFEBE3]" />
+    </div>
+  );
+}
+
 export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: { api: EditorApi; product: StudioProduct; opts: Options; setOpts: (o: Options) => void; checks: Check[]; onFix: (c: Check) => void }) {
   const box = isBoxStyle(product.style || 'flat'), custom = /custom/i.test(opts.size);
   return (
     <div className="grid gap-5">
-      <div>
-        <div className="text-[17px] font-extrabold tracking-[-.02em]">{product.name}</div>
-        <FileGuide side={api.side} w={api.w} h={api.h} />
-      </div>
+      <ProductInfoTop product={product} />
       <div>
         <Label>{product.style === 'apparel' ? 'Sizes' : 'Size'}</Label>
         <SizePicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} />
@@ -86,6 +118,7 @@ export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: {
           ))}
         </div>
       </div>
+      <ProductInfoMore product={product} api={api} />
       {checks.some(c => c.level !== 'ok') && <div>
         <Label>Print check</Label>
         <ul className="grid gap-1.5">
@@ -265,7 +298,6 @@ function ReplaceImage({ api, l }: { api: EditorApi; l: Extract<Layer, { kind: 'i
           {api.uploads.filter(u => u.url !== l.image.src).map(u => (
             <button key={u.url} type="button" title={u.name} onClick={() => { const r = u.origW / u.origH || 1; api.update({ ...l, h: l.w / r, image: { src: u.url, name: u.name, origW: u.origW, origH: u.origH } }, 'now'); setOpen(false); }}
               className="grid aspect-square place-items-center rounded-lg border border-[#E6E8EF] bg-[repeating-conic-gradient(#F3F4F6_0_25%,#fff_0_50%)] bg-[length:12px_12px] p-1 hover:border-[#2B43F0]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={u.url} alt={u.name} className="max-h-full max-w-full" />
             </button>
           ))}
