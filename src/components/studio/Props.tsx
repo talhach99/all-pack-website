@@ -10,7 +10,7 @@ import { layerName, QrForm, type EditorApi } from './Panels';
 import { Label, IconBtn, NumField, Slider, Swatches, Seg, cx } from './ui';
 
 const Section = ({ title, children, right, id }: { title: string; children: React.ReactNode; right?: React.ReactNode; id?: string }) => <div id={id} className="scroll-mt-4 rounded-xl"><Label right={right}>{title}</Label>{children}</div>;
-const Chip = ({ on, onClick, children, title }: { on: boolean; onClick: () => void; children: React.ReactNode; title?: string }) => (
+export const Chip = ({ on, onClick, children, title }: { on: boolean; onClick: () => void; children: React.ReactNode; title?: string }) => (
   <button type="button" title={title} aria-pressed={on} onClick={onClick} className={cx('h-9 rounded-lg border px-3 text-[12.5px] font-semibold transition', on ? 'border-[#2B43F0] bg-[#EEF1FF] text-[#0A208C]' : 'border-[#E3E6EE] bg-white text-[#374151] hover:border-[#C3C9DA]')}>{children}</button>
 );
 

@@ -25,6 +25,7 @@ import { BgRemover, Cropper, ContextMenu, type MenuItem } from './Modals';
 import { garmentFor, garmentKind } from './garments';
 import { Catalog, ProductPage, SendStep, Mockup3D, ShirtMockup, payload } from './Steps';
 import { StartPanel } from './Start';
+import { BoxPanel } from './BoxPanel';
 import { SideView } from './Canvas';
 import { DEFAULT_BRAND, fixBrand, type Brand } from './templates';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
@@ -165,7 +166,9 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   product: StudioProduct; sides: StudioSide[]; design: Design; setDesign: (d: Design) => void; opts: Options; setOpts: (o: Options) => void; draft: Draft; setDraft: React.Dispatch<React.SetStateAction<Draft | null>>;
   copy: Record<string, string>; checks: PCheck[]; toast: (s: string) => void; saved: boolean; logo: string; whatsapp: string; email: string; onChangeProduct: () => void; onClose: () => void; onNext: () => void;
 }) {
-  const [mode, setMode] = useState<'design' | 'mockups'>('design');
+  /** Boxes, bags and pouches open on the 3D view on computers (owner pick "Sample B", 19 Dec 2026); phones start flat. */
+  const threeD = ['mailer', 'tuck', 'rsc', 'rigid', 'tray', 'bag'].includes(product.style) || /pouch/i.test(product.id + product.name);
+  const [mode, setMode] = useState<'design' | 'mockups'>(() => (threeD && typeof window !== 'undefined' && window.innerWidth >= 1024 ? 'mockups' : 'design'));
   const [panelOpen, setPanelOpen] = useState(true);
   const fileIn = useRef<HTMLInputElement>(null);
   const [side, setSide] = useState(sides[0].name);
@@ -467,7 +470,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
           <IconBtn title="Undo (Ctrl+Z)" disabled={!H.past.length && H.base === design} onClick={undo}><Undo2 size={18} /></IconBtn>
           <IconBtn title="Redo (Ctrl+Shift+Z)" disabled={!H.future.length} onClick={redo}><Redo2 size={18} /></IconBtn>
           <div className="mx-1 grid grid-cols-2 rounded-lg bg-[#F1EFEA] p-1" role="tablist" aria-label="View">
-            {(['design', 'mockups'] as const).map(m => <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setSel([]); setEditing(null); }} className={cx('h-8 whitespace-nowrap rounded-md px-3 text-[13px] font-semibold transition sm:px-4', mode === m ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{m === 'design' ? 'Design' : product.style === 'apparel' ? 'Preview' : <><span className="sm:hidden">3D</span><span className="hidden sm:inline">3D preview</span></>}</button>)}
+            {(threeD ? ['mockups', 'design'] as const : ['design', 'mockups'] as const).map(m => <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setSel([]); setEditing(null); }} className={cx('h-8 whitespace-nowrap rounded-md px-3 text-[13px] font-semibold transition sm:px-4', mode === m ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-[#6B6860]')}>{m === 'design' ? 'Design' : product.style === 'apparel' ? 'Preview' : threeD ? <><span className="sm:hidden">3D</span><span className="hidden sm:inline">3D view</span></> : <><span className="sm:hidden">3D</span><span className="hidden sm:inline">3D preview</span></>}</button>)}
           </div>
           <IconBtn title="Close the studio" onClick={onClose} className="hidden sm:grid"><X size={19} /></IconBtn>
         </div>
@@ -475,14 +478,14 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
 
       <div className="flex min-h-0 flex-1">
         {/* Left: icon rail + panel */}
-        {mode === 'design' && start === 'online' && <>
+        {(mode === 'design' || threeD) && start === 'online' && <>
           <nav aria-label="Tools" className="hidden w-[78px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-[#E7E2D8] bg-white py-3 lg:flex">
             {TABS.map(t => {
               const on = curTab === t.id && tab !== 'help' && !selected.length && panelOpen;
               return (
                 <Fragment key={t.id}>
-                  <button type="button" onClick={() => { setSel([]); setEditing(null); setTab(t.id); setPanelOpen(true); }} aria-pressed={on}
-                    className={cx('flex w-[66px] flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-center text-[10.5px] font-semibold leading-tight transition', on ? 'bg-[#0A1433] text-white' : 'text-[#3A3934] hover:bg-[#F4F1EB]')}>
+                  <button type="button" onClick={() => { setSel([]); setEditing(null); setTab(t.id); setPanelOpen(true); setMode('design'); }} aria-pressed={on && mode === 'design'}
+                    className={cx('flex w-[66px] flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-center text-[10.5px] font-semibold leading-tight transition', on && mode === 'design' ? 'bg-[#0A1433] text-white' : 'text-[#3A3934] hover:bg-[#F4F1EB]')}>
                     <t.icon size={20} strokeWidth={1.8} />{t.label}
                   </button>
                   {TAB_BREAKS.includes(t.id) && <span className="my-1.5 h-px w-11 shrink-0 bg-[#E7E2D8]" />}
@@ -491,10 +494,10 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
             })}
             <span className="my-1.5 h-px w-11 shrink-0 bg-[#E7E2D8]" />
             <button type="button" onClick={designers} title="Send your logo and our designers prepare the artwork" className="flex w-[66px] flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-center text-[10.5px] font-semibold leading-tight text-[#3A3934] transition hover:bg-[#F4F1EB]"><UserRound size={20} strokeWidth={1.8} />Our designers</button>
-            <button type="button" onClick={() => { setSel([]); setEditing(null); setTab('help'); setPanelOpen(true); }} aria-pressed={tab === 'help' && !selected.length && panelOpen}
+            <button type="button" onClick={() => { setSel([]); setEditing(null); setTab('help'); setPanelOpen(true); setMode('design'); }} aria-pressed={tab === 'help' && !selected.length && panelOpen}
               className={cx('flex w-[66px] flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-center text-[10.5px] font-semibold leading-tight transition', tab === 'help' && !selected.length && panelOpen ? 'bg-[#0A1433] text-white' : 'text-[#3A3934] hover:bg-[#F4F1EB]')}><HelpCircle size={20} strokeWidth={1.8} />Help</button>
           </nav>
-          {panelOpen && (
+          {panelOpen && mode === 'design' && (
             <aside className="relative hidden w-[330px] shrink-0 flex-col border-r border-[#E7E2D8] bg-white lg:flex">
               {selected.length > 0 && (
                 <div className="flex items-center justify-between gap-2 border-b border-[#EFEBE3] px-5 py-2.5">
@@ -506,7 +509,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
               <button type="button" onClick={() => setPanelOpen(false)} title="Hide panel" className="absolute -right-3.5 top-1/2 z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full border border-[#E7E2D8] bg-white text-[#6B6860] shadow-sm hover:text-[#0B0D12]"><PanelLeftClose size={14} /></button>
             </aside>
           )}
-          {!panelOpen && <button type="button" onClick={() => setPanelOpen(true)} title="Show panel" className="absolute left-[86px] top-[74px] z-10 hidden h-8 w-8 place-items-center rounded-full border border-[#E7E2D8] bg-white shadow-sm lg:grid"><PanelLeftOpen size={15} /></button>}
+          {!panelOpen && mode === 'design' && <button type="button" onClick={() => setPanelOpen(true)} title="Show panel" className="absolute left-[86px] top-[74px] z-10 hidden h-8 w-8 place-items-center rounded-full border border-[#E7E2D8] bg-white shadow-sm lg:grid"><PanelLeftOpen size={15} /></button>}
         </>}
 
         {/* Centre */}
@@ -631,7 +634,20 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
               ); })}
             </div>}
             {(sides.length <= 1 || layout === 'flat') && <div className="h-3 shrink-0" />}
-          </> : (
+          </> : threeD ? (
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+              <div className="min-w-0 flex-1 p-3 sm:p-5">
+                <div className="h-full overflow-hidden rounded-2xl border border-[#E8E6E1] bg-[#F7F7F5]">
+                  <Mockup3D onPick={n => { setSide(n); setSel([]); setEditing(null); setLayout('side'); setMode('design'); }} product={product} sides={sides} design={design} material={opts.material} height={typeof window !== 'undefined' && window.innerWidth < 1024 ? 380 : Math.max(440, (typeof window !== 'undefined' ? window.innerHeight : 800) - 170)} />
+                </div>
+              </div>
+              <aside className="shrink-0 border-t border-[#E7E2D8] bg-white p-5 lg:w-[360px] lg:overflow-y-auto lg:border-l lg:border-t-0">
+                <BoxPanel product={product} sides={sides} design={design} opts={opts} setOpts={setOpts} stock={stock} current={sideDef.name} checks={checks} onFix={c => { fix(c); setMode('design'); }}
+                  onPick={n => { setSide(n); setSel([]); setEditing(null); setLayout('side'); setMode('design'); }}
+                  onStart={how => { setMode('design'); setLayout('side'); setSel([]); if (how === 'upload') setTimeout(() => fileIn.current?.click(), 60); else { setTab(how); setPanelOpen(true); if (window.innerWidth < 1024) setSheet('tools'); } }} />
+              </aside>
+            </div>
+          ) : (
             <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 sm:p-5 lg:grid-cols-[1fr_260px]">
               <div className="overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_35%,#fff_0,#ECE8E1_78%)]">
                 {product.style === 'apparel' ? <ShirtMockup product={product} sides={sides} design={design} material={opts.material} /> : <Mockup3D onPick={n => { setSide(n); setSel([]); setEditing(null); setLayout('side'); setMode('design'); }} product={product} sides={sides} design={design} material={opts.material} height={typeof window !== 'undefined' && window.innerWidth < 640 ? 380 : Math.max(420, (typeof window !== 'undefined' ? window.innerHeight : 800) - 230)} />}
