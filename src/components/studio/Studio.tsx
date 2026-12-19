@@ -12,13 +12,13 @@ import './fonts';
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Undo2, Redo2, ZoomIn, ZoomOut, Scan, X, Pencil, HelpCircle, Ruler, Grid3x3, Eraser, Crop, Copy, Trash2, Lock, Unlock, BringToFront, SendToBack, Group, Ungroup, AlignCenterVertical, AlignCenterHorizontal, Link2, Loader2, PanelLeftClose, PanelLeftOpen, Palette, Type, Spline, RotateCw, Sparkles, AlignStartVertical, AlignEndVertical, AlignStartHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Maximize, Minimize, UserRound, CheckCircle2, AlertTriangle, UploadCloud, LayoutTemplate } from 'lucide-react';
-import { resolveSides, type StudioProduct, type StudioSide } from '@/data/studio';
+import { resolveSides, isBoxStyle, type StudioProduct, type StudioSide } from '@/data/studio';
 import { emptyDesign, sideDims, uid, checkDesign, fitText, ensureFonts, loadImage, visibleProducts, boxOf, unionBox, type Design, type Layer, type Options, type SideDesign, type Check as PCheck, type ImageLayer } from './engine';
 import { uploadFile, sendBlob, type Uploaded } from './upload';
 import { Canvas } from './Canvas';
 import { LeftPanel, tabsFor, TAB_BREAKS, HelpPanel, textLayer, type TabId, type EditorApi, type AlignHow } from './Panels';
 import { FlatView } from './Flat';
-import { apparelSizeText } from './Options';
+import { apparelSizeText, customText } from './Options';
 import { AiBox, aiContext, applyAiOps } from './Ai';
 import { Properties, ProductOptions } from './Props';
 import { BgRemover, Cropper, ContextMenu, type MenuItem } from './Modals';
@@ -56,6 +56,12 @@ function rescale(d: Design, from: StudioSide[], to: StudioSide[]): Design {
   }
   return out;
 }
+/** Two designs are the same when every side is the same object or has the same content (a re-render copies the outer object). */
+const sameDesign = (a: Design, b: Design) => {
+  const ks = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of ks) { if (a[k] === b[k]) continue; if (JSON.stringify(a[k] ?? null) !== JSON.stringify(b[k] ?? null)) return false; }
+  return true;
+};
 const registerFont = async (f: Font) => { try { const ff = new FontFace(f.name, `url(${f.url})`); await ff.load(); document.fonts.add(ff); } catch { /* skip broken font */ } };
 
 type View = 'catalog' | 'product' | 'editor' | 'send';
@@ -225,7 +231,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   const commit = useCallback((next?: Design) => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     const n = next ?? cur.current, H = hist.current;
-    if (n === H.base) return;
+    if (n === H.base || sameDesign(n, H.base)) return;
     H.past.push(H.base); if (H.past.length > 100) H.past.shift();
     H.base = n; H.future = []; force(x => x + 1);
   }, []);
@@ -234,6 +240,9 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
     if (mode === 'now') commit(next);
     else if (mode === 'later') { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => commit(), 600); }
   }, [commit, setDesign]);
+  // A new size resizes the design outside the undo history, so start the history afresh from the resized design.
+  const firstSides = useRef(sides);
+  useEffect(() => { if (firstSides.current === sides) return; firstSides.current = sides; hist.current = { past: [], future: [], base: cur.current }; force(x => x + 1); }, [sides]);
   const undo = () => { const H = hist.current; commit(); const prev = H.past.pop(); if (!prev) return; H.future.push(H.base); H.base = prev; cur.current = prev; setDesign(prev); setSel([]); force(x => x + 1); };
   const redo = () => { const H = hist.current; const nx = H.future.pop(); if (!nx) return; H.past.push(H.base); H.base = nx; cur.current = nx; setDesign(nx); setSel([]); force(x => x + 1); };
 
@@ -705,7 +714,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
         <div className="flex items-center gap-3 px-3 py-2.5 sm:px-5">
           <button type="button" onClick={() => { setSel([]); setTab('product'); setPanelOpen(true); setMode('design'); if (window.innerWidth < 1024) setSheet('tools'); }} className="flex min-w-0 items-center gap-3 text-left" title="Product options">
             <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#F4F1EB]"><img src={product.image} alt="" className="h-full w-full object-cover" /></span>
-            <span className="hidden min-w-0 sm:block"><span className="block truncate text-[14px] font-bold">{product.name}</span><span className="block truncate text-[12.5px] text-[#6B6860]">{[product.style === 'apparel' ? (apparelSizeText(product, opts) || 'No sizes picked') : /custom/i.test(opts.size) ? `Custom ${[opts.custom?.l, opts.custom?.w, opts.custom?.h].filter(Boolean).join(' × ')} in` : opts.size || 'Size not chosen yet', opts.material, opts.method].filter(Boolean).join(' · ')}</span></span>
+            <span className="hidden min-w-0 sm:block"><span className="block truncate text-[14px] font-bold">{product.name}</span><span className="block truncate text-[12.5px] text-[#6B6860]">{[product.style === 'apparel' ? (apparelSizeText(product, opts) || 'No sizes picked') : /custom/i.test(opts.size) ? customText(opts, isBoxStyle(product.style || 'flat')) : opts.size || 'Size not chosen yet', opts.material, opts.method].filter(Boolean).join(' · ')}</span></span>
           </button>
           {(warns.length > 0 || allGood) && (
             <button type="button" onClick={() => { if (warns[0]) fix(warns[0]); else { setSel([]); setTab('product'); setPanelOpen(true); setMode('design'); } }}

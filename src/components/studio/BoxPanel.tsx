@@ -4,10 +4,10 @@
  * every side with Designed / + Add print, the product options, and a way to start when nothing is designed yet.
  */
 import { ArrowRight, Plus, UploadCloud, Wand2, LayoutTemplate, AlertTriangle, Info } from 'lucide-react';
-import { METHOD_NOTES, type StudioProduct, type StudioSide } from '@/data/studio';
+import { METHOD_NOTES, isBoxStyle, type StudioProduct, type StudioSide } from '@/data/studio';
 import { sideDims, type Design, type Options, type Check } from './engine';
 import { SideView } from './Canvas';
-import { SizePicker, MaterialPicker } from './Options';
+import { SizePicker, MaterialPicker, CustomSize } from './Options';
 import { Chip } from './Props';
 import { Label, cx } from './ui';
 
@@ -61,6 +61,7 @@ export function BoxPanel({ product, sides, design, opts, setOpts, stock, current
         <div>
           <Label>Size</Label>
           <SizePicker product={product} opts={opts} setOpts={setOpts} chip={chip} />
+          {/custom/i.test(opts.size) && <div className="mt-2.5"><CustomSize box={isBoxStyle(product.style || 'flat')} opts={opts} setOpts={setOpts} compact /></div>}
         </div>
         <div>
           <Label>Material</Label>

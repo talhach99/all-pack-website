@@ -1,6 +1,6 @@
 'use client';
-import { SizePicker, MaterialPicker } from './Options';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { SizePicker, MaterialPicker, CustomSize } from './Options';
+import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Copy, Trash2, Lock, Unlock, Bold, Italic, Underline, CaseUpper, AlignLeft, AlignCenter, AlignRight, FlipHorizontal2, FlipVertical2, CheckCircle2, AlertTriangle, Eraser, Crop,
   AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, BringToFront, SendToBack, Group, Ungroup, Search, ChevronDown, Layers2, AlignHorizontalSpaceAround, AlignVerticalSpaceAround, Info } from 'lucide-react';
@@ -10,6 +10,16 @@ import { layerName, QrForm, type EditorApi } from './Panels';
 import { Label, IconBtn, NumField, Slider, Swatches, Seg, cx } from './ui';
 
 const Section = ({ title, children, right, id }: { title: string; children: React.ReactNode; right?: React.ReactNode; id?: string }) => <div id={id} className="scroll-mt-4 rounded-xl"><Label right={right}>{title}</Label>{children}</div>;
+/** The text box keeps its own copy of what is typed, so a fast typist never loses a letter while the design updates. */
+const TextBox = forwardRef<HTMLTextAreaElement, { id: string; value: string; onChange: (t: string) => void; onBlur: () => void; className: string }>(function TextBox({ id, value, onChange, onBlur, className }, ref) {
+  const [v, setV] = useState(value);
+  const typing = useRef(false);
+  useEffect(() => { setV(value); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!typing.current) setV(value); }, [value]);
+  return <textarea ref={ref} rows={Math.min(5, v.split('\n').length + 1)} value={v} aria-label="Text" className={className}
+    onFocus={() => { typing.current = true; }} onBlur={() => { typing.current = false; if (v !== value) onChange(v); onBlur(); }}
+    onChange={e => { setV(e.target.value); onChange(e.target.value); }} />;
+});
 export const Chip = ({ on, onClick, children, title }: { on: boolean; onClick: () => void; children: React.ReactNode; title?: string }) => (
   <button type="button" title={title} aria-pressed={on} onClick={onClick} className={cx('h-9 rounded-lg border px-3 text-[12.5px] font-semibold transition', on ? 'border-[#2B43F0] bg-[#EEF1FF] text-[#0A208C]' : 'border-[#E3E6EE] bg-white text-[#374151] hover:border-[#C3C9DA]')}>{children}</button>
 );
@@ -50,8 +60,6 @@ export function FontPicker({ value, onChange, custom }: { value: string; onChang
 
 export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: { api: EditorApi; product: StudioProduct; opts: Options; setOpts: (o: Options) => void; checks: Check[]; onFix: (c: Check) => void }) {
   const box = isBoxStyle(product.style || 'flat'), custom = /custom/i.test(opts.size);
-  const cu = opts.custom ?? { l: '', w: '', h: '' };
-  const setC = (k: 'l' | 'w' | 'h') => (e: React.ChangeEvent<HTMLInputElement>) => setOpts({ ...opts, custom: { ...cu, [k]: e.target.value.replace(/[^\d.]/g, '').slice(0, 6) } });
   return (
     <div className="grid gap-5">
       <div>
@@ -62,13 +70,7 @@ export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: {
         <Label>{product.style === 'apparel' ? 'Sizes' : 'Size'}</Label>
         <SizePicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} />
       </div>
-      {custom && (
-        <div className={cx('-mt-2 grid gap-2', box ? 'grid-cols-3' : 'grid-cols-2')}>
-          {(box ? [['l', 'Length'], ['w', 'Width'], ['h', 'Height']] : [['l', 'Width'], ['h', 'Height']]).map(([k, lab]) => (
-            <label key={k} className="block"><span className="mb-1 block text-[11.5px] font-semibold text-[#6B7280]">{lab} (in)</span><input inputMode="decimal" value={cu[k as 'l']} onChange={setC(k as 'l')} className="h-10 w-full rounded-lg border border-[#E3E6EE] px-2.5 text-[14px] font-semibold outline-none focus:border-[#2B43F0]" /></label>
-          ))}
-        </div>
-      )}
+      {custom && <div className="-mt-2"><CustomSize box={box} opts={opts} setOpts={setOpts} /></div>}
       <div>
         <Label>{product.style === 'apparel' ? 'Colour' : 'Material'}</Label>
         <MaterialPicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} />
@@ -182,7 +184,7 @@ export function Properties({ api, product, opts, setOpts, checks, onFix, textRef
       </>}
 
       {l.kind === 'text' && <>
-        <textarea ref={textRef} rows={Math.min(5, l.text.text.split('\n').length + 1)} value={l.text.text} onChange={e => setText({ text: e.target.value })} onBlur={api.commit} aria-label="Text"
+        <TextBox ref={textRef} id={l.id} value={l.text.text} onChange={t => setText({ text: t })} onBlur={api.commit}
           className="w-full resize-none rounded-lg border border-[#E3E6EE] px-3 py-2.5 text-[15px] font-medium outline-none focus:border-[#2B43F0] focus:ring-2 focus:ring-[#2B43F0]/15" />
         <div id="sp-font" className="scroll-mt-4 rounded-xl"><FontPicker value={l.text.font} custom={api.fonts} onChange={f => { const fi = STUDIO_FONTS.find(x => x.name === f); const patch = { font: f, bold: fi ? (fi.bold ? l.text.bold : false) : l.text.bold, italic: fi && !fi.italic ? false : l.text.italic }; setText(patch, 'now'); document.fonts?.load(`700 40px "${f}"`).then(() => api.update(fitText({ ...l, text: { ...l.text, ...patch } }), 'later')); }} /></div>
         <div className="grid grid-cols-[1fr_auto] gap-2">

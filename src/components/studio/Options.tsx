@@ -1,6 +1,7 @@
 'use client';
 /* Size and colour pickers shared by the product page, the editor's Product panel and the send step.
    Apparel: several sizes at once (stored as "S, M, L") and a Printful-style colour swatch grid. */
+import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { apparelHex, isApparel, sizeList, type StudioProduct } from '@/data/studio';
 import type { Options } from './engine';
@@ -84,3 +85,43 @@ export const apparelSizeText = (p: StudioProduct, o: Options) => {
   const withQ = picked.filter(z => parseInt(q[z] || '0', 10) > 0);
   return withQ.length ? withQ.map(z => `${z} × ${q[z]}`).join(', ') : picked.join(', ');
 };
+
+/** Custom size limits (inches). */
+export const CUSTOM_MIN = 0.5, CUSTOM_MAX = 60;
+const okDim = (x?: string) => !!x && +x >= CUSTOM_MIN && +x <= CUSTOM_MAX;
+/** Which dimensions a product's custom size needs: boxes and bags take three, flat items two. */
+export const customKeys = (box: boolean): ['l' | 'w' | 'h', string][] => (box ? [['l', 'Length'], ['w', 'Width'], ['h', 'Height']] : [['l', 'Width'], ['h', 'Height']]);
+/** True when the custom size is complete and inside the limits. */
+export const customReady = (o: Options, box: boolean) => customKeys(box).every(([k]) => okDim(o.custom?.[k]));
+/** Text for a custom size, or a reminder that it still needs entering. */
+export const customText = (o: Options, box: boolean) => (customReady(o, box) ? `Custom ${customKeys(box).map(([k]) => +o.custom![k]!).join(' × ')} in` : 'Custom size (enter sizes)');
+
+/**
+ * Length / width / height boxes for "Custom size". The design is resized only when every box holds a valid size
+ * and the customer leaves the box or presses Enter, never on each key press (owner test, 19 Dec 2026).
+ */
+export function CustomSize({ box, opts, setOpts, compact }: { box: boolean; opts: Options; setOpts: (o: Options) => void; compact?: boolean }) {
+  const cur = opts.custom ?? { l: '', w: '', h: '' };
+  const [v, setV] = useState(cur);
+  useEffect(() => { setV(opts.custom ?? { l: '', w: '', h: '' }); }, [opts.custom?.l, opts.custom?.w, opts.custom?.h]); // eslint-disable-line react-hooks/exhaustive-deps
+  const keys = customKeys(box);
+  const bad = keys.filter(([k]) => v[k] && !okDim(v[k]));
+  const empty = keys.some(([k]) => !v[k]);
+  const apply = () => { if (bad.length || empty) return; if (keys.every(([k]) => v[k] === (cur[k] ?? ''))) return; setOpts({ ...opts, custom: { ...cur, ...v } }); };
+  return (
+    <div>
+      <div className={cx('grid gap-2', box ? 'grid-cols-3' : 'grid-cols-2')}>
+        {keys.map(([k, lab]) => (
+          <label key={k} className="block"><span className="mb-1 block text-[11.5px] font-semibold text-[#6B7280]">{lab} (in)</span>
+            <input inputMode="decimal" value={v[k] ?? ''} aria-invalid={!!(v[k] && !okDim(v[k]))}
+              onChange={e => setV({ ...v, [k]: e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 5) })}
+              onBlur={apply} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } }}
+              className={cx('w-full rounded-lg border px-2.5 font-semibold outline-none focus:border-[#2B43F0]', compact ? 'h-9 text-[13.5px]' : 'h-10 text-[14px]', v[k] && !okDim(v[k]) ? 'border-[#D92D20]' : 'border-[#E3E6EE]')} /></label>
+        ))}
+      </div>
+      <p className={cx('mt-1.5 text-[12px] leading-[1.45]', bad.length ? 'font-semibold text-[#B42318]' : 'text-[#6B7280]')}>
+        {bad.length ? `Each size must be between ${CUSTOM_MIN} and ${CUSTOM_MAX} inches.` : empty ? 'Enter every size in inches. Your design is resized when you finish.' : 'Your design is resized to this size.'}
+      </p>
+    </div>
+  );
+}

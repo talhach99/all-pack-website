@@ -4,8 +4,8 @@ import { planText, planShort } from './Start';
 import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Loader2, FileText, ShoppingBag, MessageCircle, Send, Link2, Copy, CheckCircle2 } from 'lucide-react';
-import { METHOD_NOTES, type StudioProduct, type StudioSide } from '@/data/studio';
-import { SizePicker, MaterialPicker, SizeQuantities, apparelSizeText, pickedSizes } from './Options';
+import { METHOD_NOTES, isBoxStyle, type StudioProduct, type StudioSide } from '@/data/studio';
+import { SizePicker, MaterialPicker, SizeQuantities, apparelSizeText, pickedSizes, CustomSize, customReady, customText } from './Options';
 import { isPrinted, sideDims, ensureFonts, renderSide, canvasBlob, type Design, type Options } from './engine';
 import { sendBlob, type Uploaded } from './upload';
 import { SideView } from './Canvas';
@@ -147,7 +147,7 @@ function Footer({ onBack, backLabel, next }: { onBack: () => void; backLabel: st
     </footer>
   );
 }
-const sizeText = (o: Options, p?: StudioProduct) => (p?.style === 'apparel' ? apparelSizeText(p, o) : /custom/i.test(o.size) && o.custom ? `Custom ${[o.custom.l, o.custom.w, o.custom.h].filter(Boolean).join(' × ')} in` : o.size);
+const sizeText = (o: Options, p?: StudioProduct) => (p?.style === 'apparel' ? apparelSizeText(p, o) : /custom/i.test(o.size) ? customText(o, isBoxStyle(p?.style || 'flat')) : o.size);
 export const payload = (product: StudioProduct, sides: StudioSide[], design: Design, opts: Options) => {
   let fonts: { name: string; url: string }[] = [];
   try { fonts = JSON.parse(localStorage.getItem('ap-studio-draft-v1') || '{}').fonts ?? []; } catch { /* none */ }
@@ -222,7 +222,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
 
   const missing = [
     product.methods.length > 1 && !opts.method ? 'printing method' : '',
-    product.style === 'apparel' ? (!pickedSizes(product, opts).length ? 'sizes' : '') : product.sizes.length > 1 && !opts.size ? 'size' : '',
+    product.style === 'apparel' ? (!pickedSizes(product, opts).length ? 'sizes' : '') : (product.sizes.length > 1 && !opts.size) || (/custom/i.test(opts.size) && !customReady(opts, isBoxStyle(product.style || 'flat'))) ? 'size' : '',
     product.materials.length > 1 && !opts.material ? (product.style === 'apparel' ? 'colour' : 'material') : '',
   ].filter(Boolean);
   const submit = async (e: React.FormEvent) => {
@@ -281,7 +281,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
             <fieldset id="studio-choices" className="grid scroll-mt-24 gap-4 rounded-2xl border border-[#E6E8EF] p-4 sm:p-5">
               <legend className="px-1 text-[15px] font-bold">Your options</legend>
               <div><div className="mb-2 text-[13px] font-semibold text-[#374151]">Printing</div><MethodCards product={product} opts={opts} setOpts={setOpts} /></div>
-              {product.sizes.length > 0 && <div><div className="mb-2 text-[13px] font-semibold text-[#374151]">{product.style === 'apparel' ? 'Sizes' : 'Size'}</div><SizePicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <button key={z} type="button" aria-pressed={on} onClick={onClick} className={cx('min-h-10 rounded-lg border px-3.5 py-2 text-[13.5px] font-semibold transition', on ? 'border-[#0B0D12] ring-1 ring-[#0B0D12]' : 'border-[#E3E6EE] hover:border-[#B9B2A3]')}>{z}</button>} /></div>}
+              {product.sizes.length > 0 && <div><div className="mb-2 text-[13px] font-semibold text-[#374151]">{product.style === 'apparel' ? 'Sizes' : 'Size'}</div><SizePicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <button key={z} type="button" aria-pressed={on} onClick={onClick} className={cx('min-h-10 rounded-lg border px-3.5 py-2 text-[13.5px] font-semibold transition', on ? 'border-[#0B0D12] ring-1 ring-[#0B0D12]' : 'border-[#E3E6EE] hover:border-[#B9B2A3]')}>{z}</button>} />{/custom/i.test(opts.size) && product.style !== 'apparel' && <div className="mt-2.5 max-w-[420px]"><CustomSize box={isBoxStyle(product.style || 'flat')} opts={opts} setOpts={setOpts} /></div>}</div>}
               {product.materials.length > 0 && <div><div className="mb-2 text-[13px] font-semibold text-[#374151]">{product.style === 'apparel' ? 'Colour' : 'Material'}</div><MaterialPicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <button key={z} type="button" aria-pressed={on} onClick={onClick} className={cx('min-h-10 rounded-lg border px-3.5 py-2 text-[13.5px] font-semibold transition', on ? 'border-[#0B0D12] ring-1 ring-[#0B0D12]' : 'border-[#E3E6EE] hover:border-[#B9B2A3]')}>{z}</button>} /></div>}
             </fieldset>
             <div className="grid gap-4 sm:grid-cols-2">
