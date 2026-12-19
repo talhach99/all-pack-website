@@ -84,10 +84,10 @@ export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: {
           ))}
         </div>
       </div>
-      <div>
+      {checks.some(c => c.level !== 'ok') && <div>
         <Label>Print check</Label>
         <ul className="grid gap-1.5">
-          {checks.map((c, i) => (
+          {checks.filter(c => c.level !== 'ok').map((c, i) => (
             <li key={i}>
               <button type="button" disabled={!c.layer} onClick={() => onFix(c)} className={cx('flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-semibold leading-[1.45]', c.level === 'ok' ? 'bg-[#F0FDF4] text-[#166534]' : c.level === 'info' ? 'bg-[#F4F2EE] font-medium text-[#55534D]' : 'bg-[#FFFBEB] text-[#92400E]', c.layer && 'hover:brightness-[.98]')}>
                 {c.level === 'ok' ? <CheckCircle2 size={15} className="mt-px shrink-0" /> : c.level === 'info' ? <Info size={15} className="mt-px shrink-0" /> : <AlertTriangle size={15} className="mt-px shrink-0" />}{c.text}
@@ -95,7 +95,7 @@ export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: {
             </li>
           ))}
         </ul>
-      </div>
+      </div>}
     </div>
   );
 }

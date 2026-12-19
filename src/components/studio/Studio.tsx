@@ -11,12 +11,12 @@ import '@fontsource/pacifico/400.css';
 import './fonts';
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Undo2, Redo2, ZoomIn, ZoomOut, Scan, X, Pencil, HelpCircle, Ruler, Grid3x3, ChevronLeft, Eraser, Crop, Copy, Trash2, Lock, Unlock, BringToFront, SendToBack, Group, Ungroup, AlignCenterVertical, AlignCenterHorizontal, Link2, Loader2, PanelLeftClose, PanelLeftOpen, Palette, Type, Spline, RotateCw, Sparkles, AlignStartVertical, AlignEndVertical, AlignStartHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Maximize, Minimize, UserRound, CheckCircle2, AlertTriangle, UploadCloud, LayoutTemplate } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Undo2, Redo2, ZoomIn, ZoomOut, Scan, X, Pencil, HelpCircle, Ruler, Grid3x3, Eraser, Crop, Copy, Trash2, Lock, Unlock, BringToFront, SendToBack, Group, Ungroup, AlignCenterVertical, AlignCenterHorizontal, Link2, Loader2, PanelLeftClose, PanelLeftOpen, Palette, Type, Spline, RotateCw, Sparkles, AlignStartVertical, AlignEndVertical, AlignStartHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Maximize, Minimize, UserRound, CheckCircle2, AlertTriangle, UploadCloud, LayoutTemplate } from 'lucide-react';
 import { resolveSides, type StudioProduct, type StudioSide } from '@/data/studio';
 import { emptyDesign, sideDims, uid, checkDesign, fitText, ensureFonts, loadImage, visibleProducts, boxOf, unionBox, type Design, type Layer, type Options, type SideDesign, type Check as PCheck, type ImageLayer } from './engine';
 import { uploadFile, sendBlob, type Uploaded } from './upload';
 import { Canvas } from './Canvas';
-import { LeftPanel, TABS, TAB_BREAKS, HelpPanel, textLayer, type TabId, type EditorApi, type AlignHow } from './Panels';
+import { LeftPanel, tabsFor, TAB_BREAKS, HelpPanel, textLayer, type TabId, type EditorApi, type AlignHow } from './Panels';
 import { FlatView } from './Flat';
 import { apparelSizeText } from './Options';
 import { AiBox, aiContext, applyAiOps } from './Ai';
@@ -389,6 +389,8 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   useEffect(() => { const on = () => setFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', on); return () => document.removeEventListener('fullscreenchange', on); }, []);
   const toggleFull = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch { /* not supported (iPhone) */ } };
   const boxy = ['mailer', 'tuck', 'rsc', 'rigid', 'tray'].includes(product.style);
+  const TABS = tabsFor(product);
+  const curTab: TabId = TABS.some(t => t.id === tab) ? (tab as TabId) : 'product';
   /** AI box: sends the request with a summary of the design, then applies the edits as one undo step. */
   const askAi = async (message: string): Promise<string> => {
     commit();
@@ -476,7 +478,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
         {mode === 'design' && start === 'online' && <>
           <nav aria-label="Tools" className="hidden w-[78px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-[#E7E2D8] bg-white py-3 lg:flex">
             {TABS.map(t => {
-              const on = tab === t.id && !selected.length && panelOpen;
+              const on = curTab === t.id && tab !== 'help' && !selected.length && panelOpen;
               return (
                 <Fragment key={t.id}>
                   <button type="button" onClick={() => { setSel([]); setEditing(null); setTab(t.id); setPanelOpen(true); }} aria-pressed={on}
@@ -495,9 +497,12 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
           {panelOpen && (
             <aside className="relative hidden w-[330px] shrink-0 flex-col border-r border-[#E7E2D8] bg-white lg:flex">
               {selected.length > 0 && (
-                <button type="button" onClick={() => { setSel([]); setEditing(null); }} className="flex items-center gap-1 border-b border-[#EFEBE3] px-5 py-3 text-left text-[13px] font-semibold text-[#2B43F0] hover:bg-[#FBFAF7]"><ChevronLeft size={16} />Back to {tab === 'help' ? 'help' : TABS.find(t => t.id === tab)?.label.toLowerCase()}</button>
+                <div className="flex items-center justify-between gap-2 border-b border-[#EFEBE3] px-5 py-2.5">
+                  <span className="text-[13.5px] font-bold">{selected.length > 1 ? `Editing ${selected.length} items` : one?.kind === 'text' ? 'Editing text' : one?.kind === 'image' ? 'Editing picture' : 'Editing shape'}</span>
+                  <button type="button" onClick={() => { setSel([]); setEditing(null); }} className="flex h-8 items-center gap-1 rounded-full border border-[#E7E2D8] px-3 text-[12.5px] font-semibold hover:bg-[#F4F1EB]"><Check size={14} />Done</button>
+                </div>
               )}
-              <div className="min-h-0 flex-1 overflow-y-auto p-5">{selected.length ? props : tab === 'help' ? <HelpPanel whatsapp={whatsapp} email={email} onDesigners={designers} /> : <LeftPanel tab={tab} api={api} product={productPanel} />}</div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-5">{selected.length ? props : tab === 'help' ? <HelpPanel whatsapp={whatsapp} email={email} onDesigners={designers} /> : <LeftPanel tab={curTab} api={api} product={productPanel} />}</div>
               <button type="button" onClick={() => setPanelOpen(false)} title="Hide panel" className="absolute -right-3.5 top-1/2 z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full border border-[#E7E2D8] bg-white text-[#6B6860] shadow-sm hover:text-[#0B0D12]"><PanelLeftClose size={14} /></button>
             </aside>
           )}
@@ -516,7 +521,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                 {sides.map(s => (
                   <button key={s.name} type="button" onClick={() => { setSide(s.name); setSel([]); setEditing(null); setLayout('side'); }}
                     className={cx('relative h-9 shrink-0 rounded-full px-4 text-[13.5px] font-semibold transition', side === s.name && layout === 'side' ? 'bg-[#DCE4FB] text-[#0A208C]' : 'text-[#3A3934] hover:bg-white')}>
-                    {s.name}{used(s.name) && side !== s.name && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#2B43F0]" />}
+                    {s.name}{!used(s.name) && <span className={cx('ml-1.5 text-[11.5px] font-medium', side === s.name && layout === 'side' ? 'text-[#0A208C]/60' : 'text-[#9A958A]')}>Blank</span>}
                   </button>
                 ))}
               </div>
@@ -598,6 +603,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
               </div>
               <div className="flex h-[52px] shrink-0 items-center gap-2 border-t border-[#F0EDE7] px-2 sm:px-3">
                 <button type="button" onClick={() => setAiOpen(true)} className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#0A1433] px-3 text-[12.5px] font-semibold text-white sm:hidden"><Sparkles size={15} />AI</button>
+                <button type="button" onClick={() => setAiOpen(true)} title="Describe a change and the AI edits your design" className="hidden h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#E7E2D8] px-3.5 text-[12.5px] font-semibold text-[#0A1433] hover:bg-[#F4F1EB] sm:flex"><Sparkles size={15} />Ask AI to edit</button>
                 {layout === 'side' && guides && <div className="hidden items-center gap-3 text-[11.5px] font-semibold text-[#6B6860] xl:flex">
                   <span className="flex items-center gap-1.5"><i className="w-4 border-t-2 border-dashed border-[#0A208C]/60" />Safe area</span>
                   <span className="flex items-center gap-1.5"><i className="w-4 border-t border-[#0B0D12]/40" />Trim</span>
@@ -614,8 +620,6 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
               </div>
             </div>
 
-            {/* AI design box: describe a change in plain words */}
-            <div className="mx-3 mt-2.5 hidden sm:mx-5 sm:block"><AiBox ask={askAi} /></div>
 
             {/* Every side as a small picture, like Printful's colour strip */}
             {sides.length > 1 && layout === 'side' && <div className="hidden justify-center gap-2.5 overflow-x-auto px-5 pb-3 pt-2.5 [scrollbar-width:none] md:flex">
@@ -643,7 +647,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                     </button>
                   ); })}
                 </div>
-                <ul className="grid gap-1.5">{checks.map((c, i) => <li key={i} className={cx('rounded-xl px-3 py-2 text-[12.5px] font-semibold leading-[1.45]', c.level === 'ok' ? 'bg-[#F0FDF4] text-[#166534]' : c.level === 'info' ? 'bg-[#F4F2EE] font-medium text-[#55534D]' : 'bg-[#FFFBEB] text-[#92400E]')}>{c.text}</li>)}</ul>
+                <ul className="grid gap-1.5">{checks.filter(c => c.level !== 'ok').map((c, i) => <li key={i} className={cx('rounded-xl px-3 py-2 text-[12.5px] font-semibold leading-[1.45]', c.level === 'ok' ? 'bg-[#F0FDF4] text-[#166534]' : c.level === 'info' ? 'bg-[#F4F2EE] font-medium text-[#55534D]' : 'bg-[#FFFBEB] text-[#92400E]')}>{c.text}</li>)}</ul>
               </div>
             </div>
           )}
@@ -655,7 +659,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
         <div className="flex items-center gap-3 px-3 py-2.5 sm:px-5">
           <button type="button" onClick={() => { setSel([]); setTab('product'); setPanelOpen(true); setMode('design'); if (window.innerWidth < 1024) setSheet('tools'); }} className="flex min-w-0 items-center gap-3 text-left" title="Product options">
             <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#F4F1EB]"><img src={product.image} alt="" className="h-full w-full object-cover" /></span>
-            <span className="hidden min-w-0 sm:block"><span className="block truncate text-[14px] font-bold">{product.name}</span><span className="block truncate text-[12.5px] text-[#6B6860]">{[product.style === 'apparel' ? (apparelSizeText(product, opts) || 'No sizes picked') : /custom/i.test(opts.size) ? `Custom ${[opts.custom?.l, opts.custom?.w, opts.custom?.h].filter(Boolean).join(' × ')} in` : opts.size, opts.material, opts.method].filter(Boolean).join(' · ')}</span></span>
+            <span className="hidden min-w-0 sm:block"><span className="block truncate text-[14px] font-bold">{product.name}</span><span className="block truncate text-[12.5px] text-[#6B6860]">{[product.style === 'apparel' ? (apparelSizeText(product, opts) || 'No sizes picked') : /custom/i.test(opts.size) ? `Custom ${[opts.custom?.l, opts.custom?.w, opts.custom?.h].filter(Boolean).join(' × ')} in` : opts.size || 'Size not chosen yet', opts.material, opts.method].filter(Boolean).join(' · ')}</span></span>
           </button>
           {(warns.length > 0 || allGood) && (
             <button type="button" onClick={() => { if (warns[0]) fix(warns[0]); else { setSel([]); setTab('product'); setPanelOpen(true); setMode('design'); } }}
@@ -670,9 +674,9 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
             <button type="button" onClick={() => { commit(); onNext(); }} className="ap-sbtn ap-sbtn-black h-11 rounded-full px-5 text-[14px]">Request a quote<ArrowRight size={17} /></button>
           </div>
         </div>
-        {mode === 'design' && start === 'online' && <div className="grid grid-cols-8 border-t border-[#EFEBE3] lg:hidden">
+        {mode === 'design' && start === 'online' && <div className="grid border-t border-[#EFEBE3] lg:hidden" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
           {TABS.map(t => (
-            <button key={t.id} type="button" onClick={() => { setSel([]); setTab(t.id); setSheet('tools'); }} className={cx('flex flex-col items-center gap-1 py-2 text-[10px] font-semibold leading-tight', sheet === 'tools' && tab === t.id ? 'text-[#0A208C]' : 'text-[#4B4A45]')}>
+            <button key={t.id} type="button" onClick={() => { setSel([]); setTab(t.id); setSheet('tools'); }} className={cx('flex flex-col items-center gap-1 py-2 text-[10px] font-semibold leading-tight', sheet === 'tools' && curTab === t.id ? 'text-[#0A208C]' : 'text-[#4B4A45]')}>
               <t.icon size={19} strokeWidth={1.8} /><span className="max-w-[48px] truncate">{t.id === 'templates' ? 'Designs' : t.id === 'background' ? 'Fill' : t.id === 'starter' ? 'Start' : t.label}</span>
             </button>
           ))}
@@ -687,14 +691,14 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
               <span className="mx-auto h-1.5 w-10 rounded-full bg-[#E7E2D8]" />
               <IconBtn title="Close" onClick={() => setSheet(null)} className="absolute right-3 top-3"><X size={18} /></IconBtn>
             </div>
-            {sheet === 'tools' && !selected.length ? (tab === 'help' ? <HelpPanel whatsapp={whatsapp} email={email} onDesigners={designers} /> : <LeftPanel tab={tab} api={api} product={productPanel} />) : props}
+            {sheet === 'tools' && !selected.length ? (tab === 'help' ? <HelpPanel whatsapp={whatsapp} email={email} onDesigners={designers} /> : <LeftPanel tab={curTab} api={api} product={productPanel} />) : props}
           </div>
         </div>
       )}
       {aiOpen && (
-        <div className="fixed inset-0 z-40 sm:hidden" role="dialog" aria-modal="true" aria-label="Describe a change">
-          <button type="button" aria-label="Close" className="absolute inset-0 bg-[#0B0D12]/30" onClick={() => setAiOpen(false)} />
-          <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white p-4 pb-6 shadow-2xl">
+        <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Describe a change">
+          <button type="button" aria-label="Close" className="absolute inset-0 bg-[#0B0D12]/30 sm:bg-[#0B0D12]/10" onClick={() => setAiOpen(false)} />
+          <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white p-4 pb-6 shadow-2xl sm:inset-x-auto sm:bottom-[104px] sm:left-1/2 sm:w-[min(680px,calc(100vw-48px))] sm:-translate-x-1/2 sm:rounded-2xl sm:pb-4 lg:left-[calc(50%+204px)] lg:w-[min(680px,calc(100vw-500px))]">
             <div className="mb-3 flex items-center justify-between"><span className="text-[15px] font-bold">Describe a change</span><IconBtn title="Close" onClick={() => setAiOpen(false)}><X size={18} /></IconBtn></div>
             <AiBox ask={askAi} />
           </div>

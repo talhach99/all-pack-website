@@ -38,6 +38,8 @@ export const TABS = [
   { id: 'templates', label: 'Templates', icon: LayoutTemplate },
   { id: 'background', label: 'Background', icon: PaintBucket },
 ] as const;
+/** Tabs shown for a product: clothing has no Background fill (it would print a solid block on the shirt). */
+export const tabsFor = (p: Pick<StudioProduct, 'style'>) => TABS.filter(t => !(t.id === 'background' && p.style === 'apparel'));
 /** Where the rail draws a thin divider (after these tabs). */
 export const TAB_BREAKS: string[] = ['layers'];
 export type TabId = (typeof TABS)[number]['id'];
@@ -163,7 +165,7 @@ function StarterPanel({ api }: { api: EditorApi }) {
             {picks.map(t => (
               <button key={t.id} type="button" onClick={() => { api.setDesign(build(t)); api.select([]); }} className="group text-left">
                 <div className="grid aspect-[16/10] place-items-center overflow-hidden rounded-xl border border-[#E6E8EF] bg-[#F6F7FB] p-3 transition group-hover:border-[#0A1433]">
-                  <SideView w={fd.w} h={fd.h} sd={build(t, [first])[first.name]} className="max-h-full max-w-full shadow-[0_2px_8px_rgba(11,26,92,.12)]" />
+                  <SideView w={fd.w} h={fd.h} sd={build(t, [first])[first.name]} stock={api.stock} className="max-h-full max-w-full shadow-[0_2px_8px_rgba(11,26,92,.12)]" />
                 </div>
                 <div className="mt-1.5 flex items-center justify-between text-[12.5px] font-semibold"><span>{t.name}</span><span className="text-[#2B43F0]">Use this design →</span></div>
               </button>
@@ -217,7 +219,7 @@ function TemplatesPanel({ api }: { api: EditorApi }) {
             {list.filter(t => t.group === g).map(t => (
               <button key={t.id} type="button" onClick={() => use(t)} className="group text-left">
                 <div className="grid aspect-[4/3] place-items-center overflow-hidden rounded-xl border border-[#E6E8EF] bg-[#F6F7FB] p-2 transition group-hover:border-[#2B43F0]">
-                  <SideView w={fd.w} h={fd.h} sd={applyTemplate(t, [first], brand)[first.name]} className="max-h-full max-w-full shadow-[0_2px_8px_rgba(11,26,92,.12)]" />
+                  <SideView w={fd.w} h={fd.h} sd={applyTemplate(t, [first], brand)[first.name]} stock={api.stock} className="max-h-full max-w-full shadow-[0_2px_8px_rgba(11,26,92,.12)]" />
                 </div>
                 <div className="mt-1.5 text-[12px] font-semibold text-[#374151]">{t.name}</div>
               </button>
@@ -264,15 +266,24 @@ const PACK_TEXT: { label: React.ReactNode; title: string; t: Partial<TextProps>;
 ];
 /** Ready headings (Packhelp-style): two or three lines in matching fonts, added as one group. */
 type Line = { t: Partial<TextProps>; k: number };
-const HEADLINES: { title: string; lines: Line[]; preview: React.ReactNode }[] = [
-  { title: 'Thank you for your order', lines: [{ t: { text: 'THANK YOU', font: 'Cormorant Garamond', bold: true, spacing: 6 }, k: 0.14 }, { t: { text: 'FOR YOUR ORDER', font: 'Montserrat', spacing: 30 }, k: 0.04 }], preview: <span className="leading-tight"><span className="block text-[17px]" style={{ fontFamily: 'Cormorant Garamond', fontWeight: 700, letterSpacing: '.06em' }}>THANK YOU</span><span className="block text-[8px] tracking-[.3em]" style={{ fontFamily: 'Montserrat' }}>FOR YOUR ORDER</span></span> },
+const HEADLINES: { title: string; pack?: boolean; lines: Line[]; preview: React.ReactNode }[] = [
+  { title: 'Thank you for your order', pack: true, lines: [{ t: { text: 'THANK YOU', font: 'Cormorant Garamond', bold: true, spacing: 6 }, k: 0.14 }, { t: { text: 'FOR YOUR ORDER', font: 'Montserrat', spacing: 30 }, k: 0.04 }], preview: <span className="leading-tight"><span className="block text-[17px]" style={{ fontFamily: 'Cormorant Garamond', fontWeight: 700, letterSpacing: '.06em' }}>THANK YOU</span><span className="block text-[8px] tracking-[.3em]" style={{ fontFamily: 'Montserrat' }}>FOR YOUR ORDER</span></span> },
   { title: 'Eid Mubarak', lines: [{ t: { text: 'Eid Mubarak', font: 'Great Vibes' }, k: 0.17 }, { t: { text: 'WITH LOVE AND BEST WISHES', font: 'Montserrat', spacing: 25 }, k: 0.035 }], preview: <span className="leading-tight"><span className="block text-[22px]" style={{ fontFamily: 'Great Vibes' }}>Eid Mubarak</span><span className="block text-[7px] tracking-[.25em]" style={{ fontFamily: 'Montserrat' }}>WITH LOVE AND BEST WISHES</span></span> },
-  { title: 'Fresh baked daily', lines: [{ t: { text: 'FRESH', font: 'Anton', spacing: 4 }, k: 0.18 }, { t: { text: 'BAKED DAILY', font: 'Montserrat', bold: true, spacing: 35 }, k: 0.045 }], preview: <span className="leading-none"><span className="block text-[22px]" style={{ fontFamily: 'Anton' }}>FRESH</span><span className="block text-[8px] font-bold tracking-[.35em]" style={{ fontFamily: 'Montserrat' }}>BAKED DAILY</span></span> },
+  { title: 'Fresh baked daily', pack: true, lines: [{ t: { text: 'FRESH', font: 'Anton', spacing: 4 }, k: 0.18 }, { t: { text: 'BAKED DAILY', font: 'Montserrat', bold: true, spacing: 35 }, k: 0.045 }], preview: <span className="leading-none"><span className="block text-[22px]" style={{ fontFamily: 'Anton' }}>FRESH</span><span className="block text-[8px] font-bold tracking-[.35em]" style={{ fontFamily: 'Montserrat' }}>BAKED DAILY</span></span> },
   { title: 'Handmade with love', lines: [{ t: { text: 'Handmade', font: 'Dancing Script', bold: true }, k: 0.15 }, { t: { text: 'WITH LOVE', font: 'Montserrat', spacing: 30 }, k: 0.04 }], preview: <span className="leading-tight"><span className="block text-[20px] font-bold" style={{ fontFamily: 'Dancing Script' }}>Handmade</span><span className="block text-[8px] tracking-[.3em]" style={{ fontFamily: 'Montserrat' }}>WITH LOVE</span></span> },
   { title: 'Brand and established year', lines: [{ t: { text: 'YOUR BRAND', font: 'Cinzel', bold: true, spacing: 12 }, k: 0.1 }, { t: { text: 'EST. 2026', font: 'Montserrat', spacing: 40 }, k: 0.035 }], preview: <span className="leading-tight"><span className="block text-[14px] font-bold tracking-[.12em]" style={{ fontFamily: 'Cinzel' }}>YOUR BRAND</span><span className="block text-[8px] tracking-[.4em]" style={{ fontFamily: 'Montserrat' }}>EST. 2026</span></span> },
   { title: 'Follow us', lines: [{ t: { text: 'Share your unboxing', font: 'Playfair Display', italic: true }, k: 0.07 }, { t: { text: '@yourbrand', font: 'Montserrat', bold: true }, k: 0.06 }], preview: <span className="leading-tight"><span className="block text-[13px] italic" style={{ fontFamily: 'Playfair Display' }}>Share your unboxing</span><span className="block text-[11px] font-bold" style={{ fontFamily: 'Montserrat' }}>@yourbrand</span></span> },
   { title: 'Ramadan Kareem', lines: [{ t: { text: 'RAMADAN', font: 'Cinzel', bold: true, spacing: 20 }, k: 0.1 }, { t: { text: 'Kareem', font: 'Great Vibes' }, k: 0.12 }], preview: <span className="leading-tight"><span className="block text-[13px] font-bold tracking-[.2em]" style={{ fontFamily: 'Cinzel' }}>RAMADAN</span><span className="block text-[18px]" style={{ fontFamily: 'Great Vibes' }}>Kareem</span></span> },
-  { title: 'Product and weight', lines: [{ t: { text: 'Product Name', font: 'Playfair Display', bold: true }, k: 0.09 }, { t: { text: 'NET WT. 250 g', font: 'Montserrat', spacing: 20 }, k: 0.04 }], preview: <span className="leading-tight"><span className="block text-[15px] font-bold" style={{ fontFamily: 'Playfair Display' }}>Product Name</span><span className="block text-[8px] tracking-[.2em]" style={{ fontFamily: 'Montserrat' }}>NET WT. 250 g</span></span> },
+  { title: 'Product and weight', pack: true, lines: [{ t: { text: 'Product Name', font: 'Playfair Display', bold: true }, k: 0.09 }, { t: { text: 'NET WT. 250 g', font: 'Montserrat', spacing: 20 }, k: 0.04 }], preview: <span className="leading-tight"><span className="block text-[15px] font-bold" style={{ fontFamily: 'Playfair Display' }}>Product Name</span><span className="block text-[8px] tracking-[.2em]" style={{ fontFamily: 'Montserrat' }}>NET WT. 250 g</span></span> },
+];
+/** Ready lines for T-shirts, hoodies and polos (shown instead of the packaging text). */
+const APPAREL_LINES: { title: string; lines: Line[]; preview: React.ReactNode }[] = [
+  { title: 'Player name and number', lines: [{ t: { text: 'PLAYER', font: 'Montserrat', bold: true, spacing: 30 }, k: 0.06 }, { t: { text: '10', font: 'Anton' }, k: 0.42 }], preview: <span className="leading-none"><span className="block text-[8px] font-bold tracking-[.3em]" style={{ fontFamily: 'Montserrat' }}>PLAYER</span><span className="block text-[24px]" style={{ fontFamily: 'Anton' }}>10</span></span> },
+  { title: 'Staff', lines: [{ t: { text: 'STAFF', font: 'Archivo Black', spacing: 8 }, k: 0.16 }], preview: <span className="text-[17px] tracking-[.08em]" style={{ fontFamily: 'Archivo Black' }}>STAFF</span> },
+  { title: 'Event crew', lines: [{ t: { text: 'EVENT CREW', font: 'Montserrat', bold: true, spacing: 10 }, k: 0.1 }, { t: { text: '2026', font: 'Montserrat', spacing: 40 }, k: 0.045 }], preview: <span className="leading-tight"><span className="block text-[12px] font-bold tracking-[.1em]" style={{ fontFamily: 'Montserrat' }}>EVENT CREW</span><span className="block text-[8px] tracking-[.4em]" style={{ fontFamily: 'Montserrat' }}>2026</span></span> },
+  { title: 'Team name, curved', lines: [{ t: { text: 'TEAM NAME', font: 'Oswald', bold: true, curve: 40, spacing: 8 }, k: 0.12 }], preview: <span className="text-[14px] font-bold tracking-[.08em]" style={{ fontFamily: 'Oswald' }}>TEAM NAME</span> },
+  { title: 'Small chest logo text', lines: [{ t: { text: 'YOUR BRAND', font: 'Montserrat', bold: true, spacing: 20 }, k: 0.06 }], preview: <span className="text-[10px] font-bold tracking-[.2em]" style={{ fontFamily: 'Montserrat' }}>YOUR BRAND</span> },
+  { title: 'Script word', lines: [{ t: { text: 'Signature', font: 'Great Vibes' }, k: 0.2 }], preview: <span className="text-[22px]" style={{ fontFamily: 'Great Vibes' }}>Signature</span> },
 ];
 const headline = (api: EditorApi, lines: Line[]): Layer[] => {
   const ls = lines.map(x => textLayer(api, x.t, x.k)), gap = Math.min(api.w, api.h) * 0.025, total = ls.reduce((a, l) => a + l.h, 0) + gap * (ls.length - 1), g = uid();
@@ -282,9 +293,10 @@ const headline = (api: EditorApi, lines: Line[]): Layer[] => {
 
 function TextPanel({ api }: { api: EditorApi }) {
   const fontIn = useRef<HTMLInputElement>(null);
+  const wear = api.product.style === 'apparel';
   return (
     <div className="grid gap-5">
-      <H>Text</H>
+      <H sub={wear ? `Text styles that suit your ${api.product.name}` : undefined}>Text</H>
       <div className="grid gap-2">
         <button type="button" className="ap-sbtn ap-sbtn-pri h-11 justify-center" onClick={() => api.add(textLayer(api, { text: 'Add a heading', bold: true }, 0.12))}><Type size={16} />Add a heading</button>
         <div className="grid grid-cols-2 gap-2">
@@ -292,10 +304,18 @@ function TextPanel({ api }: { api: EditorApi }) {
           <button type="button" className="ap-sbtn justify-center" onClick={() => api.add(textLayer(api, { text: 'Small text' }, 0.045))}>Small text</button>
         </div>
       </div>
+      {wear && (
+        <div>
+          <Label>{api.product.name} text</Label>
+          <div className="grid grid-cols-2 gap-2.5">
+            {APPAREL_LINES.map(c => <Tile key={c.title} title={`Add ${c.title}`} onClick={() => api.add(headline(api, c.lines))} className="h-[68px] px-1.5 text-center text-[#0B0D12]">{c.preview}</Tile>)}
+          </div>
+        </div>
+      )}
       <div>
         <Label>Ready headings</Label>
         <div className="grid grid-cols-2 gap-2.5">
-          {HEADLINES.map(c => <Tile key={c.title} title={`Add ${c.title}`} onClick={() => api.add(headline(api, c.lines))} className="h-[76px] px-1.5 text-center text-[#0B0D12]">{c.preview}</Tile>)}
+          {HEADLINES.filter(c => !(wear && c.pack)).map(c => <Tile key={c.title} title={`Add ${c.title}`} onClick={() => api.add(headline(api, c.lines))} className="h-[76px] px-1.5 text-center text-[#0B0D12]">{c.preview}</Tile>)}
         </div>
       </div>
       <div>
@@ -304,12 +324,14 @@ function TextPanel({ api }: { api: EditorApi }) {
           {COMBOS.map(c => <Tile key={c.label} title={`Add ${c.label} text`} onClick={() => api.add(textLayer(api, c.t, c.k))} className="h-[68px] text-[18px] text-[#0B0D12]"><span style={c.style}>{c.label}</span></Tile>)}
         </div>
       </div>
-      <div>
-        <Label>Packaging text</Label>
-        <div className="grid grid-cols-3 gap-2">
-          {PACK_TEXT.map((c, i) => <Tile key={i} title={`Add ${c.title}`} onClick={() => api.add(textLayer(api, c.t, c.k))} className="h-[64px] px-1.5 text-center text-[#0B0D12]">{c.label}</Tile>)}
+      {!wear && (
+        <div>
+          <Label>Packaging text</Label>
+          <div className="grid grid-cols-3 gap-2">
+            {PACK_TEXT.map((c, i) => <Tile key={i} title={`Add ${c.title}`} onClick={() => api.add(textLayer(api, c.t, c.k))} className="h-[64px] px-1.5 text-center text-[#0B0D12]">{c.label}</Tile>)}
+          </div>
         </div>
-      </div>
+      )}
       <div>
         <Label>Your own font</Label>
         <button type="button" className="ap-sbtn w-full justify-center" onClick={() => fontIn.current?.click()}>Upload a font file (TTF, OTF, WOFF)</button>
@@ -346,7 +368,7 @@ function GraphicsPanel({ api }: { api: EditorApi }) {
         <button type="button" className="ap-sbtn w-full justify-center" onClick={() => setQrOpen(o => !o)} aria-expanded={qrOpen}><QrCode size={16} />Add a QR code</button>
         {qrOpen && <QrForm api={api} onDone={() => setQrOpen(false)} />}
       </div>
-      <div>
+      {api.product.style !== 'apparel' && <div>
         <Label>Packaging icons</Label>
         <div className="grid grid-cols-4 gap-2">
           {PACK_ICONS.map(([n, label]) => { const ic = icons.find(i => i.n === n); return ic ? (
@@ -355,7 +377,7 @@ function GraphicsPanel({ api }: { api: EditorApi }) {
               <span className="text-[10px] font-semibold leading-tight">{label}</span>
             </Tile>) : null; })}
         </div>
-      </div>
+      </div>}
       <div>
         <Label>Shapes</Label>
         <div className="grid grid-cols-6 gap-2">{SHAPES.map(([s, icon, label]) => <Tile key={s} title={`Add ${label}`} onClick={() => addShape(s)} className="aspect-square text-[#0A208C]">{icon}</Tile>)}</div>

@@ -144,7 +144,7 @@ export function AiBox({ ask, compact }: { ask: (message: string) => Promise<stri
           <button type="button" aria-label="Dismiss" onClick={() => setReply(null)} className="text-[#8A8578] hover:text-[#0B0D12]"><X size={14} /></button>
         </div>
       ) : !compact && (
-        <div className="mt-1.5 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+        <div className="mt-1.5 flex flex-wrap gap-1.5 pb-0.5">
           {CHIPS.map(c => <button key={c} type="button" disabled={busy} onClick={() => send(c)} className="h-7 shrink-0 whitespace-nowrap rounded-full border border-[#ECEAE5] bg-[#F7F7F5] px-3 text-[12px] font-medium text-[#3A3934] hover:border-[#C9C4B9]">{c}</button>)}
         </div>
       )}
