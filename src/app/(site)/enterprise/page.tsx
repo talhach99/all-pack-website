@@ -21,7 +21,6 @@ const ICONS = [
   <g key="c"><circle cx="12" cy="9" r="5" /><path d="M8.5 13l-2 8 5.5-3 5.5 3-2-8" /></g>,
 ];
 const lines = (s?: string) => (s || '').split('\n').map(x => x.trim()).filter(Boolean);
-const list = (s?: string) => (s || '').split(',').map(x => x.trim()).filter(Boolean);
 
 export default async function EnterprisePage() {
   const { copy: t, links } = await getSite();
@@ -44,11 +43,6 @@ export default async function EnterprisePage() {
               <a href="#start" className="ap-btn min-h-[52px] bg-[#0A1433] px-7 text-[15px] text-white hover:bg-[#16244F]">{t['ent.hero.button']} <Arrow /></a>
               <a href={wa} {...(ext(wa) ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="ap-ul inline-flex items-center gap-2 text-[15px] font-bold text-[#0B0D12]">{t['ent.hero.link']} <Out /></a>
             </div>
-            {list(t['ent.hero.badges']).length > 0 && (
-              <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-[#DDD6C9] pt-6 text-[12.5px] font-bold uppercase tracking-[.14em] text-[#8C877D]">
-                {list(t['ent.hero.badges']).map(b => <li key={b}>{b}</li>)}
-              </ul>
-            )}
           </div>
           {pics.length > 0 && (
             <div className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:h-[620px] lg:grid-rows-[1.15fr_1fr]">
