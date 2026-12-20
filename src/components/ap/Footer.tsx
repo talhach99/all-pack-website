@@ -4,7 +4,7 @@ import { getSite } from '@/lib/site';
 
 const COLS: { h: string; links: [string, string][] }[] = [
   { h: 'Company', links: [['About', '/about'], ['Industries', '/industries'], ['Blog', '/blog'], ['Contact', '/contact']] },
-  { h: 'Help', links: [['How it works', '/how-it-works'], ['FAQ', '/how-it-works#faq'], ['Shipping', '/shipping'], ['Design online', '/studio']] },
+  { h: 'Help', links: [['How it works', '/how-it-works'], ['FAQ', '/how-it-works#faq'], ['Shipping', '/shipping'], ['Returns and refunds', '/returns'], ['Design online', '/studio']] },
 ];
 
 /** Navy footer (owner picked sample 5 without the product photos, Dec 2026): brand + socials, two link columns, contact column, slim bottom bar. */

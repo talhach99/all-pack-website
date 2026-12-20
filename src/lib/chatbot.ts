@@ -110,6 +110,7 @@ export function buildChunks(site: Site): Chunk[] {
   for (const [i, q] of [...site.homeFaqs, ...site.howFaqs].entries()) add(`faq:${i}`, q.q, `Q: ${q.q}\nA: ${q.a}`, '/how-it-works', 1.3);
   for (const p of site.studioProducts.filter(p => !p.hidden)) add(`studio:${p.id}`, `Design online: ${p.name}`, `${p.name} can be designed online in the Design Studio. ${p.desc} Sizes: ${p.sizes.join(', ')}. Materials: ${p.materials.join(', ')}. Printing: ${p.methods.join(', ')}.`, `/studio?product=${p.id}`, 0.9);
   for (const r of site.printRows) add(`print:${r.title}`, r.title, `${r.title}: ${r.text} ${r.cards.map(c => `${c.name}${c.desc ? `: ${c.desc}` : ''}`).join('. ')}`, '/products');
+  add('returns', 'Returns, refunds and claims', 'Custom orders cannot be returned for change of mind. If an order arrives damaged, has a manufacturing defect or does not match the approved proof, ALL PACK reprints or replaces the affected items at no cost, including delivery. Claims must be made within 7 days of delivery with photographs. No cash refunds or credit; approved claims are reprinted.', '/returns', 1.1);
   add('delivery', 'Delivery and shipping', `${site.copy['how.delivery'] ?? ''} Delivery to your door, warehouse, fulfillment center or 3PL. Shipping options, time and cost depend on the delivery address and are confirmed in the quote.`, '/shipping', 1.1);
   for (const a of site.articles) {
     const url = `/blog/${a.slug}`;
@@ -239,7 +240,7 @@ The visitor is currently on page: ${page || '/'}.`;
 export type Action = { type: 'quote' | 'studio' | 'whatsapp' | 'page'; href?: string; label?: string };
 export type Parsed = { text: string; actions: Action[]; suggestions: string[] };
 
-const KNOWN_PAGES = ['/', '/products', '/industries', '/how-it-works', '/blog', '/about', '/offices', '/contact', '/shipping', '/studio'];
+const KNOWN_PAGES = ['/', '/products', '/industries', '/how-it-works', '/blog', '/about', '/offices', '/contact', '/shipping', '/returns', '/privacy', '/terms', '/studio'];
 
 export function parseReply(raw: string, allowedUrls: Set<string>): Parsed {
   let text = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^[\s\S]*?<\/think>/i, '').trim();

@@ -53,15 +53,19 @@ export const PAGE_SEO = {
   },
   shipping: {
     title: 'Shipping Policy',
-    description: 'How ALL PACK ships custom packaging to your door or warehouse: delivery times, shipping costs, tracking, and what to do if an order arrives damaged in transit.',
+    description: 'How ALL PACK delivers custom packaging: production and delivery times, shipping methods and costs, customs and duties, tracking, and damaged or lost shipments.',
   },
   privacy: {
     title: 'Privacy Policy',
-    description: 'How ALL PACK handles the information you share through this website and by WhatsApp or email: what we receive, why we use it, and how to have it corrected.',
+    description: 'How ALL PACK collects, uses and protects personal information from its website, Design Studio and chat assistant, the services it uses, and your privacy rights.',
   },
   terms: {
     title: 'Terms of Service',
-    description: 'The terms that apply to using the ALL PACK website and ordering printed packaging: quotations, artwork and proofs, color tolerance, quantities and delivery.',
+    description: 'The terms for using the ALL PACK website and ordering custom packaging: quotations, payment, artwork and proofs, color tolerance, cancellations and claims.',
+  },
+  returns: {
+    title: 'Returns and Refunds Policy',
+    description: 'What ALL PACK does if a custom packaging order arrives damaged, defective or unlike your approved proof: free reprints, a 7-day claim window and how to claim.',
   },
 } satisfies Record<string, Seo>;
 

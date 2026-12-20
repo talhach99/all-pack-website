@@ -113,7 +113,8 @@ export function buildSite(o: Overrides): Site {
   if (c.benefits && !c.benefits.some(b => b.image)) delete c.benefits;
   for (const k of ['homeFaqs', 'howFaqs', 'steps', 'benefits'] as const) if (c[k] && !keepSaved(c[k])) delete c[k];
   const copy: Record<string, string> = { ...COPY_DEFAULTS };
-  for (const [k, v] of Object.entries(o.copy ?? {})) if (k in copy && typeof v === 'string' && v.trim() !== '' && keepSaved(v)) copy[k] = v;
+  // Policy pages may name the business address and governing law (owner, Dec 2026), so they skip the old-locations filter.
+  for (const [k, v] of Object.entries(o.copy ?? {})) if (k in copy && typeof v === 'string' && v.trim() !== '' && (k.startsWith('legal.') || keepSaved(v))) copy[k] = v;
   const seo: SeoMap = { ...defaultSeo(), ...Object.fromEntries(Object.entries(o.seo ?? {}).filter(([k, v]) => !k.startsWith('page:') || keepSaved(v))) };
   const absolute = new Set(Object.entries(PAGE_SEO as Record<string, Seo>).filter(([, v]) => v.absolute).map(([k]) => k));
   return {

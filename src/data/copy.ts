@@ -3,6 +3,8 @@
  * The default is what the site shows until a value is saved; clearing a saved value restores the default.
  * `long` = multi-line text, `image` = picture from the media library.
  */
+import { PRIVACY, PRIVACY_INTRO, TERMS, TERMS_INTRO, SHIPPING, SHIPPING_INTRO, RETURNS, RETURNS_INTRO } from './policies';
+
 export type CopyField = { key: string; label: string; group: string; type: 'text' | 'long' | 'image'; def: string; hint?: string };
 
 const f = (group: string, key: string, label: string, def: string, type: CopyField['type'] = 'text', hint?: string): CopyField => ({ key, label, group, type, def, hint });
@@ -212,6 +214,21 @@ export const COPY: CopyField[] = [
   f('Header menu', 'nav.feature.image', 'Products menu: card picture', '/photos/hero-packaging-studio-v1-md.webp', 'image'),
   f('Footer and site', 'site.logoDark', 'Logo (header)', '/brand/allpack-logo.webp', 'image'),
   f('Footer and site', 'site.logo', 'Logo on dark backgrounds (footer)', '/brand/allpack-logo-light.webp', 'image'),
+
+  f('Policy pages', 'legal.address', 'Business address shown on the policy pages', 'Office No. 33, Ali Arcade, 7 Royal Park, Lakshmi Chowk, Lahore, Pakistan', 'text', 'Shown only on the Privacy, Terms, Shipping and Returns pages (owner, Dec 2026).'),
+  f('Policy pages', 'legal.updated', 'Last updated date (all four policies)', '21 December 2026', 'text', 'Change this whenever you change a policy.'),
+  f('Policy pages', 'legal.privacy.title', 'Privacy policy: page heading', 'Privacy policy'),
+  f('Policy pages', 'legal.privacy.intro', 'Privacy policy: opening paragraph', PRIVACY_INTRO, 'long'),
+  f('Policy pages', 'legal.privacy.body', 'Privacy policy: full text', PRIVACY, 'long', 'Format: a line starting with ## is a numbered section heading, a line starting with - is a bullet point, an empty line starts a new paragraph, **words** are bold, [text](/page) is a link. {email}, {address} and {name} are filled in automatically.'),
+  f('Policy pages', 'legal.terms.title', 'Terms of service: page heading', 'Terms of service'),
+  f('Policy pages', 'legal.terms.intro', 'Terms of service: opening paragraph', TERMS_INTRO, 'long'),
+  f('Policy pages', 'legal.terms.body', 'Terms of service: full text', TERMS, 'long', 'Format: a line starting with ## is a numbered section heading, a line starting with - is a bullet point, an empty line starts a new paragraph, **words** are bold, [text](/page) is a link. {email}, {address} and {name} are filled in automatically.'),
+  f('Policy pages', 'legal.shipping.title', 'Shipping policy: page heading', 'Shipping policy'),
+  f('Policy pages', 'legal.shipping.intro', 'Shipping policy: opening paragraph', SHIPPING_INTRO, 'long'),
+  f('Policy pages', 'legal.shipping.body', 'Shipping policy: full text', SHIPPING, 'long', 'Format: a line starting with ## is a numbered section heading, a line starting with - is a bullet point, an empty line starts a new paragraph, **words** are bold, [text](/page) is a link. {email}, {address} and {name} are filled in automatically.'),
+  f('Policy pages', 'legal.returns.title', 'Returns and refunds: page heading', 'Returns and refunds'),
+  f('Policy pages', 'legal.returns.intro', 'Returns and refunds: opening paragraph', RETURNS_INTRO, 'long'),
+  f('Policy pages', 'legal.returns.body', 'Returns and refunds: full text', RETURNS, 'long', 'Format: a line starting with ## is a numbered section heading, a line starting with - is a bullet point, an empty line starts a new paragraph, **words** are bold, [text](/page) is a link. {email}, {address} and {name} are filled in automatically.'),
 
   f('Chatbot', 'chat.enabled', 'Show the chat assistant (yes or no)', 'yes', 'text', 'Write no to hide the assistant; the round WhatsApp button comes back instead.'),
   f('Chatbot', 'chat.label', 'Button text (bottom-right corner)', 'Ask ALL PACK'),
