@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getSite } from '@/lib/site';
 
 const COLS: { h: string; links: [string, string][] }[] = [
-  { h: 'Company', links: [['About', '/about'], ['Industries', '/industries'], ['Blog', '/blog'], ['Contact', '/contact']] },
+  { h: 'Company', links: [['About', '/about'], ['Enterprise', '/enterprise'], ['Blog', '/blog'], ['Contact', '/contact']] },
   { h: 'Help', links: [['How it works', '/how-it-works'], ['FAQ', '/how-it-works#faq'], ['Shipping', '/shipping'], ['Returns and refunds', '/returns'], ['Design online', '/studio']] },
 ];
 

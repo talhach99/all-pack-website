@@ -386,7 +386,7 @@ const PK_ARTICLES: Article[] = [
               'Experience with regulated customers. ALL PACK has printed cartons and leaflets for pharmaceutical clients for more than 25 years.',
             ],
           },
-          'See how this fits the wider sector on our [pharmaceutical industry page](/industries#pharma), or [send your artwork or a sample carton](/contact) for a quotation.',
+          'See how this fits the wider sector on our [enterprise packaging page](/enterprise), or [send your artwork or a sample carton](/contact) for a quotation.',
         ],
       },
     ],

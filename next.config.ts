@@ -74,15 +74,9 @@ const nextConfig: NextConfig = {
       to('/products/kraft-shopping-bags', '/products#bags'),
       to('/products/labels-stickers', '/products#labels'),
       to('/products/:slug', '/products'),
-      to('/industries/pharmaceutical', '/industries#pharma'),
-      to('/industries/bakeries', '/industries#food'),
-      to('/industries/restaurants', '/industries#food'),
-      to('/industries/cafes', '/industries#food'),
-      to('/industries/beauty', '/industries#beauty'),
-      to('/industries/e-commerce', '/industries#ecommerce'),
-      to('/industries/fashion', '/industries#ecommerce'),
-      to('/industries/jewellery', '/industries#ecommerce'),
-      to('/industries/:slug', '/industries'),
+      // Industries page replaced by Enterprise (owner, 21 Dec 2026)
+      to('/industries', '/enterprise'),
+      to('/industries/:slug', '/enterprise'),
     ];
   },
   async headers() {

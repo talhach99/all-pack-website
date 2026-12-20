@@ -3,7 +3,7 @@
 /**
  * Site header (owner pick "3B", Dec 2026): clean white bar, logo left, centred menu with a small blue dot under the
  * current page, search + Design online + navy "Get a quote" on the right. Hovering (or clicking) Products opens a
- * picture menu (first six product sections + a navy feature card); Industries opens a picture list. Search opens a
+ * picture menu (first six product sections + a navy feature card); Enterprise (21 Dec 2026) replaced Industries. Search opens a
  * panel that searches products, industries, guides and pages in the browser. All content comes from the admin
  * (product sections, industries, blog, and the `nav.feature.*` page-text fields).
  */
@@ -16,7 +16,7 @@ import { rs } from '@/lib/img';
 export const NAV = [
   { text: 'Home', href: '/' },
   { text: 'Products', href: '/products', menu: 'products' as const },
-  { text: 'Industries', href: '/industries', menu: 'industries' as const },
+  { text: 'Enterprise', href: '/enterprise' },
   { text: 'How it works', href: '/how-it-works' },
   { text: 'Blog', href: '/blog' },
   { text: 'Contact', href: '/contact' },
@@ -25,14 +25,14 @@ export const NAV = [
 export type NavCard = { title: string; text: string; href: string; img?: string };
 export type SearchEntry = { title: string; href: string; kind: string; extra?: string };
 export type NavFeature = { title: string; text: string; link: string; href: string; img: string };
-type Props = { logo: string; products: NavCard[]; industries: NavCard[]; feature: NavFeature; search: SearchEntry[] };
+type Props = { logo: string; products: NavCard[]; feature: NavFeature; search: SearchEntry[] };
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]+/g, ' ');
 
-export function Header({ logo, products, industries, feature, search }: Props) {
+export function Header({ logo, products, feature, search }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);          // phone menu
-  const [menu, setMenu] = useState<'products' | 'industries' | null>(null);
+  const [menu, setMenu] = useState<'products' | null>(null);
   const [finding, setFinding] = useState(false);    // search panel
   const closeT = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
@@ -50,7 +50,7 @@ export function Header({ logo, products, industries, feature, search }: Props) {
   }, []);
 
   const active = (href: string) => href === '/' ? path === '/' : (path === href || path.startsWith(href + '/'));
-  const show = useCallback((m: 'products' | 'industries' | null) => { if (closeT.current) clearTimeout(closeT.current); setMenu(m); }, []);
+  const show = useCallback((m: 'products' | null) => { if (closeT.current) clearTimeout(closeT.current); setMenu(m); }, []);
   const hide = useCallback(() => { if (closeT.current) clearTimeout(closeT.current); closeT.current = setTimeout(() => setMenu(null), 160); }, []);
 
   return (
@@ -113,21 +113,6 @@ export function Header({ logo, products, industries, feature, search }: Props) {
                   <span className="relative mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-bold text-[#22C3EE]">{feature.link}<ArrowRight size={15} /></span>
                 </Link>
                 <Link href="/products" className="col-span-2 mt-1 inline-flex items-center gap-1.5 justify-self-start rounded-full px-3 py-2 text-[13.5px] font-bold text-[#2B43F0] hover:bg-[#F2F4FE]">See all products<ArrowRight size={15} /></Link>
-              </div>
-            </div>
-          )}
-
-          {/* Industries: picture list */}
-          {menu === 'industries' && (
-            <div className="ap-mega absolute left-1/2 top-[calc(100%+10px)] hidden w-[min(640px,calc(100vw-48px))] -translate-x-1/2 lg:block" onMouseEnter={() => show('industries')} onMouseLeave={hide}>
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-1 rounded-[22px] bg-white p-4 shadow-[0_30px_70px_-20px_rgba(10,20,51,.35)] ring-1 ring-[#0A1433]/5">
-                {industries.map(p => (
-                  <Link key={p.href} href={p.href} className="flex min-w-0 items-center gap-3.5 rounded-2xl p-2.5 transition-colors hover:bg-[#F4F3F0]">
-                    <span className="h-12 w-12 flex-none overflow-hidden rounded-xl bg-[#F4F3F0]">{p.img && <img {...rs(p.img, '112px')} alt="" width={96} height={96} loading="lazy" className="h-full w-full object-cover" />}</span>
-                    <span className="min-w-0"><b className="block text-[14px] font-bold text-[#0A1433]">{p.title}</b><span className="block truncate text-[12.5px] text-[#6A6D76]">{p.text}</span></span>
-                  </Link>
-                ))}
-                <Link href="/industries" className="col-span-2 mt-1 inline-flex items-center gap-1.5 justify-self-start rounded-full px-3 py-2 text-[13.5px] font-bold text-[#2B43F0] hover:bg-[#F2F4FE]">All industries<ArrowRight size={15} /></Link>
               </div>
             </div>
           )}

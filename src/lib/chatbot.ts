@@ -240,7 +240,7 @@ The visitor is currently on page: ${page || '/'}.`;
 export type Action = { type: 'quote' | 'studio' | 'whatsapp' | 'page'; href?: string; label?: string };
 export type Parsed = { text: string; actions: Action[]; suggestions: string[] };
 
-const KNOWN_PAGES = ['/', '/products', '/industries', '/how-it-works', '/blog', '/about', '/offices', '/contact', '/shipping', '/returns', '/privacy', '/terms', '/studio'];
+const KNOWN_PAGES = ['/', '/products', '/enterprise', '/how-it-works', '/blog', '/about', '/offices', '/contact', '/shipping', '/returns', '/privacy', '/terms', '/studio'];
 
 export function parseReply(raw: string, allowedUrls: Set<string>): Parsed {
   let text = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^[\s\S]*?<\/think>/i, '').trim();

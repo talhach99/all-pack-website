@@ -25,9 +25,9 @@ export const PAGE_SEO = {
     title: 'Custom Boxes, Mailers, Pouches & Labels',
     description: 'Custom folding cartons, rigid gift boxes, mailer and shipping boxes, pouches, labels, and DTF apparel, made to your exact size, board and finish for your brand.',
   },
-  industries: {
-    title: 'Packaging for Pharma, Food, Beauty & E-commerce',
-    description: 'Custom packaging built for your industry: pharmaceutical cartons, food-grade boxes, premium beauty boxes, e-commerce mailers and heavy-duty corrugated boxes.',
+  enterprise: {
+    title: 'Enterprise Packaging for Growing Brands',
+    description: 'Certified ISO 9001 and Halal packaging production with one dedicated account team, for pharma, food, beauty and e-commerce brands that ship at volume.',
   },
   about: {
     absolute: true,
