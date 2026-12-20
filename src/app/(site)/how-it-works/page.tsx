@@ -96,29 +96,29 @@ export default async function HowItWorksPage() {
         </section>
       )}
 
-      {/* Ordering details */}
-      <section className="px-5 py-20 sm:py-24">
+      {/* Ordering details: navy band (owner pick, 20 Dec 2026) */}
+      <section className="bg-[#0A1433] px-5 py-20 text-white sm:py-24">
         <div className="ap-rv mx-auto max-w-[1200px]">
-          <span className="ap-kicker">{t['how.facts.kicker']}</span><h2 className="mb-10 mt-3 text-[32px] leading-[1.05] sm:text-[40px]">{t['how.facts.title']}</h2>
-          <dl className="grid gap-px overflow-hidden rounded-[24px] border border-[#E8E6E1] bg-[#E8E6E1] sm:grid-cols-2 lg:grid-cols-4">
+          <span className="ap-kicker !text-[#22C3EE]">{t['how.facts.kicker']}</span><h2 className="mb-10 mt-3 text-[32px] leading-[1.05] !text-white sm:text-[40px]">{t['how.facts.title']}</h2>
+          <dl className="grid gap-px overflow-hidden rounded-[24px] border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
             {ORDERING.map(([label, key]) => (
-              <div key={key} className="flex flex-col gap-2 bg-white p-8">
-                <dt className="text-[13px] font-bold uppercase tracking-[.08em] text-[#8A93A8]">{label}</dt>
-                <dd className="text-[22px] font-bold leading-tight tracking-tight">{t[key]}</dd>
+              <div key={key} className="flex flex-col gap-2 bg-[#0A1433] p-8">
+                <dt className="text-[13px] font-bold uppercase tracking-[.08em] text-[#8FA2D8]">{label}</dt>
+                <dd className="text-[22px] font-bold leading-tight tracking-tight text-white">{t[key]}</dd>
               </div>
             ))}
           </dl>
-          {t['how.facts.note'] && <p className="mt-5 text-[15px] text-[#5C6272]">{t['how.facts.note']}</p>}
+          {t['how.facts.note'] && <p className="mt-5 text-[15px] text-[#B9C2DD]">{t['how.facts.note']}</p>}
         </div>
       </section>
 
-      <section id="faq" className="scroll-mt-24 px-5 pb-20 sm:pb-24">
+      <section id="faq" className="scroll-mt-24 px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto max-w-[860px]"><h2 className="mb-8 text-center text-[36px] sm:text-[40px]">Frequently asked questions</h2><FaqAccordion faqs={HOW_FAQ} /></div>
       </section>
 
       <section className="px-5 pb-20 sm:pb-24">
-        <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-7 rounded-[24px] bg-[#0A1433] p-7 text-white sm:rounded-[28px] sm:p-16">
-          <div className="max-w-[620px]"><h2 className="text-[32px] leading-[1.05] !text-white sm:text-[40px]">{t['how.cta.title']}</h2>{t['how.cta.text'] && <p className="mt-3 text-[17px] leading-[1.6] text-[#B9C2DD]">{t['how.cta.text']}</p>}</div>
+        <div className="ap-rv mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-7 rounded-[24px] bg-[#0B0D12] p-7 text-white sm:rounded-[28px] sm:p-16">
+          <div className="max-w-[620px]"><h2 className="text-[32px] leading-[1.05] !text-white sm:text-[40px]">{t['how.cta.title']}</h2>{t['how.cta.text'] && <p className="mt-3 text-[17px] leading-[1.6] text-[#B9BCC6]">{t['how.cta.text']}</p>}</div>
           <div className="flex flex-wrap gap-2.5"><Link href="/contact" className="ap-btn ap-white">Start your quote</Link>{wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-btn ap-ghost-light">WhatsApp us</a>}</div>
         </div>
       </section>
