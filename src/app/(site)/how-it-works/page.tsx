@@ -73,7 +73,7 @@ export default async function HowItWorksPage() {
           </div>
           {t['how.cp.photo'] && (
             <div className="ap-rv relative h-[420px] self-start overflow-hidden rounded-[26px] bg-[#F7F7F5] sm:h-[560px] lg:sticky lg:top-28 lg:mt-[118px] lg:h-[600px]">
-              <img {...rs(t['how.cp.photo'], '(max-width: 1024px) 100vw, 420px')} alt="ALL PACK production" width={840} height={1200} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <img {...rs(t['how.cp.photo'], '(max-width: 1024px) 100vw, 420px')} alt="ALL PACK branded packaging" width={840} height={1200} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
               {t['how.cp.card.title'] && (
                 <div className="absolute inset-x-4 bottom-4 rounded-[18px] bg-white px-5 py-4 sm:inset-x-5 sm:bottom-5">
                   <p className="text-[16px] font-bold">{t['how.cp.card.title']}</p>

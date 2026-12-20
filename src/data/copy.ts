@@ -107,7 +107,7 @@ export const COPY: CopyField[] = [
   f('How it works page', 'how.tl.5.text', 'Timeline point 5: text', 'Tracked delivery'),
   f('How it works page', 'how.cp.kicker', 'Checkpoints: small label', 'Four checkpoints'),
   f('How it works page', 'how.cp.title', 'Checkpoints: heading', 'Nothing moves forward until you say so.', 'text', 'The four checkpoints come from the Ordering steps tab.'),
-  f('How it works page', 'how.cp.photo', 'Checkpoints: picture on the right', '/photos/factory-offset-v2.webp', 'image'),
+  f('How it works page', 'how.cp.photo', 'Checkpoints: picture on the right', '/photos/card-packaging-v2.webp', 'image', 'A tall (portrait) photo stays sharp here.'),
   f('How it works page', 'how.cp.card.title', 'Checkpoints: card on the picture, title', 'Your contact stays with you'),
   f('How it works page', 'how.cp.card.text', 'Checkpoints: card on the picture, text', 'The same person handles your quote, proof and delivery.', 'long'),
   f('How it works page', 'how.start.kicker', 'Starting point: small label', 'Start from wherever you are'),
