@@ -128,9 +128,7 @@ Our website links to other services, such as WhatsApp, Instagram, Facebook and L
 We may update this policy when our website or services change. The date at the top of this page shows when it was last updated. If we make significant changes, we will make them clear on this page.
 
 ## Contact us
-For any question about this policy or your information, email {email} or message us on WhatsApp.
-
-{name}, {address}.`;
+For any question about this policy or your information, email {email} or message us on WhatsApp.`;
 
 export const TERMS_INTRO = `These terms of service apply to your use of allpackpk.com and to every quotation, order and delivery from {name}. Please read them before placing an order. By using the website or confirming an order, you agree to these terms.`;
 
@@ -210,9 +208,7 @@ These terms are governed by the laws of Pakistan. If a dispute arises, we will f
 We may update these terms from time to time. The version on this page when you confirm an order applies to that order.
 
 ## Contact us
-For any question about these terms, email {email} or message us on WhatsApp.
-
-{name}, {address}.`;
+For any question about these terms, email {email} or message us on WhatsApp.`;
 
 export const SHIPPING_INTRO = `This shipping policy explains how {name} delivers your custom packaging and printed products, how long it takes, what it costs and what to do if something goes wrong in transit.`;
 
