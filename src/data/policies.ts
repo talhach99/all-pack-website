@@ -3,7 +3,7 @@
  * These are the DEFAULT texts; the owner can edit every word in the admin (Page text → "Policy pages").
  * Format: a line starting with "## " is a numbered section heading, a line starting with "- " is a bullet, [text](/link) is a link,
  * a blank line starts a new paragraph, and **bold** works inside a line.
- * Placeholders filled in on the page: {email}, {address}, {name}.
+ * Placeholders filled in on the page: {email}, {name}. (Owner, 21 Dec 2026: no business address on the policy pages.)
  * Facts used here come from the site itself (owner decisions, Dec 2026): reprints only, no cash refunds;
  * claims within 7 days of delivery; production 10 to 15 business days; chat transcripts deleted after 120 days.
  */
@@ -13,7 +13,7 @@ export const PRIVACY_INTRO = `This privacy policy explains how {name} collects, 
 export const PRIVACY = `## Who we are
 {name} ("{name}", "we", "us" or "our") designs and prints custom packaging, offset print and DTF print. We are responsible for the personal information described in this policy.
 
-Business address: {address}. Email: {email}.
+Email: {email}.
 
 ## Information we collect
 We collect only what you choose to send us and what we need to run the website safely.
@@ -133,7 +133,7 @@ For any question about this policy or your information, email {email} or message
 export const TERMS_INTRO = `These terms of service apply to your use of allpackpk.com and to every quotation, order and delivery from {name}. Please read them before placing an order. By using the website or confirming an order, you agree to these terms.`;
 
 export const TERMS = `## Who we are
-The website allpackpk.com is operated by {name} ("{name}", "we", "us" or "our"). Business address: {address}. Email: {email}. In these terms, "you" means the person or business using the website or placing an order.
+The website allpackpk.com is operated by {name} ("{name}", "we", "us" or "our"). Email: {email}. In these terms, "you" means the person or business using the website or placing an order.
 
 ## How these terms apply
 These terms apply together with our [privacy policy](/privacy), [shipping policy](/shipping) and [returns and refunds policy](/returns). If a written quotation or order confirmation from us says something different from these terms, the quotation or confirmation applies for that order. Nothing in these terms limits any rights you have under the law that applies to you that cannot be limited by contract.

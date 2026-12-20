@@ -10,7 +10,7 @@ export const POLICIES = [
 ] as const;
 export type PolicyKey = (typeof POLICIES)[number]['key'];
 
-const fill = (s: string, v: Record<string, string>) => s.replace(/\{(email|address|name)\}/g, (_, k: string) => v[k] ?? '');
+const fill = (s: string, v: Record<string, string>) => s.replace(/\{(email|name)\}/g, (_, k: string) => v[k] ?? '');
 
 /** **bold** and [text](/link) inside a line. */
 function Inline({ text }: { text: string }) {
@@ -45,7 +45,7 @@ function parse(body: string): Block[] {
 }
 
 export function PolicyPage({ current, copy, company }: { current: PolicyKey; copy: Record<string, string>; company: { name: string; email: string } }) {
-  const v = { email: company.email, name: company.name, address: copy['legal.address'] ?? '' };
+  const v = { email: company.email, name: company.name };
   const title = copy[`legal.${current}.title`];
   const intro = fill(copy[`legal.${current}.intro`] ?? '', v);
   const blocks = parse(fill(copy[`legal.${current}.body`] ?? '', v));
