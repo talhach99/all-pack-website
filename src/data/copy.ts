@@ -147,7 +147,7 @@ export const COPY: CopyField[] = [
   f('How it works page', 'how.start.4.button', 'Starting point tab 4: button text', 'Get a quote'),
   f('How it works page', 'how.start.4.link', 'Starting point tab 4: button link', '/contact', 'text', 'For example /contact or /studio.'),
   f('How it works page', 'how.facts.kicker', 'Ordering details: small label', 'Ordering details'),
-  f('How it works page', 'how.facts.title', 'Ordering details: heading', 'The fine print, up front.'),
+  f('How it works page', 'how.facts.title', 'Ordering details: heading', 'Lead times, minimums and payment'),
   f('How it works page', 'how.facts.note', 'Ordering details: note under the cards', 'Exact minimums, dates and payment options depend on the product and print method, and are confirmed in writing with your quote.', 'long'),
   f('How it works page', 'how.cta.title', 'Closing banner: heading', 'Ready to start?'),
   f('How it works page', 'how.cta.text', 'Closing banner: text', 'Send your specs today and get a clear, itemized quote from our team.', 'long'),

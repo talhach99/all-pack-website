@@ -99,11 +99,11 @@ export default async function HowItWorksPage() {
       {/* Ordering details */}
       <section className="px-5 py-20 sm:py-24">
         <div className="ap-rv mx-auto max-w-[1200px]">
-          <span className="ap-kicker">{t['how.facts.kicker']}</span><h2 className="mb-10 mt-3 text-[32px] leading-[1.05] sm:text-[44px]">{t['how.facts.title']}</h2>
-          <dl className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <span className="ap-kicker">{t['how.facts.kicker']}</span><h2 className="mb-10 mt-3 text-[32px] leading-[1.05] sm:text-[40px]">{t['how.facts.title']}</h2>
+          <dl className="grid gap-px overflow-hidden rounded-[24px] border border-[#E8E6E1] bg-[#E8E6E1] sm:grid-cols-2 lg:grid-cols-4">
             {ORDERING.map(([label, key]) => (
-              <div key={key} className="flex flex-col gap-2.5 rounded-[22px] bg-[#F7F7F5] p-7">
-                <dt className="text-[12px] font-bold uppercase tracking-[.1em] text-[#8A93A8]">{label}</dt>
+              <div key={key} className="flex flex-col gap-2 bg-white p-8">
+                <dt className="text-[13px] font-bold uppercase tracking-[.08em] text-[#8A93A8]">{label}</dt>
                 <dd className="text-[22px] font-bold leading-tight tracking-tight">{t[key]}</dd>
               </div>
             ))}
