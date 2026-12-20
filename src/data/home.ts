@@ -133,12 +133,12 @@ export const FINISH_GUIDE = [
 ];
 
 /* ---------- How it works ---------- */
-export type OrderStep = { n: string; title: string; time: string; send: string[]; get: string[] };
+export type OrderStep = { n: string; title: string; time: string; text?: string; send: string[]; get: string[] };
 export const STEPS: OrderStep[] = [
-  { n: '01', title: 'Share your specs', time: 'Same day', send: ['Product size and quantity', 'Box style, if you know it', 'Ship-to address'], get: ['A reply from your dedicated contact', 'Questions to confirm the details'] },
-  { n: '02', title: 'Get your quote', time: 'Within one business day', send: ['Any preferred finish or material', 'Target budget, if you have one'], get: ['Recommended structure and material', 'An itemized quote', 'Price breaks for larger quantities'] },
-  { n: '03', title: 'Approve your proof', time: '1 to 2 business days', send: ['Print-ready artwork, or your logo and brand colors'], get: ['A digital proof on your dieline', 'A physical sample, if requested'] },
-  { n: '04', title: 'Receive your order', time: 'Production + shipping', send: ['Your approval and payment'], get: ['Printed, inspected packaging', 'Tracking details', 'Delivery to your door, warehouse or 3PL'] },
+  { n: '01', title: 'Share your specs', time: 'Same day', text: 'Size, quantity and delivery address are enough. Your dedicated contact replies with any questions the same day.', send: ['Product size and quantity', 'Box style, if you know it', 'Ship-to address'], get: ['A reply from your dedicated contact', 'Questions to confirm the details'] },
+  { n: '02', title: 'Get your quote', time: 'Within one business day', text: 'We recommend structure, board and finish, and send an itemized price with breaks for larger quantities.', send: ['Any preferred finish or material', 'Target budget, if you have one'], get: ['Recommended structure and material', 'An itemized quote', 'Price breaks for larger quantities'] },
+  { n: '03', title: 'Approve your proof', time: '1 to 2 business days', text: 'See your artwork on the exact dieline. Ask for changes, or a physical sample, before the full run.', send: ['Print-ready artwork, or your logo and brand colors'], get: ['A digital proof on your dieline', 'A physical sample, if requested'] },
+  { n: '04', title: 'Receive your order', time: 'Production + shipping', text: 'Printed, finished, inspected and delivered to your door, warehouse or fulfillment center, with tracking.', send: ['Your approval and payment'], get: ['Printed, inspected packaging', 'Tracking details', 'Delivery to your door, warehouse or 3PL'] },
 ];
 export const ARTWORK = [['File type', 'PDF or AI (vector)'], ['Image resolution', '300 dpi or higher'], ['Bleed', '0.125 in (3 mm)'], ['Color mode', 'CMYK, plus Pantone if needed'], ['Fonts', 'Outlined or embedded']];
 /** Ordering at a glance on the How it works page (figures are editable in the admin under Page text). */

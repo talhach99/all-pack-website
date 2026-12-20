@@ -91,8 +91,8 @@ export function heroTitle(copy: Record<string, string>, page: string): React.Rea
  * Dark photo banner (Dec 2026, owner: same as the Industries page on How it works, Blog, Contact and About).
  * Wide photo from the admin (`hero.<page>.banner`), darkened from the left so the white heading stays readable.
  */
-export function PhotoBanner({ image, crumb, title, lead, children, stats }: {
-  image: string; crumb: string; title: React.ReactNode; lead?: React.ReactNode; children?: React.ReactNode; stats?: [string, string][];
+export function PhotoBanner({ image, crumb, title, lead, children, stats, after }: {
+  image: string; crumb: string; title: React.ReactNode; lead?: React.ReactNode; children?: React.ReactNode; stats?: [string, string][]; after?: React.ReactNode;
 }) {
   return (
     <section className="ap relative overflow-hidden bg-[#0B0D12] px-5">
@@ -110,6 +110,7 @@ export function PhotoBanner({ image, crumb, title, lead, children, stats }: {
             {stats.map(([v, l]) => <div key={l}><dt className="sr-only">{l}</dt><dd className="text-[30px] font-bold leading-none text-white">{v}</dd><dd className="mt-1.5 text-[14px] text-[#C9CCD4]">{l}</dd></div>)}
           </dl>
         )}
+        {after}
       </div>
     </section>
   );

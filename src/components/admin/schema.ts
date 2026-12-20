@@ -108,11 +108,12 @@ export const COLLECTIONS: CollectionDef[] = [
   },
   {
     key: 'steps', title: 'Ordering steps', itemName: 'step', titleOf: 'title',
-    intro: 'The steps on the How it works page, also shown in its top banner.',
+    intro: 'The four checkpoints on the How it works page (name, time and short description). What the customer sends and gets is used by the chat assistant.',
     fields: [
       { k: 'n', label: 'Number (for example 01)', t: 'text' },
       { k: 'title', label: 'Step name', t: 'text' },
       { k: 'time', label: 'How long it takes', t: 'text', hint: 'For example 1 to 2 business days' },
+      { k: 'text', label: 'Short description (How it works checkpoints)', t: 'long' },
       { k: 'send', label: 'What the customer sends (one per line)', t: 'lines' },
       { k: 'get', label: 'What the customer gets (one per line)', t: 'lines' },
     ],
