@@ -36,6 +36,8 @@ export type Article = {
   updatedAt: string;
   /** cover: the picture is a full photo that fills its frame (no padding). */
   hero: { src: string; alt: string; width: number; height: number; cover?: boolean };
+  /** Picture on the blog list card (owner, Dec 2026: cream photo set so every card matches). Falls back to the main picture. */
+  card?: string;
   sections: { heading: string; body: Block[] }[];
   faqs: { q: string; a: string }[];
   related: string[];
@@ -401,6 +403,16 @@ const PK_ARTICLES: Article[] = [
 
 /** Newest first: the US-market guides, then the Pakistan guides. */
 export const articles: Article[] = [...US_ARTICLES, ...PK_ARTICLES];
+
+/** Default card pictures by article address, used when a saved article has none. */
+export const CARD_DEFAULTS: Record<string, string> = {
+  'custom-packaging-manufacturer-for-us-brands': '/photos/blog-us-sourcing-hero.webp',
+  'custom-mailer-boxes-shopify-dtc-brands': '/photos/prod-kraft-mailer-cream-v1.webp',
+  'custom-packaging-boxes-lahore': '/photos/prod-gift-box-lid.webp',
+  'custom-box-printing-cost-pakistan': '/photos/prod-tuck-cartons.webp',
+  'pharmaceutical-carton-printing-pakistan': '/photos/prod-pharma-pain-relief-v2.webp',
+};
+export const cardImage = (a: Article) => a.card || CARD_DEFAULTS[a.slug] || a.hero.src;
 
 export const getArticle = (slug: string) => articles.find(a => a.slug === slug);
 

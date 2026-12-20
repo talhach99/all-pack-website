@@ -156,6 +156,7 @@ export const COLLECTIONS: CollectionDef[] = [
       { k: 'summary', label: 'Summary (the direct answer shown first)', t: 'long' },
       { k: 'takeaways', label: 'Key takeaways (one per line, shown in a box at the top)', t: 'lines' },
       { k: 'keywords', label: 'Keywords (one per line)', t: 'lines' },
+      { k: 'card', label: 'Picture on the blog page card (optional)', t: 'image', hint: 'Leave empty to use the main picture. A 4:3 photo on the cream background looks best.' },
       { k: 'hero', label: 'Main picture', t: 'group', fields: [{ k: 'src', label: 'Picture', t: 'image', hint: imageHint }, { k: 'alt', label: 'Picture description', t: 'text' }, { k: 'cover', label: 'Full photo (fills the frame, no white border)', t: 'bool' }] },
       { k: 'sections', label: 'Sections', t: 'array', item: 'section', fields: [{ k: 'heading', label: 'Section heading', t: 'text' }, { k: 'body', label: 'Content', t: 'blocks' }] },
       { k: 'faqs', label: 'Questions at the end', t: 'array', item: 'question', fields: [{ k: 'q', label: 'Question', t: 'text' }, { k: 'a', label: 'Answer', t: 'long' }] },
