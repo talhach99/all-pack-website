@@ -91,26 +91,27 @@ export function heroTitle(copy: Record<string, string>, page: string): React.Rea
  * Dark photo banner (Dec 2026, owner: same as the Industries page on How it works, Blog, Contact and About).
  * Wide photo from the admin (`hero.<page>.banner`), darkened from the left so the white heading stays readable.
  */
-export function PhotoBanner({ image, crumb, title, lead, children, stats, after }: {
-  image: string; crumb: string; title: React.ReactNode; lead?: React.ReactNode; children?: React.ReactNode; stats?: [string, string][]; after?: React.ReactNode;
+/** Main-page banner (owner, 21 Dec 2026): Industries, How it works, About, Contact and Blog all share one height; policy pages use the shorter navy PolicyPage banner. */
+export function PhotoBanner({ image, crumb, title, lead, kicker, children, stats }: {
+  image: string; crumb: string; title: React.ReactNode; lead?: React.ReactNode; kicker?: string; children?: React.ReactNode; stats?: [string, string][];
 }) {
   return (
     <section className="ap relative overflow-hidden bg-[#0B0D12] px-5">
       {image && <img {...rs(image, '100vw')} alt="" width={1600} height={700} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-45" />}
       <div className="absolute inset-0 bg-gradient-to-r from-[rgba(11,13,18,.85)] via-[rgba(11,13,18,.55)] to-[rgba(11,13,18,.15)]" />
-      <div className="relative mx-auto flex max-w-[1200px] flex-col gap-5 py-20 sm:py-28">
+      <div className="relative mx-auto flex min-h-[460px] max-w-[1200px] flex-col justify-center gap-5 py-14 sm:min-h-[540px] sm:py-16">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-[#C9CCD4]">
           <Link href="/" className="ap-ul">Home</Link><span aria-hidden="true">/</span><span aria-current="page" className="text-white">{crumb}</span>
         </nav>
+        {kicker && <p className="-mb-2 text-[12px] font-bold uppercase tracking-[.16em] text-[#22C3EE]">{kicker}</p>}
         <h1 className="max-w-[760px] text-[38px] leading-[1.04] tracking-[-.03em] !text-white sm:text-[54px] [&_.ap-accent]:!text-[#7FD8F2]">{title}</h1>
         {lead && <p className="max-w-[600px] text-[17px] leading-[1.6] text-[#DDE0E7]">{lead}</p>}
         {children && <div className="mt-2 flex flex-wrap gap-3">{children}</div>}
         {stats && stats.length > 0 && (
-          <dl className="mt-4 flex flex-wrap gap-x-12 gap-y-5 border-t border-white/15 pt-6">
-            {stats.map(([v, l]) => <div key={l}><dt className="sr-only">{l}</dt><dd className="text-[30px] font-bold leading-none text-white">{v}</dd><dd className="mt-1.5 text-[14px] text-[#C9CCD4]">{l}</dd></div>)}
+          <dl className="mt-3 grid grid-cols-3 gap-4 border-t border-white/15 pt-5 sm:mt-4 sm:flex sm:flex-wrap sm:gap-x-12 sm:gap-y-5 sm:pt-6">
+            {stats.map(([v, l]) => <div key={l}><dt className="sr-only">{l}</dt><dd className="text-[24px] font-bold leading-none text-white sm:text-[30px]">{v}</dd><dd className="mt-1.5 text-[12.5px] leading-snug text-[#C9CCD4] sm:text-[14px]">{l}</dd></div>)}
           </dl>
         )}
-        {after}
       </div>
     </section>
   );

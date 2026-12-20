@@ -181,6 +181,7 @@ export const COPY: CopyField[] = [
   f('Contact page', 'hero.contact.banner', 'Banner picture (wide photo behind the heading)', '/photos/cta-gift-boxes-v1.webp', 'image', 'A wide photo, at least 1600 px across. It is darkened so the white heading stays readable.'),
 
   f('Blog page', 'blog.kicker', 'Small label above the heading', 'The ALL PACK journal'),
+  f('Blog page', 'hero.blog.banner', 'Banner picture (wide photo behind the heading)', '/photos/hero-offset-marble-v1.webp', 'image', 'A wide photo, at least 1600 px across. It is darkened so the white heading stays readable.'),
   f('Blog page', 'hero.blog.title', 'Page heading', 'Packaging guides, ideas'),
   f('Blog page', 'hero.blog.accent', 'Page heading: words in blue (shown after the heading)', 'and know-how.'),
   f('Blog page', 'blog.topics', 'Label above the topic tabs', 'Explore by topic'),

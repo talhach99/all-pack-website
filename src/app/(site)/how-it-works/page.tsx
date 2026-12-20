@@ -10,7 +10,7 @@ import { rs } from '@/lib/img';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('how', '/how-it-works'); }
 
-/** How it works (owner pick sample C, Dec 2026): timeline in the banner → four checkpoints → starting-point tabs → ordering details → FAQ → closing banner. */
+/** How it works (owner pick sample C, Dec 2026): timeline band under the banner → four checkpoints → starting-point tabs → ordering details → FAQ → closing banner. */
 export default async function HowItWorksPage() {
   const { links, steps: STEPS, howFaqs: HOW_FAQ, copy: t } = await getSite();
   const wa = links.whatsappLink();
@@ -22,35 +22,39 @@ export default async function HowItWorksPage() {
     points: [1, 2, 3].map(j => t[`how.start.${i}.p${j}`]).filter(Boolean), image: t[`how.start.${i}.image`], button: t[`how.start.${i}.button`], link: t[`how.start.${i}.link`],
   })).filter(x => x.tab && x.title);
 
+  // Day-by-day timeline: its own band under the banner (owner, 21 Dec 2026: all main-page banners share one height)
   const timeline = points.length > 0 && (
-    <div className="mt-10 rounded-[24px] border border-white/15 bg-white/[.06] p-6 backdrop-blur-sm sm:mt-14 sm:p-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <p className="text-[15px] font-bold text-white">{t['how.tl.title']}</p>
-        {t['how.tl.note'] && <p className="text-[13px] text-[#AEB8D6]">{t['how.tl.note']}</p>}
+    <section className="border-b border-[#E8E6E1] bg-white px-5 py-12 sm:py-14">
+      <div className="mx-auto max-w-[1200px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <p className="text-[17px] font-bold text-[#0B0D12]">{t['how.tl.title']}</p>
+          {t['how.tl.note'] && <p className="text-[13.5px] text-[#5B6070]">{t['how.tl.note']}</p>}
+        </div>
+        <ol className="relative mt-7 grid gap-5 md:gap-4 md:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ '--n': points.length } as React.CSSProperties}>
+          <span aria-hidden="true" className="absolute bottom-2 left-[7px] top-2 w-[2px] bg-[#E8E6E1] md:bottom-auto md:left-2 md:right-2 md:top-[7px] md:h-[2px] md:w-auto" />
+          {points.map(p => (
+            <li key={p.title} className="relative flex gap-4 md:block">
+              <span aria-hidden="true" className="relative z-[1] mt-1 block h-4 w-4 shrink-0 rounded-full border-[3px] border-white bg-[#2B43F0] ring-1 ring-[#2B43F0] md:mt-0" />
+              <div className="md:mt-5">
+                <p className="text-[11.5px] font-bold uppercase tracking-[.1em] text-[#2B43F0]">{p.when}</p>
+                <p className="mt-1 text-[18px] font-bold text-[#0B0D12]">{p.title}</p>
+                {p.text && <p className="mt-0.5 text-[14px] text-[#5B6070]">{p.text}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol className="relative mt-6 grid gap-5 md:mt-7 md:gap-4 md:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ '--n': points.length } as React.CSSProperties}>
-        <span aria-hidden="true" className="absolute bottom-2 left-[7px] top-2 w-[2px] bg-white/20 md:bottom-auto md:left-2 md:right-2 md:top-[7px] md:h-[2px] md:w-auto" />
-        {points.map(p => (
-          <li key={p.title} className="relative flex gap-4 md:block">
-            <span aria-hidden="true" className="relative z-[1] mt-1 block h-4 w-4 shrink-0 rounded-full border-[3px] border-[#0B0D12] bg-[#22C3EE] md:mt-0" />
-            <div className="md:mt-5">
-              <p className="text-[11.5px] font-bold uppercase tracking-[.1em] text-[#22C3EE]">{p.when}</p>
-              <p className="mt-1 text-[18px] font-bold text-white">{p.title}</p>
-              {p.text && <p className="mt-0.5 text-[14px] text-[#AEB8D6]">{p.text}</p>}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
+    </section>
   );
 
   return (
     <main className="ap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
-      <PhotoBanner image={t['hero.how.banner']} crumb="How it works" title={heroTitle(t, 'how')} lead={t['hero.how.lead']} after={timeline}>
+      <PhotoBanner image={t['hero.how.banner']} crumb="How it works" title={heroTitle(t, 'how')} lead={t['hero.how.lead']}>
         <Link href="/contact" className="ap-btn ap-white">Start your quote</Link>
         <Link href="/studio" className="ap-btn ap-ghost-light">Design online</Link>
       </PhotoBanner>
+      {timeline}
 
       {/* Four checkpoints (from the Ordering steps tab) beside a photo with a card */}
       <section className="px-5 py-20 sm:py-28">

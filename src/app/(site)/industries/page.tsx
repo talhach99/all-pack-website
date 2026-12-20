@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getSite, pageMeta } from '@/lib/site';
-import { heroTitle } from '@/components/PageHero';
+import { PhotoBanner, heroTitle } from '@/components/PageHero';
 import type { CatalogItem } from '@/data/home';
 import { rs } from '@/lib/img';
 
@@ -21,18 +21,7 @@ export default async function IndustriesPage() {
 
   return (
     <main className="ap">
-      {/* Banner */}
-      <section className="relative overflow-hidden bg-[#0B0D12] px-5">
-        <img {...rs(t['hero.industries.banner'], '100vw')} alt="" width={1600} height={700} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-45" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[rgba(11,13,18,.85)] via-[rgba(11,13,18,.55)] to-[rgba(11,13,18,.15)]" />
-        <div className="relative mx-auto flex max-w-[1200px] flex-col gap-5 py-20 sm:py-28">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-[#C9CCD4]">
-            <Link href="/" className="ap-ul">Home</Link><span aria-hidden="true">/</span><span aria-current="page" className="text-white">Industries</span>
-          </nav>
-          <h1 className="max-w-[760px] text-[38px] leading-[1.04] tracking-[-.03em] !text-white sm:text-[54px] [&_.ap-accent]:!text-[#7FD8F2]">{heroTitle(t, 'industries')}</h1>
-          <p className="max-w-[600px] text-[17px] leading-[1.6] text-[#DDE0E7]">{t['hero.industries.lead']}</p>
-        </div>
-      </section>
+      <PhotoBanner image={t['hero.industries.banner']} crumb="Industries" title={heroTitle(t, 'industries')} lead={t['hero.industries.lead']} />
 
       {/* Industry strip: small picture tiles that jump to each section */}
       <nav aria-label="Industries" className="border-b border-[#E8E6E1] bg-white px-5">
