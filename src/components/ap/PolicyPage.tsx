@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { Fragment } from 'react';
 
-/** Policy pages (owner, 21 Dec 2026): one long numbered column like getservices.ai/privacy, in the ALL PACK theme. Text comes from Page text → Policy pages. */
+/** Policy pages (owner, 21 Dec 2026): navy banner, then one long numbered column like getservices.ai/privacy; each policy is its own page, with pill links to the others in the banner. Text comes from Page text → Policy pages. */
 export const POLICIES = [
-  { key: 'privacy', label: 'Privacy', href: '/privacy' },
-  { key: 'terms', label: 'Terms', href: '/terms' },
-  { key: 'shipping', label: 'Shipping', href: '/shipping' },
-  { key: 'returns', label: 'Returns and refunds', href: '/returns' },
+  { key: 'privacy', label: 'Privacy', name: 'Privacy policy', href: '/privacy' },
+  { key: 'terms', label: 'Terms', name: 'Terms of service', href: '/terms' },
+  { key: 'shipping', label: 'Shipping', name: 'Shipping policy', href: '/shipping' },
+  { key: 'returns', label: 'Returns and refunds', name: 'Returns and refunds', href: '/returns' },
 ] as const;
 export type PolicyKey = (typeof POLICIES)[number]['key'];
 
@@ -52,17 +52,17 @@ export function PolicyPage({ current, copy, company }: { current: PolicyKey; cop
   let n = 0;
   return (
     <main className="ap">
-      <section className="border-b border-[#E8E6E1] bg-[#F7F7F5] px-5 pb-12 pt-12 sm:pb-14 sm:pt-16">
+      <section className="bg-[#0A1433] px-5 pb-14 pt-12 text-white sm:pb-20 sm:pt-16">
         <div className="mx-auto max-w-[800px]">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-[#6E685C]">
-            <Link href="/" className="ap-ul">Home</Link><span aria-hidden="true">/</span><span aria-current="page" className="text-[#0B0D12]">{title}</span>
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-[#AEB8D6]">
+            <Link href="/" className="ap-ul">Home</Link><span aria-hidden="true">/</span><span aria-current="page" className="text-white">{title}</span>
           </nav>
-          <h1 className="mt-5 text-[38px] leading-[1.05] tracking-[-.03em] sm:text-[52px]">{title}</h1>
-          {copy['legal.updated'] && <p className="mt-3 text-[15px] text-[#5C6272]">Last updated: {copy['legal.updated']}</p>}
+          <h1 className="mt-5 text-[38px] leading-[1.05] tracking-[-.03em] !text-white sm:text-[52px]">{title}</h1>
+          {copy['legal.updated'] && <p className="mt-3 text-[15px] text-[#B9C2DD]">Last updated: {copy['legal.updated']}</p>}
           <nav aria-label="Policies" className="mt-7 flex flex-wrap gap-2">
             {POLICIES.map(p => (
               <Link key={p.key} href={p.href} aria-current={p.key === current ? 'page' : undefined}
-                className={`rounded-full border px-4 py-2 text-[14px] font-bold transition ${p.key === current ? 'border-[#0A1433] bg-[#0A1433] text-white' : 'border-[#D9D6CF] bg-white text-[#0B0D12] hover:border-[#0A1433]'}`}>{p.label}</Link>
+                className={`rounded-full border px-4 py-2 text-[14px] font-bold transition ${p.key === current ? 'border-white bg-white text-[#0A1433]' : 'border-white/30 text-white hover:border-white'}`}>{p.label}</Link>
             ))}
           </nav>
         </div>

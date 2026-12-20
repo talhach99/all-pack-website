@@ -55,7 +55,7 @@ export async function Footer() {
           <span className="grid h-6 w-6 place-items-center rounded-full bg-white"><img src={GETSERVICES_ICON} alt="" width={18} height={18} decoding="sync" className="block h-[18px] w-[18px]" /></span>
           <span>Powered by <strong className="font-semibold text-white">GetServices.ai</strong></span>
         </a>
-        <span className="flex gap-5"><Link href="/privacy" className="ap-ul hover:text-white">Privacy</Link><Link href="/terms" className="ap-ul hover:text-white">Terms</Link></span>
+        <span className="flex flex-wrap justify-center gap-x-5 gap-y-2"><Link href="/privacy" className="ap-ul hover:text-white">Privacy</Link><Link href="/terms" className="ap-ul hover:text-white">Terms</Link><Link href="/shipping" className="ap-ul hover:text-white">Shipping</Link><Link href="/returns" className="ap-ul hover:text-white">Returns</Link></span>
       </div>
     </footer>
   );
