@@ -23,7 +23,7 @@ export function BlogList({ posts, labels }: { posts: BlogCard[]; labels: { topic
   const more = <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[.08em] text-[#0A208C] underline decoration-[1.5px] underline-offset-[6px]">{labels.read} <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" /></span>;
   return (
     <>
-      <div className="mt-10 border-y border-[#E8E6E1] py-6">
+      <div className="border-b border-[#E8E6E1] py-6">
         <p className="text-[12px] font-bold uppercase tracking-[.14em] text-[#8A93A8]">{labels.topics}</p>
         <div role="tablist" aria-label={labels.topics} className="-mx-5 mt-4 flex gap-7 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {tab('All guides', '')}
