@@ -20,7 +20,7 @@ function Thumb({ item, eager }: { item: CatalogItem; eager?: boolean }) {
 }
 
 export default async function ProductsPage() {
-  const { catalog: ALL, newArrivals: NEW_ARRIVALS } = await getSite();
+  const { catalog: ALL, newArrivals: NEW_ARRIVALS, copy: t } = await getSite();
   // Sections with no photo yet stay hidden until the owner adds one in the admin.
   const CATALOG = ALL.filter(s => s.items.some(x => x.src));
   return (
@@ -35,7 +35,7 @@ export default async function ProductsPage() {
         </aside>
 
         <div className="min-w-0 flex-[999_1_640px]">
-          <h1 id="shopby" className="ap-rise scroll-mt-28 text-[28px] sm:text-[32px]">Shop by</h1>
+          <h1 id="shopby" className="ap-rise scroll-mt-28 text-[28px] sm:text-[32px]">{t['products.h1'] || 'Shop custom packaging by category'}</h1>
           <div className="ap-swipe -mx-5 mt-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 scroll-px-5 sm:mx-0 sm:mt-6 sm:grid sm:grid-cols-4 sm:gap-x-3 sm:gap-y-5 sm:overflow-visible sm:px-0 xl:grid-cols-6">
             {CATALOG.map((s, i) => {
               const shown = s.items.filter(x => x.src);

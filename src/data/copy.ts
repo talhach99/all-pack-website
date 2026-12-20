@@ -84,6 +84,8 @@ export const COPY: CopyField[] = [
   f('Finishes page', 'hero.finishes.img3', 'Banner picture 3', '/renders/labels-stickers-v2-sm.webp', 'image'),
   f('Finishes page', 'hero.finishes.img3.label', 'Banner picture 3: label', 'Labels'),
 
+  f('Products page', 'products.h1', 'Main heading above the category tiles', 'Shop custom packaging by category', 'text', 'This is the page\'s main heading for Google (H1), so keep it descriptive.'),
+
   f('How it works page', 'hero.how.title', 'Banner heading', 'From your first message'),
   f('How it works page', 'hero.how.accent', 'Banner heading: words in light blue (shown after the heading)', 'to boxes at your door.'),
   f('How it works page', 'hero.how.lead', 'Banner text', 'A clear timeline, four checkpoints you control, and one person who knows your order inside out.', 'long'),

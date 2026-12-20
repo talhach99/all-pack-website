@@ -11,7 +11,7 @@ import { ArticleToc } from '@/components/ArticleToc';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params; const { articles, company: COMPANY, seoFor } = await getSite(); const a = articles.find(x => x.slug === slug);
-  if (!a) return {};
+  if (!a) return { title: 'Page not found', robots: { index: false, follow: true } };
   const s0 = seoFor(`article:${slug}`); const seo = s0.title ? s0 : { title: a.title, description: a.excerpt };
   const url = `/blog/${slug}`;
   return {

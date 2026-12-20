@@ -12,9 +12,10 @@ import { buildInstant } from '@/lib/chatbot';
 export async function SiteChrome({ children }: { children: React.ReactNode }) {
   const site = await getSite();
   const { company, links, copy } = site;
-  const schema = {
-    '@context': 'https://schema.org',
+  // Organization + WebSite (audit 21 Dec 2026: WebSite helps Google show "ALL PACK" as the site name).
+  const org = {
     '@type': 'Organization',
+    '@id': `${company.siteUrl}/#organization`,
     name: company.name,
     slogan: company.tagline,
     description: copy['site.description'],
@@ -24,12 +25,16 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
     logo: `${company.siteUrl}/brand/allpack-logo.png`,
     sameAs: [company.instagram, company.facebook, company.linkedin].filter(Boolean),
   };
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [org, { '@type': 'WebSite', '@id': `${company.siteUrl}/#website`, name: company.name, url: company.siteUrl, publisher: { '@id': `${company.siteUrl}/#organization` }, inLanguage: 'en-US' }],
+  };
   // Header menus and search are built from the admin content, so they follow every product, industry and guide edit.
   const shortList = (names: string[]) => names.filter(Boolean).slice(0, 3).join(', ');
   const navProducts: NavCard[] = site.catalog.filter(c => c.items.some(i => i.src)).slice(0, 6)
     .map(c => ({ title: c.title, text: shortList(c.items.map(i => i.name)), href: `/products#${c.id}`, img: c.items.find(i => i.src)?.src }));
   const navIndustries: NavCard[] = site.industries.map(i => ({ title: i.name, text: i.short ? i.short.charAt(0).toUpperCase() + i.short.slice(1) : '', href: `/industries#${i.id}`, img: i.src }));
-  const pages: SearchEntry[] = [['Products', '/products'], ['Industries', '/industries'], ['How it works', '/how-it-works'], ['Design online', '/studio'], ['Blog and guides', '/blog'], ['About ALL PACK', '/about'], ['Contact and quotes', '/contact'], ['Shipping', '/shipping'], ['FAQ', '/how-it-works#faq']]
+  const pages: SearchEntry[] = [['Products', '/products'], ['Industries', '/industries'], ['How it works', '/how-it-works'], ['Design online', '/studio'], ['Blog and guides', '/blog'], ['About ALL PACK', '/about'], ['Contact and quotes', '/contact'], ['Shipping', '/shipping'], ['Returns and refunds', '/returns'], ['Privacy policy', '/privacy'], ['Terms of service', '/terms'], ['FAQ', '/how-it-works#faq']]
     .map(([title, href]) => ({ title, href, kind: 'Page' }));
   const search: SearchEntry[] = [
     ...site.catalog.flatMap(c => [{ title: c.title, href: `/products#${c.id}`, kind: 'Products', extra: c.desc }, ...c.items.filter(i => i.src).map(i => ({ title: i.name, href: `/products#${c.id}`, kind: 'Product', extra: c.title }))]),
