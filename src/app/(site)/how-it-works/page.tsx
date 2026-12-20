@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getSite, pageMeta } from '@/lib/site';
-import { STEPS as DEFAULT_STEPS } from '@/data/home';
+import { ORDERING, STEPS as DEFAULT_STEPS } from '@/data/home';
 import { PhotoBanner, heroTitle } from '@/components/PageHero';
 import { FaqAccordion } from '@/components/FaqAccordion';
 import { StartTabs, type StartTab } from '@/components/ap/StartTabs';
@@ -10,7 +10,7 @@ import { rs } from '@/lib/img';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('how', '/how-it-works'); }
 
-/** How it works (owner pick sample C, Dec 2026): timeline in the banner → four checkpoints → starting-point tabs → included with every order → FAQ → closing banner. */
+/** How it works (owner pick sample C, Dec 2026): timeline in the banner → four checkpoints → starting-point tabs → ordering details → FAQ → closing banner. */
 export default async function HowItWorksPage() {
   const { links, steps: STEPS, howFaqs: HOW_FAQ, copy: t } = await getSite();
   const wa = links.whatsappLink();
@@ -21,8 +21,6 @@ export default async function HowItWorksPage() {
     tab: t[`how.start.${i}.tab`], title: t[`how.start.${i}.title`], text: t[`how.start.${i}.text`],
     points: [1, 2, 3].map(j => t[`how.start.${i}.p${j}`]).filter(Boolean), image: t[`how.start.${i}.image`], button: t[`how.start.${i}.button`], link: t[`how.start.${i}.link`],
   })).filter(x => x.tab && x.title);
-
-  const included = [1, 2, 3, 4, 5, 6].map(i => ({ title: t[`how.inc.${i}.title`], text: t[`how.inc.${i}.text`] })).filter(x => x.title);
 
   const timeline = points.length > 0 && (
     <div className="mt-10 rounded-[24px] border border-white/15 bg-white/[.06] p-6 backdrop-blur-sm sm:mt-14 sm:p-8">
@@ -98,22 +96,21 @@ export default async function HowItWorksPage() {
         </section>
       )}
 
-      {/* Included with every order */}
-      {included.length > 0 && (
-        <section className="px-5 py-20 sm:py-24">
-          <div className="ap-rv mx-auto max-w-[1200px]">
-            <span className="ap-kicker">{t['how.inc.kicker']}</span><h2 className="mb-10 mt-3 text-[32px] leading-[1.05] sm:text-[44px]">{t['how.inc.title']}</h2>
-            <ul className="grid gap-px overflow-hidden rounded-[24px] border border-[#E8E6E1] bg-[#E8E6E1] sm:grid-cols-2 lg:grid-cols-3">
-              {included.map((x, i) => (
-                <li key={x.title} className="flex gap-4 bg-white p-7 sm:p-8">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0A1433] text-[13px] font-bold text-white">{String(i + 1).padStart(2, '0')}</span>
-                  <div><h3 className="text-[19px] leading-snug">{x.title}</h3>{x.text && <p className="mt-1.5 text-[15px] leading-[1.6] text-[#5C6272]">{x.text}</p>}</div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
+      {/* Ordering details */}
+      <section className="px-5 py-20 sm:py-24">
+        <div className="ap-rv mx-auto max-w-[1200px]">
+          <span className="ap-kicker">{t['how.facts.kicker']}</span><h2 className="mb-10 mt-3 text-[32px] leading-[1.05] sm:text-[44px]">{t['how.facts.title']}</h2>
+          <dl className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {ORDERING.map(([label, key]) => (
+              <div key={key} className="flex flex-col gap-2.5 rounded-[22px] bg-[#F7F7F5] p-7">
+                <dt className="text-[12px] font-bold uppercase tracking-[.1em] text-[#8A93A8]">{label}</dt>
+                <dd className="text-[22px] font-bold leading-tight tracking-tight">{t[key]}</dd>
+              </div>
+            ))}
+          </dl>
+          {t['how.facts.note'] && <p className="mt-5 text-[15px] text-[#5C6272]">{t['how.facts.note']}</p>}
+        </div>
+      </section>
 
       <section id="faq" className="scroll-mt-24 px-5 pb-20 sm:pb-24">
         <div className="ap-rv mx-auto max-w-[860px]"><h2 className="mb-8 text-center text-[36px] sm:text-[40px]">Frequently asked questions</h2><FaqAccordion faqs={HOW_FAQ} /></div>
