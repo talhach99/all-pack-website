@@ -356,10 +356,10 @@ html.menu-open .chat-pill { display: none; }
     --hm: linear-gradient(90deg, transparent 0, rgba(0,0,0,.03) calc(var(--hf) * .18), rgba(0,0,0,.12) calc(var(--hf) * .34), rgba(0,0,0,.3) calc(var(--hf) * .5), rgba(0,0,0,.55) calc(var(--hf) * .65), rgba(0,0,0,.78) calc(var(--hf) * .79), rgba(0,0,0,.93) calc(var(--hf) * .91), #000 var(--hf));
     -webkit-mask-image: var(--hm); mask-image: var(--hm); }
   .ap-hero-cut { width: 52%; padding: 6% 4% 3% 0; }
-  /* Text block centred in the empty space left of the photo (owner, Dec 2026: it overlapped the photo; flush-left looked wrong).
-     `.ap-hero` prefix so these beat the Tailwind utilities on the same elements. */
-  .ap-hero .ap-hero-text { max-width: none; width: 44%; margin: 0; padding-left: 40px; padding-right: 40px; }
-  .ap-hero .ap-hero-text > div { align-items: center; }
+  /* Text starts on the same left line as the inner-page banners and the page content (owner, 21 Dec 2026: every slide),
+     i.e. max(20px, (100vw - 1200px) / 2), and stays clear of the photo. `.ap-hero` prefix so these beat the Tailwind utilities. */
+  .ap-hero .ap-hero-text { --hl: max(20px, calc((100% - 1200px) / 2)); max-width: none; margin: 0; padding-left: var(--hl); padding-right: 0; width: min(calc(var(--hl) + 560px), 46%); box-sizing: border-box; }
+  .ap-hero .ap-hero-text > div { align-items: flex-start; }
   .ap-hero .ap-hero-copy { width: 100%; max-width: 540px; }
   .ap-hero .ap-hero-h1 { font-size: clamp(46px, 4.2vw, 70px); }
 }
