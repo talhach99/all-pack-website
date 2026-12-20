@@ -129,7 +129,7 @@ export const COPY: CopyField[] = [
   f('How it works page', 'how.start.2.p1', 'Starting point tab 2: point 1', 'Send your logo as a PDF, AI or PNG file'),
   f('How it works page', 'how.start.2.p2', 'Starting point tab 2: point 2', 'Tell us your brand colors'),
   f('How it works page', 'how.start.2.p3', 'Starting point tab 2: point 3', 'Review the proof on your dieline'),
-  f('How it works page', 'how.start.2.image', 'Starting point tab 2: picture', '/photos/prod-kraft-mailer.webp', 'image'),
+  f('How it works page', 'how.start.2.image', 'Starting point tab 2: picture', '/photos/prod-kraft-mailer-cream-v1.webp', 'image'),
   f('How it works page', 'how.start.2.button', 'Starting point tab 2: button text', 'Send your logo'),
   f('How it works page', 'how.start.2.link', 'Starting point tab 2: button link', '/contact', 'text', 'For example /contact or /studio.'),
   f('How it works page', 'how.start.3.tab', 'Starting point tab 3: tab name', 'I have print-ready files'),

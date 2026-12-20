@@ -61,7 +61,7 @@ export const sizeList = (v: string) => v.split(',').map(x => x.trim()).filter(Bo
 
 export const STUDIO_PRODUCTS: StudioProduct[] = [
   {
-    id: 'mailer-box', style: 'mailer', name: 'Mailer box', category: 'Boxes', image: '/photos/prod-kraft-mailer.webp',
+    id: 'mailer-box', style: 'mailer', name: 'Mailer box', category: 'Boxes', image: '/photos/prod-kraft-mailer-cream-v1.webp',
     desc: 'Roll-end e-commerce mailer, printed outside and inside.',
     sides: [s('Top lid', 10, 8, 'top'), s('Front', 10, 4, 'front'), s('Back', 10, 4, 'back'), s('Left side', 8, 4, 'left'), s('Right side', 8, 4, 'right'), s('Inside lid', 10, 8)],
     sizes: ['10 × 8 × 4 in', '12 × 9 × 4 in', '14 × 10 × 4 in', 'Custom size'],

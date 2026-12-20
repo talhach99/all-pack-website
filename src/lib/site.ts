@@ -30,6 +30,9 @@ function fixClients(list: Client[]): Client[] {
 }
 
 /** Product grid photos replaced by the owner (Dec 2026); saved admin tiles still on the old files get the new ones. */
+/** Dec 2026 (owner): the white-background mailer and takeaway photos were replaced by cream-background copies so every category tile matches. */
+const CREAM_SWAP: Record<string, string> = { '/photos/prod-kraft-mailer.webp': '/photos/prod-kraft-mailer-cream-v1.webp', '/photos/off-food.webp': '/photos/off-food-cream-v1.webp' };
+const fixCatalogItem = (i: CatalogItem): CatalogItem => (i.src && CREAM_SWAP[i.src] ? { ...i, src: CREAM_SWAP[i.src], fit: 'cover' } : i);
 const TILE_SWAP: Record<string, string> = { '/photos/prod-pharma-vitamin-c-v2.webp': '/photos/prod-pharma-carton-red-v1.webp', '/photos/prod-food-box.webp': '/photos/prod-food-pizza-box-v1.webp' };
 
 /** Low-resolution homepage card photos replaced by the owner's originals (13 Dec 2026); saved admin rows still pointing at them get the new defaults. */
@@ -120,7 +123,7 @@ export function buildSite(o: Overrides): Site {
   return {
     company, links: makeLinks(company), copy, seo,
     heroSlides: fixSlides(c.heroSlides ?? d.heroSlides), printRows: (c.printRows ?? d.printRows).map(r => (r.cover && !OLD_COVERS.test(r.cover) ? r : { ...r, ...pick(PRINT_ROWS.find(x => x.kicker === r.kicker), ['cover', 'coverPos', ...(r.cover ? [] : ['tagline' as const])]) })),
-    benefits: c.benefits ?? d.benefits, materials: c.materials ?? d.materials, catalog: c.catalog ?? d.catalog, newArrivals: c.newArrivals ?? d.newArrivals,
+    benefits: c.benefits ?? d.benefits, materials: c.materials ?? d.materials, catalog: (c.catalog ?? d.catalog).map(sec => ({ ...sec, items: sec.items.map(fixCatalogItem) })), newArrivals: c.newArrivals ?? d.newArrivals,
     industries: c.industries ?? d.industries, steps: c.steps ?? d.steps, homeFaqs: c.homeFaqs ?? d.homeFaqs, howFaqs: c.howFaqs ?? d.howFaqs,
     clients: fixClients(c.clients ?? d.clients), articles: c.articles ?? d.articles, studioProducts: fixStudioProducts(c.studioProducts ?? d.studioProducts), botFacts: c.botFacts ?? d.botFacts, productTiles: (c.productTiles ?? d.productTiles).map(x => ({ ...x, image: TILE_SWAP[x.image] ?? x.image })),
     seoFor: key => {
