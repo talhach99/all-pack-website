@@ -67,7 +67,7 @@ export default async function EnterprisePage() {
         </div>
       </section>
 
-      <BoxStory title={t('fold.title')} nameLabel={t('fold.name')} quote={t('fold.quote')} studio={t('fold.studio')} studioNote={t('fold.note')}
+      <BoxStory title={t('fold.title')} nameLabel={t('fold.name')} colorLabel={t('fold.color')} quote={t('fold.quote')} studio={t('fold.studio')} studioNote={t('fold.note')}
         steps={[1, 2, 3, 4, 5].map(n => ({ name: t(`fold.${n}.name`), text: t(`fold.${n}.text`) }))}
         art={{ sample: t('fold.sample'), lidTitle: t('fold.lid.title'), lidText: t('fold.lid.text') }} />
 

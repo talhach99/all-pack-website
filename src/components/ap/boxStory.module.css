@@ -1,38 +1,42 @@
 /* Box folding section on the Enterprise page (owner, 22 Dec 2026). Every rule starts with .story, so nothing else can change. */
-.story { --ink: #fff; --soft: #C3CBE0; --gold: #D9B36A; --h: clamp(36px, 4vw, 54px); position: relative; height: 560vh; background: #070E24; color: var(--ink); }
-.story .pin { position: sticky; top: 74px; height: calc(100svh - 74px); overflow: hidden; background: radial-gradient(ellipse 46% 56% at 69% 41%, #1A2A5C 0, #132049 34%, #0B1534 66%, #070E24 100%); }
+.story { --ink: #0B1020; --soft: #4E5567; --gold: #A8782E; --h: clamp(36px, 4vw, 54px); position: relative; height: 560vh; background: #E6DFD2; color: var(--ink); }
+.story .pin { position: sticky; top: 74px; height: calc(100svh - 74px); overflow: hidden; background: radial-gradient(ellipse 52% 60% at 69% 41%, #F6F2EA 0, #EDE7DB 45%, #E6DFD2 100%); }
 .story canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .story .in { position: relative; display: flex; flex-direction: column; justify-content: space-between; width: 100%; max-width: 1200px; height: 100%; margin-inline: auto; padding: 56px 24px 36px; pointer-events: none; }
 .story .intro { max-width: 430px; }
 .story h2 { margin: 0; color: var(--ink); font-size: calc(var(--h) * var(--fit, 1)); font-weight: 600; line-height: 1.06; letter-spacing: -.032em; text-wrap: balance; overflow-wrap: anywhere; }
-.story .name { display: block; width: 100%; max-width: 381px; height: 50px; margin-top: 28px; padding: 0 2px; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .45); border-radius: 0; background: none; color: #fff; font-size: 19px; font-weight: 500; outline: 0; pointer-events: auto; transition: border-color .2s, box-shadow .2s; }
-.story .name::placeholder { color: #A9B4D2; opacity: 1; } .story .name:hover { border-color: #fff; } .story .name:focus { border-color: var(--gold); box-shadow: 0 1px var(--gold); }
+.story .name { display: block; width: 100%; max-width: 381px; height: 50px; margin-top: 28px; padding: 0 2px; border: 0; border-bottom: 1px solid rgba(10, 20, 51, .5); border-radius: 0; background: none; color: var(--ink); font-size: 19px; font-weight: 500; outline: 0; pointer-events: auto; transition: border-color .2s, box-shadow .2s; }
+.story .name::placeholder { color: #5B6172; opacity: 1; } .story .name:hover { border-color: var(--ink); } .story .name:focus { border-color: var(--gold); box-shadow: 0 1px var(--gold); }
+.story .colors { display: flex; align-items: center; gap: 2px; margin-top: 16px; font-size: 14.5px; color: var(--soft); pointer-events: auto; } .story .colors span { margin-right: 8px; }
+.story .colors button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.story .colors i { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(10, 20, 51, .2); transition: box-shadow .2s; } .story .colors [aria-pressed=true] i { box-shadow: inset 0 0 0 1px rgba(10, 20, 51, .2), 0 0 0 3px #E9E3D7, 0 0 0 5px var(--ink); }
 .story .acts { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 10px 12px; margin-top: 26px; pointer-events: auto; }
 .story .acts a { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border: 1px solid transparent; border-radius: 999px; font-size: 16px; font-weight: 600; white-space: nowrap; transition: background .2s, border-color .2s; }
-.story .acts .main { background: #fff; color: #0A1433; } .story .acts .main:hover { background: #E4E8F5; }
-.story .acts .line { border-color: rgba(255, 255, 255, .4); color: #fff; } .story .acts .line:hover { border-color: #fff; background: rgba(255, 255, 255, .08); }
+.story .acts .main { background: #0A1433; color: #fff; } .story .acts .main:hover { background: #1B2A5E; }
+.story .acts .line { border-color: rgba(10, 20, 51, .4); color: #0A1433; } .story .acts .line:hover { border-color: #0A1433; background: rgba(255, 255, 255, .4); }
 .story .acts small { grid-column: 2; padding-left: 4px; font-size: 14px; line-height: 1.4; color: var(--soft); }
 .story .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; pointer-events: auto; }
-.story .steps li { position: relative; min-height: 128px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .2); }
+.story .steps li { position: relative; min-height: 128px; padding-top: 16px; border-top: 1px solid rgba(10, 20, 51, .2); }
 .story .steps li::before { content: ""; position: absolute; left: 0; top: -1px; width: 100%; height: 1px; background: var(--gold); transform: scaleX(var(--p, 0)); transform-origin: left; }
-.story .steps button { padding: 0; border: 0; background: none; color: #9AA5C4; font-size: 17px; font-weight: 600; cursor: pointer; transition: color .3s; }
+.story .steps button { padding: 0; border: 0; background: none; color: #636979; font-size: 17px; font-weight: 600; cursor: pointer; transition: color .3s; }
 .story .steps p { margin-top: 7px; font-size: 14.5px; line-height: 1.55; color: var(--soft); opacity: 0; transition: opacity .35s; }
-.story .steps li[data-on] button { color: #fff; } .story .steps li[data-on] p { opacity: 1; }
-.story :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.story .steps li[data-on] button { color: var(--ink); } .story .steps li[data-on] p { opacity: 1; }
+.story :is(a, button):focus-visible { outline: 2px solid #2B43F0; outline-offset: 3px; }
 
 @media (max-width: 860px) {
   .story { --h: 32px; height: 480vh; }
-  .story .pin { background: radial-gradient(ellipse 90% 40% at 50% 58%, #1A2A5C 0, #132049 36%, #0B1534 68%, #070E24 100%); }
+  .story .pin { background: radial-gradient(ellipse 90% 42% at 50% 60%, #F6F2EA 0, #EDE7DB 48%, #E6DFD2 100%); }
   .story .in { padding: 22px 20px 16px; } .story .name { max-width: none; height: 42px; margin-top: 10px; font-size: 17px; }
-  .story .acts { gap: 7px 10px; margin-top: 16px; } .story .acts a { min-height: 46px; padding: 0 20px; font-size: 15px; } .story .acts small { font-size: 13px; white-space: nowrap; }
+  .story .colors { margin-top: 6px; font-size: 14px; } .story .colors button { width: 36px; height: 36px; } .story .colors i { width: 23px; height: 23px; }
+  .story .acts { gap: 7px 10px; margin-top: 6px; } .story .acts a { min-height: 44px; padding: 0 20px; font-size: 15px; } .story .acts small { font-size: 13px; white-space: nowrap; }
   .story .steps { position: relative; gap: 7px; min-height: 132px; align-items: start; } .story .steps li { position: static; min-height: 0; padding: 0; border: 0; }
-  .story .steps li::before { position: static; display: block; height: 2px; background: linear-gradient(var(--gold), var(--gold)) 0 / calc(var(--p, 0) * 100%) 100% no-repeat, rgba(255, 255, 255, .2); transform: none; }
+  .story .steps li::before { position: static; display: block; height: 2px; background: linear-gradient(var(--gold), var(--gold)) 0 / calc(var(--p, 0) * 100%) 100% no-repeat, rgba(10, 20, 51, .18); transform: none; }
   .story .steps button { min-height: 32px; margin-top: 8px; font-size: 15px; } .story .steps p { position: absolute; left: 0; right: 0; top: 46px; margin: 0; padding-right: 66px; font-size: 15px; line-height: 1.5; }
 }
-@media (max-width: 860px) and (max-height: 700px) { .story { --h: 27px; } .story .in { padding-top: 14px; } .story .acts { margin-top: 12px; } .story .acts small { display: none; } .story .steps { min-height: 122px; } }
+@media (max-width: 860px) and (max-height: 700px) { .story { --h: 27px; } .story .in { padding-top: 14px; } .story .acts { margin-top: 4px; } .story .acts small { display: none; } .story .steps { min-height: 122px; } }
 
 /* No 3D on this device: same words, no long scroll */
 .story.plain { height: auto; } .story.plain .pin { position: relative; top: 0; height: auto; } .story.plain canvas { display: none; } .story.plain .in { gap: 56px; height: auto; padding-block: 88px; }
-.story.plain .steps p { position: static; padding: 0; opacity: 1; } .story.plain .steps button { color: #fff; pointer-events: none; }
+.story.plain .steps p { position: static; padding: 0; opacity: 1; } .story.plain .steps button { color: var(--ink); pointer-events: none; }
 @media (max-width: 860px) { .story.plain .steps { grid-template-columns: 1fr; gap: 22px; } }
 @media (prefers-reduced-motion: reduce) { .story * { transition: none !important; } }

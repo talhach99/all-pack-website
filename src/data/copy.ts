@@ -120,6 +120,7 @@ export const COPY: CopyField[] = [
   f('Enterprise page', 'ent.rng.5.link', 'Range product 5: link', '/products#mailer'),
   f('Enterprise page', 'ent.fold.title', 'Folding box: heading', 'From one flat sheet to {brand} box.', 'text', '{brand} becomes the name the visitor types, or the word your.'),
   f('Enterprise page', 'ent.fold.name', 'Folding box: name field', 'Type your brand name'),
+  f('Enterprise page', 'ent.fold.color', 'Folding box: words before the box colors', 'Box color'),
   f('Enterprise page', 'ent.fold.quote', 'Folding box: main button (goes to the form)', 'Get a quote'),
   f('Enterprise page', 'ent.fold.studio', 'Folding box: second button (opens the Design Studio)', 'Try the Studio'),
   f('Enterprise page', 'ent.fold.note', 'Folding box: small text under the second button', 'Play around with your design first.'),

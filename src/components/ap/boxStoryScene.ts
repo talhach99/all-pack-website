@@ -8,21 +8,23 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
  */
 export type BoxStoryParts = { section: HTMLElement; canvas: HTMLCanvasElement; intro: HTMLElement; steps: HTMLElement; items: HTMLElement[] };
 export type BoxStoryText = { sample: string; lidTitle: string; lidText: string };
-export type BoxStoryScene = { setName: (name: string) => void; goTo: (step: number) => void; destroy: () => void };
+export type BoxStoryScene = { setName: (name: string) => void; setColor: (c: BoxColor) => void; goTo: (step: number) => void; destroy: () => void };
+/** Board color, and the foil that reads best on it. */
+export type BoxColor = { board: string; foil: string };
 /** Where each of the five steps starts and ends in the scroll (0 to 1). */
 export const CUT = [0, .2, .38, .62, .8, 1];
 
 type G2D = CanvasRenderingContext2D;
 type Tex = { tex: THREE.CanvasTexture; redraw: () => void };
 type Pt = [number, number];
-const NAVY = '#142358', GOLD = '#dcae5a', SERIF = '"Playfair Display", serif', TOP = 74;
+const GOLD = '#dcae5a', SERIF = '"Playfair Display", serif', TOP = 74;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const seg = (p: number, a: number, b: number) => { const x = clamp((p - a) / (b - a)); return x * x * (3 - 2 * x); };
 const col = (h: string) => new THREE.Color(h);
 const random = (seed: number) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
-export function mountBoxStory({ section, canvas, intro, steps, items }: BoxStoryParts, text: BoxStoryText, firstName: string): BoxStoryScene {
+export function mountBoxStory({ section, canvas, intro, steps, items }: BoxStoryParts, text: BoxStoryText, firstName: string, firstColor: BoxColor): BoxStoryScene {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const sans = getComputedStyle(section).fontFamily;
@@ -77,7 +79,7 @@ export function mountBoxStory({ section, canvas, intro, steps, items }: BoxStory
   key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 14; key.shadow.bias = -.0018; key.shadow.normalBias = .045;
   Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 });
   const rim = new THREE.DirectionalLight('#dfe5f7', 1.5); rim.position.set(6, 5, -7); scene.add(key, key.target, rim);
-  const shade = new THREE.ShadowMaterial({ opacity: 0, color: col('#0a0f22') }), ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), shade);
+  const shade = new THREE.ShadowMaterial({ opacity: 0, color: col('#2c2418') }), ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), shade);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
   /* ---------- The die-cut sheet: one piece of board, hinged panels ---------- */
@@ -93,7 +95,7 @@ export function mountBoxStory({ section, canvas, intro, steps, items }: BoxStory
     fit(text.lidTitle, px * .4, s => `600 ${s}px ${SERIF}`, -px * .02); fit(text.lidText, px * .125, s => `600 ${s}px ${sans}`, px * .3); g.restore();
   });
   const u = {
-    uP: { value: 0 }, uF: { value: 0 }, uInk: { value: col(NAVY) }, uEdge: { value: col(NAVY).multiplyScalar(1.5) }, uBoard: { value: col('#f2ede2') }, uIn: { value: col('#f4efe5') }, uInText: { value: col('#9c7434') }, uFoil: { value: col(GOLD) },
+    uP: { value: 0 }, uF: { value: 0 }, uInk: { value: col(firstColor.board) }, uEdge: { value: col(firstColor.board) }, uBoard: { value: col('#ffffff') }, uIn: { value: col('#f4efe5') }, uInText: { value: col('#9c7434') }, uFoil: { value: col(firstColor.foil) },
     uOut: { value: outside.tex }, uInside: { value: inside.tex }, uB: { value: new THREE.Vector4(X0, Y0, XW, YH) },
   };
   const skin = new THREE.MeshPhysicalMaterial({ roughness: .6, bumpMap: grain, bumpScale: .4 });
@@ -112,6 +114,7 @@ export function mountBoxStory({ section, canvas, intro, steps, items }: BoxStory
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(.8,.6,outer), .2, gF);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gF;');
   };
+  const paint = (c: BoxColor) => { u.uInk.value.set(c.board); u.uFoil.value.set(c.foil); u.uEdge.value.set(c.board).multiplyScalar(u.uInk.value.r > .5 ? .8 : 1.35); }; paint(firstColor); // cut edges: a touch lighter on dark board, darker on ivory
   const root = new THREE.Group(), hinges: Record<string, { g: THREE.Group; axis: 'x' | 'y'; sign: number }> = {};
   const panel = (parent: THREE.Object3D, id: string, hx: number, hy: number, pts: Pt[], ax: number, ay: number, axis: 'x' | 'y', sign: number) => {
     const sh = new THREE.Shape(); pts.forEach(([x, y], i) => { if (i) sh.lineTo(x, y); else sh.moveTo(x, y); }); sh.closePath();
@@ -174,11 +177,12 @@ export function mountBoxStory({ section, canvas, intro, steps, items }: BoxStory
   function pose() {
     const phone = W < 860, box = canvas.getBoundingClientRect(), gapTop = intro.getBoundingClientRect().bottom - box.top + 22, gapEnd = steps.getBoundingClientRect().top - box.top - 12;
     const lay = seg(p, .38, .5), open = seg(p, .48, .6) * (1 - seg(p, .86, .97)), look = seg(p, .6, .72) * (1 - seg(p, .86, .97));
-    u.uP.value = clamp((p - .015) / .165); u.uF.value = seg(p, .21, .36);
+    u.uP.value = clamp(.24 + .76 * p / .18); // starts partly printed, so the sheet is easy to see on the light background
+    u.uF.value = seg(p, .21, .36);
     fold(seg(p, .46, .56), 'side1', 'side-1', 'back'); fold(seg(p, .48, .57), 'dust11', 'dust1-1', 'dust-11', 'dust-1-1'); fold(seg(p, .53, .62), 'front');
     fold(p < .84 ? -.1 * seg(p, .5, .6) : mix(-.1, 1, seg(p, .84, .95)), 'lid'); fold(seg(p, .55, .62) * .94 + .06 * seg(p, .9, .95), 'tuck', 'ear1', 'ear-1');
     holder.quaternion.slerpQuaternions(qa, qb, lay); holder.position.set(0, mix(1.05 + (Y0 + YH / 2) * .56, 0, lay), 0); holder.scale.setScalar(mix(.56, 1, lay));
-    turn.rotation.y = mix(.38 * Math.sin(p * 9 - .3), -.52, lay) - seg(p, .84, 1) * .28; goods.visible = p > .6; goods.position.y = TH + (1 - seg(p, .63, .76)) * 5.4; shade.opacity = .42 * lay;
+    turn.rotation.y = mix(.38 * Math.sin(p * 9 - .3), -.52, lay) - seg(p, .84, 1) * .28; goods.visible = p > .6; goods.position.y = TH + (1 - seg(p, .63, .76)) * 5.4; shade.opacity = .2 * lay;
     // phones: the box fills the space between the buttons and the steps; computers: it stands to the right of the heading
     const tilt = mix(.06, .6, lay) + .2 * look, cy = mix(1.05, .62, lay) + open * .58, space = phone ? Math.max(130, gapEnd - gapTop) : V * .68, mid = phone ? (gapTop + gapEnd) / 2 : V * .4;
     const tall = mix(4.3, phone ? 3 : 4.05, lay) + open * (phone ? 2.1 : 1.2) + seg(p, .47, .54) * (1 - seg(p, .57, .66)) * (phone ? 1.6 : .8), wide = mix(3, phone ? 4.7 : 5.2, lay);
@@ -198,6 +202,7 @@ export function mountBoxStory({ section, canvas, intro, steps, items }: BoxStory
 
   return {
     setName(n) { name = n.trim(); outside.redraw(); marks.forEach(m => m.redraw()); dirty = true; },
+    setColor(c) { paint(c); dirty = true; },
     goTo(i) { const b = section.getBoundingClientRect(); scrollTo({ top: b.top + scrollY - TOP + (b.height - V) * mix(CUT[i], CUT[i + 1], .82), behavior: still ? 'auto' : 'smooth' }); },
     destroy() {
       on = false; cancelAnimationFrame(frame); ro.disconnect(); io.disconnect(); env.dispose(); grain.dispose(); outside.tex.dispose(); inside.tex.dispose(); marks.forEach(m => m.tex.dispose());
