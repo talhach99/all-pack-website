@@ -57,7 +57,7 @@ export default async function EnterprisePage() {
             {[1, 2, 3, 4, 5].map(n => t(`rng.${n}.name`) && (
               <li key={n}>
                 <Link href={t(`rng.${n}.link`) || '/products'} className={s.tile}>
-                  <span className={s.tilePic}><img {...rs(t(`rng.${n}.img`), n < 3 ? '(min-width: 861px) 680px, 80vw' : '(min-width: 861px) 480px, 80vw')} alt={t(`rng.${n}.name`)} width={1440} height={1152} loading="lazy" /></span>
+                  <span className={s.tilePic}><img {...rs(t(`rng.${n}.img`), n < 3 ? '(min-width: 861px) 680px, 80vw' : '(min-width: 861px) 480px, 80vw')} alt={t(`rng.${n}.name`)} width={960} height={720} loading="lazy" /></span>
                   <b>{t(`rng.${n}.name`)}</b><span>{t(`rng.${n}.text`)}</span>
                 </Link>
               </li>
