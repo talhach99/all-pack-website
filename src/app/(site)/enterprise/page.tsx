@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { getSite, pageMeta } from '@/lib/site';
 import { rs } from '@/lib/img';
 import { EnterpriseForm } from '@/components/ap/EnterpriseForm';
+import { BoxStory } from '@/components/ap/BoxStory';
 import s from './enterprise.module.css';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('enterprise', '/enterprise'); }
 
 /**
- * Enterprise page (redesigned with the owner, 22 Dec 2026): navy hero with rows of identical boxes → facts → five product pictures →
+ * Enterprise page (redesigned with the owner, 22 Dec 2026): navy hero with rows of identical boxes → facts → five product pictures → flat sheet folding into a box (BoxStory) →
  * gift box pulled apart → pallets with two lists → savings tips → two-step form (source "enterprise").
  * Every word and picture is under Page text → Enterprise page. The leader-line positions below match the ent-layers-v1 render.
  */
@@ -65,6 +66,10 @@ export default async function EnterprisePage() {
           </ul>
         </div>
       </section>
+
+      <BoxStory title={t('fold.title')} nameLabel={t('fold.name')} quote={t('fold.quote')} studio={t('fold.studio')} studioNote={t('fold.note')}
+        steps={[1, 2, 3, 4, 5].map(n => ({ name: t(`fold.${n}.name`), text: t(`fold.${n}.text`) }))}
+        art={{ sample: t('fold.sample'), lidTitle: t('fold.lid.title'), lidText: t('fold.lid.text') }} />
 
       <section className={s.layers}>
         <div className={`${s.wrap} ${s.layersIn}`}>
