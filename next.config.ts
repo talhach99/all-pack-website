@@ -37,8 +37,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     const to = (from: string, dest: string) => ({ source: from, destination: dest, permanent: true });
     return [
-      // One address only: www forwards to the bare domain (Google was crawling both copies).
-      { source: '/:path*', has: [{ type: 'host' as const, value: 'www.allpackpk.com' }], destination: 'https://allpackpk.com/:path*', permanent: true },
       // Finishes page hidden for now (owner, Dec 2026); page code and admin tabs kept so it can come back. Temporary redirect.
       { source: '/finishes', destination: '/products', permanent: false },
       // Original three guides were replaced (Nov 2026); send their old URLs to the closest new guide.
