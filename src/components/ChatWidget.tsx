@@ -187,7 +187,7 @@ export function ChatWidget({ copy, mail, instant }: Props) {
         role="dialog" aria-modal="false" aria-label={copy['chat.label']}
         className={`chat-panel fixed z-[60] flex flex-col overflow-hidden bg-white text-[#10142E] shadow-[0_24px_60px_-18px_rgba(15,23,42,.45)] ring-1 ring-black/5
           inset-x-0 bottom-0 h-[72dvh] max-h-[640px] rounded-t-xl
-          sm:inset-x-auto sm:bottom-[92px] ${side === 'left' ? 'sm:left-6 chat-panel-l' : 'sm:right-6'} sm:h-[min(672px,calc(100dvh-108px))] sm:w-[390px] sm:rounded-lg`}
+          sm:inset-x-auto sm:bottom-[92px] ${side === 'left' ? 'sm:left-6 chat-panel-l' : 'sm:right-6'} sm:h-[min(684px,calc(100dvh-108px))] sm:max-h-none sm:w-[390px] sm:rounded-lg`}
       >
         {!home && (
           <header className="flex items-center gap-1 border-b border-[#DEDBD4] bg-white px-2 py-2">
@@ -198,7 +198,7 @@ export function ChatWidget({ copy, mail, instant }: Props) {
           </header>
         )}
 
-        <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain bg-white" aria-live={home ? undefined : 'polite'}>
+        <div ref={listRef} className={`flex-1 overflow-y-auto overscroll-contain bg-white ${home ? '[scrollbar-width:none]' : '[scrollbar-width:thin]'}`} aria-live={home ? undefined : 'polite'}>
           {home ? (
             <>
               <div className="relative h-[158px] overflow-hidden bg-[#0A1433] text-white">
