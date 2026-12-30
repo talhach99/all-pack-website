@@ -7,7 +7,7 @@ import { COPY_DEFAULTS } from '@/data/copy';
 import { STUDIO_PRODUCTS, fixStudioProducts, type StudioProduct } from '@/data/studio';
 import { BOT_FACTS, type BotFact } from '@/data/chatbot';
 import { hexOr } from '@/lib/color';
-import { HOME_PRODUCTS, HOME_INDUSTRIES, CATALOG, INDUSTRIES, STEPS, HOME_FAQ, HOW_FAQ, PRINT_ROWS, MATERIALS, type HomeProduct, type HomeIndustry, type CatalogSection, type Industry, type OrderStep, type PrintRow, type Material } from '@/data/home';
+import { HOME_PRODUCTS, HOME_INDUSTRIES, PRODUCT_TILES, CATALOG, INDUSTRIES, STEPS, HOME_FAQ, HOW_FAQ, PRINT_ROWS, MATERIALS, type HomeProduct, type HomeIndustry, type ProductTile, type CatalogSection, type Industry, type OrderStep, type PrintRow, type Material } from '@/data/home';
 import { cleanPhotos } from '@/data/photo-swap';
 
 export type Faq = { q: string; a: string };
@@ -17,7 +17,7 @@ export type CompanyKey = (typeof COMPANY_KEYS)[number];
 
 /** Lists the owner edits in the admin panel (one tab each). Defaults come from src/data/home.ts and friends. */
 export type Collections = {
-  homeProducts: HomeProduct[]; homeIndustries: HomeIndustry[]; printRows: PrintRow[];
+  homeProducts: HomeProduct[]; homeIndustries: HomeIndustry[]; productTiles: ProductTile[]; printRows: PrintRow[];
   catalog: CatalogSection[]; industries: Industry[]; materials: Material[]; steps: OrderStep[];
   homeFaqs: Faq[]; howFaqs: Faq[]; clients: Client[]; articles: Article[]; studioProducts: StudioProduct[]; botFacts: BotFact[];
 };
@@ -30,14 +30,14 @@ function fixClients(list: Client[]): Client[] {
     .map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map(x => x.c);
 }
 
-export const COLLECTION_KEYS: (keyof Collections)[] = ['homeProducts', 'homeIndustries', 'catalog', 'industries', 'materials', 'steps', 'homeFaqs', 'howFaqs', 'clients', 'articles', 'studioProducts', 'botFacts', 'printRows'];
+export const COLLECTION_KEYS: (keyof Collections)[] = ['homeProducts', 'homeIndustries', 'productTiles', 'catalog', 'industries', 'materials', 'steps', 'homeFaqs', 'howFaqs', 'clients', 'articles', 'studioProducts', 'botFacts', 'printRows'];
 export type SeoMap = Record<string, { title: string; description: string }>;
 
 /** What the owner has changed in the admin panel. Anything missing falls back to the built-in default. */
 export type Overrides = { company?: Partial<Record<CompanyKey, string>>; copy?: Record<string, string>; collections?: Partial<Collections>; seo?: SeoMap };
 
 export const defaultCollections = (): Collections => ({
-  homeProducts: HOME_PRODUCTS, homeIndustries: HOME_INDUSTRIES, printRows: PRINT_ROWS, materials: MATERIALS, catalog: CATALOG, industries: INDUSTRIES, steps: STEPS,
+  homeProducts: HOME_PRODUCTS, homeIndustries: HOME_INDUSTRIES, productTiles: PRODUCT_TILES, printRows: PRINT_ROWS, materials: MATERIALS, catalog: CATALOG, industries: INDUSTRIES, steps: STEPS,
   homeFaqs: HOME_FAQ, howFaqs: HOW_FAQ, clients: CLIENTS, articles: defArticles, studioProducts: STUDIO_PRODUCTS, botFacts: BOT_FACTS,
 });
 export const defaultSeo = (): SeoMap => {
@@ -82,7 +82,7 @@ export function buildSite(saved: Overrides): Site {
   const absolute = new Set(Object.entries(PAGE_SEO as Record<string, Seo>).filter(([, v]) => v.absolute).map(([k]) => k));
   return {
     company, links: makeLinks(company), copy, seo,
-    homeProducts: c.homeProducts ?? d.homeProducts, homeIndustries: c.homeIndustries ?? d.homeIndustries, printRows: c.printRows ?? d.printRows,
+    homeProducts: c.homeProducts ?? d.homeProducts, homeIndustries: c.homeIndustries ?? d.homeIndustries, productTiles: c.productTiles ?? d.productTiles, printRows: c.printRows ?? d.printRows,
     materials: c.materials ?? d.materials,
     // A saved product section takes its Products page tab from the default with the same id.
     catalog: (c.catalog ?? d.catalog).map(sec => { const base = CATALOG.find(x => x.id === sec.id); return { ...sec, group: sec.group || base?.group || 'Boxes', min: sec.min ?? base?.min, color: hexOr(sec.color, base?.color ?? '#F2F0EC') }; }),

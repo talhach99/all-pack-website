@@ -28,6 +28,15 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
   },
   {
+    key: 'productTiles', title: 'Products: top tiles', itemName: 'tile', titleOf: 'name',
+    intro: 'The picture tiles under “What are you looking for?” at the top of the Products page. Six tiles fill the space exactly. The color behind a tile is the color of the product group it opens.',
+    fields: [
+      { k: 'name', label: 'Name', t: 'text' },
+      { k: 'image', label: 'Picture', t: 'image', hint: imageHint },
+      { k: 'link', label: 'Opens the product group (for example #rigid, #bags or #apparel)', t: 'text' },
+    ],
+  },
+  {
     key: 'catalog', title: 'Products', itemName: 'product section', titleOf: 'title',
     intro: 'The sections of the Products page (Folding cartons, Mailer boxes …) and the products inside each. A product without a picture stays hidden until you add one, so you can prepare it in advance.',
     fields: [
@@ -35,7 +44,7 @@ export const COLLECTIONS: CollectionDef[] = [
       { k: 'group', label: 'Tab on the Products page (for example Boxes)', t: 'text', hint: 'Sections with the same tab name are shown together.' },
       { k: 'desc', label: 'One-line description', t: 'text', hint: 'Shown on the Products page and in the Products menu.' },
       { k: 'min', label: 'Smallest order, shown in the Products menu (for example From 100 pieces)', t: 'text' },
-      { k: 'color', label: 'Color behind the photos (for example #D9A441)', t: 'text', hint: 'Shows behind the built-in product photos. A picture you upload covers it, unless its background is transparent.' },
+      { k: 'color', label: 'Color behind the photos (for example #8A93BD)', t: 'text', hint: 'Shows behind the built-in product photos. A picture you upload covers it, unless its background is transparent.' },
       { k: 'items', label: 'Products in this section', t: 'array', item: 'product', fields: [
         { k: 'name', label: 'Product name', t: 'text' },
         { k: 'src', label: 'Picture', t: 'image', hint: imageHint },

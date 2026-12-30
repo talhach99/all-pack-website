@@ -70,13 +70,23 @@ export const HOME_FAQ = [
 ];
 
 /* ---------- Products page ---------- */
+/** Picture tiles at the top of the Products page. The color behind each one is the color of the product group it opens. */
+export type ProductTile = { name: string; image: string; link: string };
+export const PRODUCT_TILES: ProductTile[] = [
+  { name: 'Boxes', image: c('gift-box-ribbon'), link: '#rigid' },
+  { name: 'Bags and pouches', image: c('paper-bags'), link: '#bags' },
+  { name: 'Labels and tags', image: c('hang-tags'), link: '#labels' },
+  { name: 'Stationery', image: c('notebook'), link: '#stationery' },
+  { name: 'Apparel', image: c('hoodie'), link: '#apparel' },
+  { name: 'Home and gifts', image: c('mugs'), link: '#home' },
+];
 export type CatalogItem = { name: string; src?: string; fit?: 'cover' | 'contain' };
 /** `group` = the tab on the Products page that shows this section. */
 export type CatalogSection = { id: string; title: string; desc: string; group?: string; /** Smallest order, shown in the Products menu. */ min?: string; /** Backdrop color behind the product photos on the Products page. */ color?: string; items: CatalogItem[] };
 /** Owner product photos without placeholder print (Dec 2026): one even background, 4:3, public/photos/clean-*.webp. */
 const n = (name: string, file: string): CatalogItem => ({ name, src: c(file), fit: 'cover' });
 export const CATALOG: CatalogSection[] = [
-  { id: 'rigid', color: '#D9A441', min: 'From 100 pieces', group: 'Boxes', title: 'Rigid boxes', desc: 'Lift-off lid, drawer and magnetic boxes for launches and gifts.', items: [n('Lift-off lid gift box', 'rigid-allpack'), n('Gift box with ribbon', 'gift-box-ribbon'), n('Cosmetic gift set box', 'cosmetic-gift-box'), n('Watch gift box', 'watch-gift-box'), n('Kraft gift box with ribbon', 'kraft-gift-box-ribbon'), { name: 'Hard drawer boxes' }] },
+  { id: 'rigid', color: '#8A93BD', min: 'From 100 pieces', group: 'Boxes', title: 'Rigid boxes', desc: 'Lift-off lid, drawer and magnetic boxes for launches and gifts.', items: [n('Lift-off lid gift box', 'rigid-allpack'), n('Gift box with ribbon', 'gift-box-ribbon'), n('Cosmetic gift set box', 'cosmetic-gift-box'), n('Watch gift box', 'watch-gift-box'), n('Kraft gift box with ribbon', 'kraft-gift-box-ribbon'), { name: 'Hard drawer boxes' }] },
   { id: 'cartons', color: '#C98B7A', min: 'From 500 pieces', group: 'Boxes', title: 'Folding cartons', desc: 'Printed cartons for cosmetics, food and retail products.', items: [n('Cosmetic cartons', 'cosmetic-carton'), n('Tuck-end cartons', 'tuck-cartons')] },
   { id: 'pharma', color: '#8FB3C9', min: 'From 1,000 pieces', group: 'Boxes', title: 'Pharmaceutical cartons', desc: 'Cartons and leaflets printed to your approved artwork, with room for batch and expiry data.', items: [n('Pain relief cartons', 'pharma-pain-relief'), n('Allergy tablet cartons', 'pharma-allergy'), n('Skin cream cartons', 'pharma-skin-cream'), n('Vitamin C cartons', 'pharma-vitamin-c'), n('Immune support cartons', 'pharma-immune'), { name: 'Inserts and leaflets' }] },
   { id: 'mailer', color: '#8E6470', min: 'From 100 pieces', group: 'Boxes', title: 'Mailer and shipping boxes', desc: 'Mailers for online orders and corrugated boxes for storage and freight.', items: [n('Kraft mailer boxes', 'kraft-mailer'), n('Shipping boxes', 'shipping-boxes-stacked'), n('Boxes with tissue', 'shipping-box-open'), n('3-ply and 5-ply boxes', 'ply-cartons'), { name: 'Roll-end mailers' }, { name: 'Printed shipping boxes' }, { name: 'Subscription boxes' }, { name: 'Industrial boxes' }] },

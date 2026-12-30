@@ -55,7 +55,8 @@ export const COPY: CopyField[] = [
   f('Products page', 'products.lead', 'Line under the heading', 'Boxes, bags, labels and apparel, made to your size and printed with your design.'),
   f('Products page', 'products.image', 'Top: picture', '/photos/cut-hero-rigid-v1.webp', 'image', 'A picture with a transparent background sits best on the color.'),
   f('Products page', 'products.imageAlt', 'Top: short description of the picture', 'Navy rigid gift box with a gold foil logo and a ribbon'),
-  f('Products page', 'products.color', 'Top: color behind the picture', '#D9A441', 'text', 'A color code such as #D9A441. The color behind each product group is in the Products tab.'),
+  f('Products page', 'products.color', 'Top: color of the left half', '#DDB0A4', 'text', 'A color code such as #DDB0A4. Light enough for navy text. The color behind each product group is in the Products tab.'),
+  f('Products page', 'products.pick', 'Top: heading above the picture tiles', 'What are you looking for?', 'text', 'The tiles are in the tab Products: top tiles.'),
   f('Products page', 'products.close', 'Closing line', 'Not on the list? Ask us.'),
 
   f('Enterprise page', 'ent.hero.title', 'Top: main heading', 'Packaging at volume, made to your drawing.'),
