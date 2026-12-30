@@ -372,3 +372,16 @@ select.ap-input { appearance: none; padding-right: 44px; background: #fff url("d
 
 /* Design studio: brief highlight when the toolbar jumps to a setting (Dec 2026 redesign A) */
 .ap-flash { box-shadow: 0 0 0 6px #EEF1FF; background: #EEF1FF; transition: box-shadow .4s, background .4s; }
+
+/* Chat window = an open shipping box (owner pick 3, 30 Dec 2026). --k scales the two box pictures (1454 px wide original) to the window: the front is the window minus 20 px on each side. */
+.cb { container-type: size; --k: calc((100cqw - 40px) / 1040); }
+.cb > * { --k: calc((100cqw - 40px) / 1040); }
+.cb-title { font-size: clamp(32px, 6.3cqh, 42px); line-height: 1.06; }
+.cb-back { position: absolute; bottom: 0; left: calc(20px - 210 * var(--k)); width: calc(1454 * var(--k)); aspect-ratio: 1454 / 406; background: url(/photos/chat-box-back-v1.webp) bottom / 100% auto no-repeat; }
+.cb-front { margin: 0 calc(20px - 3 * var(--k)); padding: 24px 18px 0; background: #A87C50 url(/photos/chat-box-front-v1.webp) top / cover no-repeat; box-shadow: 0 -6px 12px -6px rgba(5,10,30,.4); }
+.cb-card { --step: min(60px, calc((100cqh - 262px) / var(--n))); position: absolute; left: 46px; right: 46px; bottom: -14px; height: calc(var(--step) * (var(--i) + 1) + 20px); border-radius: 4px 4px 0 0; background: #FBF8F2; color: #0A1433; box-shadow: 0 -5px 14px -4px rgba(5,10,30,.38); transition: transform .22s cubic-bezier(.2,.9,.25,1); animation: cbUp .55s cubic-bezier(.2,.9,.25,1) backwards; animation-delay: calc(.12s + (var(--n) - var(--i)) * .06s); }
+.cb-card button { display: flex; align-items: center; width: 100%; height: var(--step); padding: 0 20px; text-align: left; font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; }
+.cb-card button:focus-visible { outline: 2px solid #2B43F0; outline-offset: -4px; }
+@media (hover: hover) { .cb-card:hover { transform: translateY(-10px); } }
+@keyframes cbUp { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cb-card { animation: none; transition: none; } }

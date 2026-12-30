@@ -278,8 +278,7 @@ export function buildInstant(site: Site): Instant[] {
   const faqs = [...site.botFacts, ...site.homeFaqs, ...site.howFaqs].filter(f => f.q && f.a);
   const seen = new Set<string>();
   const unique = faqs.filter(f => { const k = f.q.toLowerCase().replace(/[^a-z]/g, ''); if (seen.has(k)) return false; seen.add(k); return true; });
-  const pool = unique.map(f => f.q);
-  const others = (q: string, i: number) => { const rest = pool.filter(x => x !== q); return [0, 1, 2].map(k => rest[(i * 3 + k) % rest.length]).filter((v, j, a) => v && a.indexOf(v) === j); };
+  const others = (q: string, i: number) => { const own = unique.find(f => f.q === q)?.a.slice(0, 30), rest = unique.filter(f => f.q !== q && f.a.slice(0, 30) !== own).map(f => f.q); return [0, 1, 2].map(k => rest[(i * 3 + k) % rest.length]).filter((v, j, a) => v && a.indexOf(v) === j); };
   const out: Instant[] = [];
   for (let n = 1; n <= 4; n++) {
     const q = copy[`chat.tile${n}.ask`], a = copy[`chat.tile${n}.answer`];
