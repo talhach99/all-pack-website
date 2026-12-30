@@ -207,7 +207,7 @@ export const COPY: CopyField[] = [
   f('Blog page', 'blog.hero.color', 'Top: background color', '#5B3448', 'text', 'A color code such as #5B3448. Dark enough for white text.'),
   f('Blog page', 'blog.topics', 'Label above the topic tabs', 'Explore by topic'),
   f('Blog page', 'blog.latest', 'Heading above the guides', 'The latest guides'),
-  f('Blog page', 'blog.read', 'Link text on each guide', 'Read the guide'),
+  f('Blog page', 'blog.read', 'Link text on each guide', 'Read'),
   f('Blog page', 'blog.cta.title', 'Closing block: heading', 'Have a packaging question?'),
   f('Blog page', 'blog.cta.text', 'Closing block: text', 'Tell us your product and quantity. Our team will recommend the right box and send an itemized quote.', 'long'),
   f('Blog page', 'blog.cta.button', 'Closing block: button text (opens the quote form)', 'Get a quote'),
