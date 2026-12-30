@@ -84,7 +84,7 @@ export function buildSite(saved: Overrides): Site {
     homeProducts: c.homeProducts ?? d.homeProducts, homeIndustries: c.homeIndustries ?? d.homeIndustries, printRows: c.printRows ?? d.printRows,
     materials: c.materials ?? d.materials,
     // A saved product section takes its Products page tab from the default with the same id.
-    catalog: (c.catalog ?? d.catalog).map(sec => ({ ...sec, group: sec.group || CATALOG.find(x => x.id === sec.id)?.group || 'Boxes' })),
+    catalog: (c.catalog ?? d.catalog).map(sec => { const base = CATALOG.find(x => x.id === sec.id); return { ...sec, group: sec.group || base?.group || 'Boxes', min: sec.min ?? base?.min }; }),
     industries: c.industries ?? d.industries, steps: c.steps ?? d.steps, homeFaqs: c.homeFaqs ?? d.homeFaqs, howFaqs: c.howFaqs ?? d.howFaqs,
     clients: fixClients(c.clients ?? d.clients), articles: c.articles ?? d.articles, studioProducts: fixStudioProducts(c.studioProducts ?? d.studioProducts), botFacts: c.botFacts ?? d.botFacts,
     seoFor: key => {

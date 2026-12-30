@@ -29,9 +29,8 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
     '@graph': [org, { '@type': 'WebSite', '@id': `${company.siteUrl}/#website`, name: company.name, url: company.siteUrl, publisher: { '@id': `${company.siteUrl}/#organization` }, inLanguage: 'en-US' }],
   };
   // Header menus and search are built from the admin content, so they follow every product, industry and guide edit.
-  const shortList = (names: string[]) => names.filter(Boolean).slice(0, 3).join(', ');
-  const navProducts: NavCard[] = site.catalog.filter(c => c.items.some(i => i.src)).slice(0, 6)
-    .map(c => ({ title: c.title, text: shortList(c.items.map(i => i.name)), href: `/products#${c.id}`, img: c.items.find(i => i.src)?.src }));
+  const navProducts: NavCard[] = site.catalog.filter(c => c.items.some(i => i.src)).slice(0, 12)
+    .map(c => ({ title: c.title, text: c.desc, min: c.min, href: `/products#${c.id}`, img: c.items.find(i => i.src)?.src }));
   const pages: SearchEntry[] = [['Products', '/products'], ['Enterprise packaging', '/enterprise'], ['How it works', '/how-it-works'], ['Design online', '/studio'], ['Blog and guides', '/blog'], ['About ALL PACK', '/about'], ['Contact and quotes', '/contact'], ['Shipping', '/shipping'], ['Returns and refunds', '/returns'], ['Privacy policy', '/privacy'], ['Terms of service', '/terms'], ['Certificates', '/about#certificates'], ['FAQ', '/how-it-works#faq']]
     .map(([title, href]) => ({ title, href, kind: 'Page' }));
   const search: SearchEntry[] = [
@@ -40,7 +39,6 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
     ...site.articles.map(a => ({ title: a.title, href: `/blog/${a.slug}`, kind: 'Guide', extra: a.category })),
     ...pages,
   ];
-  const feature = { title: copy['nav.feature.title'], text: copy['nav.feature.text'], link: copy['nav.feature.link'], href: copy['nav.feature.href'] || '/contact', img: copy['nav.feature.image'] };
   const note = copy['site.announcement'], noteHref = copy['site.announcement.link'];
   return (
     <>
@@ -50,7 +48,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
           {noteHref ? <Link href={noteHref} className="underline-offset-4 hover:underline">{note}</Link> : note}
         </div>
       )}
-      <Header logo={copy['site.logoDark']} products={navProducts} feature={feature} search={search} />
+      <Header logo={copy['site.logoDark']} products={navProducts} search={search} />
       <div id="main">{children}</div>
       <Footer />
       {copy['chat.enabled']?.trim().toLowerCase() !== 'no' && <ChatWidget copy={Object.fromEntries(Object.entries(copy).filter(([k]) => k.startsWith('chat.') && k !== 'chat.rules'))} mail={links.emailLink('Question about packaging')} instant={buildInstant(site)} />}

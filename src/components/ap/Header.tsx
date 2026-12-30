@@ -2,15 +2,15 @@
 /* eslint-disable @next/next/no-img-element */
 /**
  * Site header (owner pick "Best of all", 30 Dec 2026): white bar 80 px high (64 on phones), logo without the tagline, menu with a
- * navy line under the current page, search + Design online + navy "Get a quote" on the right. The phone menu is a full-height list. Hovering (or clicking) Products opens a
- * picture menu (first six product sections + a navy feature card); Enterprise (21 Dec 2026) replaced Industries. Search opens a
- * panel that searches products, industries, guides and pages in the browser. All content comes from the admin
- * (product sections, industries, blog, and the `nav.feature.*` page-text fields).
+ * navy line under the current page, search + Design online + navy "Get a quote" on the right. The phone menu is a full-height list. Resting the
+ * mouse on Products opens a full-width menu (owner pick "List and photo", 30 Dec 2026): product sections as a plain list on the left, one large
+ * photo on the right that follows the list. Search opens a panel that searches products, industries, guides and pages in the browser.
+ * All content comes from the admin (product sections, industries, blog).
  */
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Search, X } from 'lucide-react';
 import { rs } from '@/lib/img';
 
 export const NAV = [
@@ -22,20 +22,19 @@ export const NAV = [
   { text: 'Contact', href: '/contact' },
 ];
 
-export type NavCard = { title: string; text: string; href: string; img?: string };
+export type NavCard = { title: string; text: string; href: string; img?: string; min?: string };
 export type SearchEntry = { title: string; href: string; kind: string; extra?: string };
-export type NavFeature = { title: string; text: string; link: string; href: string; img: string };
-type Props = { logo: string; products: NavCard[]; feature: NavFeature; search: SearchEntry[] };
+type Props = { logo: string; products: NavCard[]; search: SearchEntry[] };
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]+/g, ' ');
 
-export function Header({ logo, products, feature, search }: Props) {
+export function Header({ logo, products, search }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);          // phone menu
   const [menu, setMenu] = useState<'products' | null>(null);
   const [finding, setFinding] = useState(false);    // search panel
   const closeT = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const navRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => { setOpen(false); setMenu(null); setFinding(false); }, [path]);
   useEffect(() => { document.body.style.overflow = open || finding ? 'hidden' : ''; document.documentElement.classList.toggle('menu-open', open); return () => { document.body.style.overflow = ''; document.documentElement.classList.remove('menu-open'); }; }, [open, finding]);
@@ -55,8 +54,8 @@ export function Header({ logo, products, feature, search }: Props) {
 
   return (
     <>
-      <header className="ap sticky top-0 z-40 border-b border-[#DEDBD4] bg-white">
-        <div ref={navRef} className="ap-wrap relative flex h-16 items-center gap-6 lg:h-20">
+      <header ref={navRef} className="ap sticky top-0 z-40 border-b border-[#DEDBD4] bg-white">
+        <div className="ap-wrap relative flex h-16 items-center gap-6 lg:h-20">
           <Link href="/" aria-label="ALL PACK home" className="shrink-0"><img src={logo} alt="ALL PACK" width={440} height={97} className="h-auto w-[112px] lg:w-[128px]" /></Link>
 
           <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-6 lg:flex xl:gap-8" onMouseLeave={hide}>
@@ -68,7 +67,7 @@ export function Header({ logo, products, feature, search }: Props) {
               return (
                 <div key={n.href} className="relative" onMouseEnter={() => show(m)}>
                   {/* A click opens the page straight away (owner, 30 Dec 2026); the menu is only a hover shortcut, or the down arrow on a keyboard. */}
-                  <Link href={n.href} prefetch className={cls} aria-expanded={menu === m} aria-haspopup="true" onClick={() => { if (closeT.current) clearTimeout(closeT.current); setMenu(null); }} onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); setMenu(m); } }}>
+                  <Link href={n.href} prefetch className={cls} aria-expanded={menu === m} aria-haspopup="true" onClick={() => { if (closeT.current) clearTimeout(closeT.current); setMenu(null); }} onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); setMenu(m); setTimeout(() => navRef.current?.querySelector<HTMLElement>('[data-mega] a')?.focus(), 40); } }}>
                     {n.text}<ChevronDown size={15} strokeWidth={2.2} className={`opacity-60 transition-transform ${menu === m ? 'rotate-180' : ''}`} aria-hidden="true" />
                   </Link>
                 </div>
@@ -92,32 +91,8 @@ export function Header({ logo, products, feature, search }: Props) {
             </button>
           </div>
 
-          {/* Products: picture menu */}
-          {menu === 'products' && (
-            <div className="ap-mega absolute left-1/2 top-full hidden w-[min(940px,calc(100vw-48px))] -translate-x-1/2 lg:block" onMouseEnter={() => show('products')} onMouseLeave={hide}>
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_260px] gap-2 rounded-b-lg bg-white p-5 shadow-[0_30px_60px_-30px_rgba(10,20,51,.35)] ring-1 ring-[#0A1433]/10">
-                {[0, 1].map(col => (
-                  <div key={col} className="flex min-w-0 flex-col gap-1">
-                    {products.filter((_, k) => k % 2 === col).map(p => (
-                      <Link key={p.href} href={p.href} className="group flex min-w-0 items-center gap-4 rounded-md p-3 transition-colors hover:bg-[#F2F0EC]">
-                        <span className="h-14 w-14 flex-none overflow-hidden rounded bg-[#F2F0EC]">{p.img && <img {...rs(p.img, '112px')} alt="" width={112} height={112} loading="lazy" className="h-full w-full object-cover" />}</span>
-                        <span className="min-w-0"><b className="block text-[14.5px] font-bold text-[#0A1433]">{p.title}</b><span className="block truncate text-[12.5px] text-[#6A6D76]">{p.text}</span></span>
-                      </Link>
-                    ))}
-                  </div>
-                ))}
-                <Link href={feature.href} className="group relative row-span-1 flex min-h-[250px] flex-col justify-end overflow-hidden rounded-md bg-[#0A1433] p-5 text-white">
-                  {feature.img && <img {...rs(feature.img, '540px')} alt="" width={540} height={500} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105" />}
-                  <span className="ap-mega-shade absolute inset-0" aria-hidden="true" />
-                  <span className="relative text-[17px] font-bold leading-snug">{feature.title}</span>
-                  <span className="relative mt-1.5 text-[13px] leading-relaxed text-[#C3CAE0]">{feature.text}</span>
-                  <span className="relative mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-white underline underline-offset-4">{feature.link}<ArrowRight size={15} /></span>
-                </Link>
-                <Link href="/products" className="col-span-2 mt-1 inline-flex items-center gap-1.5 justify-self-start px-3 py-2 text-[14px] font-semibold text-[#0B0D12] underline underline-offset-4">See all products<ArrowRight size={15} /></Link>
-              </div>
-            </div>
-          )}
         </div>
+        {menu === 'products' && <ProductsMenu products={products} onEnter={() => show('products')} onLeave={hide} onPick={() => setMenu(null)} />}
 
         {/* Phone menu: full height, large rows, both buttons always in reach at the bottom */}
         {open && (
@@ -136,6 +111,47 @@ export function Header({ logo, products, feature, search }: Props) {
       </header>
       {finding && <SearchPanel entries={search} quick={products} onClose={() => setFinding(false)} />}
     </>
+  );
+}
+
+/** Products menu: the list on the left, one photo on the right. Moving down the list changes the photo; every row is a link. */
+function ProductsMenu({ products, onEnter, onLeave, onPick }: { products: NavCard[]; onEnter: () => void; onLeave: () => void; onPick: () => void }) {
+  const [at, setAt] = useState(0);
+  const now = products[at] ?? products[0];
+  const list = useRef<HTMLUListElement>(null);
+  // All photos are fetched when the menu opens, so moving down the list never shows an empty frame.
+  if (!now) return null;
+  const step = (e: React.KeyboardEvent) => {
+    const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const rows = [...(list.current?.querySelectorAll('a') ?? [])];
+    rows[(rows.indexOf(document.activeElement as HTMLAnchorElement) + d + rows.length) % rows.length]?.focus();
+  };
+  return (
+    <div data-mega="" className="ap-mega-full absolute inset-x-0 top-full hidden overflow-hidden border-b border-[#DEDBD4] bg-white lg:block" onMouseEnter={onEnter} onMouseLeave={onLeave}>
+      <div className="grid h-[min(560px,calc(100vh-104px))] pl-[max(40px,calc((100vw-1280px)/2))]" style={{ gridTemplateColumns: 'minmax(300px, 5fr) minmax(0, 9fr)' }}>
+        <ul ref={list} onKeyDown={step} className="flex min-h-0 flex-col justify-center py-6">
+          {products.map((p, k) => (
+            <li key={p.href} className="flex min-h-0 flex-[0_1_46px]">
+              <Link href={p.href} onClick={onPick} onMouseEnter={() => setAt(k)} onFocus={() => setAt(k)}
+                className={`flex w-full items-center text-[clamp(17px,2.9vh,22px)] tracking-[-.02em] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#2B43F0] ${k === at ? 'font-semibold text-[#0B0D12]' : 'font-medium text-[#6E6C66]'}`}>{p.title}</Link>
+            </li>
+          ))}
+        </ul>
+        <Link href={now.href} onClick={onPick} tabIndex={-1} className="group grid min-h-0 grid-cols-[minmax(0,3fr)_minmax(0,2fr)] bg-[#F2F0EC]">
+          <span className="relative min-h-0 overflow-hidden [mask-image:linear-gradient(90deg,#000_91%,transparent)]">
+            {products.map((p, k) => p.img && <img key={p.href} {...rs(p.img, '50vw')} alt="" width={1200} height={900} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${k === at ? 'opacity-100' : 'opacity-0'}`} />)}
+          </span>
+          <span className="flex flex-col justify-end gap-2 py-9 pl-3 pr-10">
+            <b className="text-[28px] font-semibold leading-[1.15] tracking-[-.024em] text-[#0B0D12]">{now.title}</b>
+            <span className="text-[16px] leading-[1.55] text-[#555A68]">{now.text}</span>
+            {now.min && <span className="text-[16px] font-medium text-[#0B0D12]">{now.min}</span>}
+            <span className="ap-tlink mt-1 self-start text-[#0B0D12]">View {now.title.toLowerCase()}</span>
+          </span>
+        </Link>
+      </div>
+    </div>
   );
 }
 

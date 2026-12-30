@@ -33,7 +33,8 @@ export const COLLECTIONS: CollectionDef[] = [
     fields: [
       { k: 'title', label: 'Section name', t: 'text' },
       { k: 'group', label: 'Tab on the Products page (for example Boxes)', t: 'text', hint: 'Sections with the same tab name are shown together.' },
-      { k: 'desc', label: 'One-line description', t: 'text' },
+      { k: 'desc', label: 'One-line description', t: 'text', hint: 'Shown on the Products page and in the Products menu.' },
+      { k: 'min', label: 'Smallest order, shown in the Products menu (for example From 100 pieces)', t: 'text' },
       { k: 'items', label: 'Products in this section', t: 'array', item: 'product', fields: [
         { k: 'name', label: 'Product name', t: 'text' },
         { k: 'src', label: 'Picture', t: 'image', hint: imageHint },

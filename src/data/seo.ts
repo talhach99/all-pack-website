@@ -27,7 +27,7 @@ export const PAGE_SEO = {
   },
   enterprise: {
     title: 'Enterprise Packaging for Growing Brands',
-    description: 'Packaging for brands that order at volume: one contact from quote to delivery, repeat orders to the same specification and an itemized quote in a business day.',
+    description: 'Set the size, board and finish of your box, save the drawing as a PDF, plan the launch date and send it all for an itemized quote in one business day.',
   },
   about: {
     absolute: true,
