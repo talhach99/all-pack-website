@@ -15,3 +15,9 @@ export function rs(src: string | undefined, sizes: string): { src?: string; srcS
   const srcSet = widths.map(w => (w === top ? `${src} ${w}w` : `${base}-w${w}.webp ${w}w`)).join(', ');
   return { src, srcSet, sizes };
 }
+
+/** Product photos also exist without their background (`cut-*-v1.webp`), so a page can put its own color behind them. Other pictures stay as they are. */
+export function cutOut(src: string | undefined): string | undefined {
+  const cut = src?.replace(/^\/photos\/clean-(.+)-v1\.webp$/, '/photos/cut-$1-v1.webp');
+  return cut && MAP[cut] ? cut : src;
+}

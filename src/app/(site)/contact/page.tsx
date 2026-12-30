@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getSite, pageMeta } from '@/lib/site';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { rs } from '@/lib/img';
+import { hexOr } from '@/lib/color';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('contact', '/contact'); }
 
@@ -15,7 +16,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const q = (await searchParams).product;
   const wanted = (typeof q === 'string' ? q : '').replace(/[^\p{L}\p{N} ,.&'’()/-]/gu, '').trim().slice(0, 80);
   const products = (t['contact.products'] || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const color = /^#[0-9a-f]{6}$/i.test(t['contact.color']?.trim() ?? '') ? t['contact.color'].trim() : '#B26045';
+  const color = hexOr(t['contact.color'], '#B26045');
   return (
     <main className="ap lg:grid lg:min-h-[calc(100vh-80px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div className="flex flex-col overflow-hidden text-white" style={{ background: color }}>

@@ -35,6 +35,7 @@ export const COLLECTIONS: CollectionDef[] = [
       { k: 'group', label: 'Tab on the Products page (for example Boxes)', t: 'text', hint: 'Sections with the same tab name are shown together.' },
       { k: 'desc', label: 'One-line description', t: 'text', hint: 'Shown on the Products page and in the Products menu.' },
       { k: 'min', label: 'Smallest order, shown in the Products menu (for example From 100 pieces)', t: 'text' },
+      { k: 'color', label: 'Color behind the photos (for example #D9A441)', t: 'text', hint: 'Shows behind the built-in product photos. A picture you upload covers it, unless its background is transparent.' },
       { k: 'items', label: 'Products in this section', t: 'array', item: 'product', fields: [
         { k: 'name', label: 'Product name', t: 'text' },
         { k: 'src', label: 'Picture', t: 'image', hint: imageHint },
