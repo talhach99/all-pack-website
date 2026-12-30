@@ -269,8 +269,11 @@ export const COPY: CopyField[] = [
 
   f('Chatbot', 'chat.enabled', 'Show the chat assistant (yes or no)', 'yes', 'text', 'Write no to hide the assistant.'),
   f('Chatbot', 'chat.label', 'Button text (bottom-right corner)', 'Ask ALL PACK'),
-  f('Chatbot', 'chat.title', 'Chat window: heading', 'ALL PACK'),
-  f('Chatbot', 'chat.greeting', 'First message', 'Hello, I am the ALL PACK packaging assistant. Ask me about boxes, labels, materials, finishes, lead times or shipping, or start here:', 'long'),
+  f('Chatbot', 'chat.title', 'Conversation screen: name in the bar', 'ALL PACK'),
+  f('Chatbot', 'chat.heading', 'Start screen: heading', 'Ask ALL PACK'),
+  f('Chatbot', 'chat.greeting', 'Start screen: line under the heading', 'Quick answers on boxes, sizes, artwork and delivery.', 'long', 'Keep it short, it sits beside the picture.'),
+  f('Chatbot', 'chat.image', 'Start screen: picture', '/photos/cut-hero-cartons-v1.webp', 'image', 'A picture with a transparent background sits best on the navy.'),
+  f('Chatbot', 'chat.common', 'Start screen: small heading above the questions', 'Common questions'),
   f('Chatbot', 'chat.tile1.title', 'Start tile 1: title', 'Get a quote'),
   f('Chatbot', 'chat.tile1.text', 'Start tile 1: small line', 'Size, quantity, finish'),
   f('Chatbot', 'chat.tile1.ask', 'Start tile 1: message it sends', 'I would like a quote for custom packaging.'),
