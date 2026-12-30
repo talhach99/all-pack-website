@@ -91,28 +91,3 @@ export function heroTitle(copy: Record<string, string>, page: string): React.Rea
  * Dark photo banner (Dec 2026, owner: same as the Industries page on How it works, Blog, Contact and About).
  * Wide photo from the admin (`hero.<page>.banner`), darkened from the left so the white heading stays readable.
  */
-/** Main-page banner (owner, 21 Dec 2026): Industries, How it works, About, Contact and Blog all share one height; policy pages use the shorter navy PolicyPage banner. */
-export function PhotoBanner({ image, crumb, title, lead, kicker, children, stats }: {
-  image: string; crumb: string; title: React.ReactNode; lead?: React.ReactNode; kicker?: string; children?: React.ReactNode; stats?: [string, string][];
-}) {
-  return (
-    <section className="ap relative overflow-hidden bg-[#0A1433] px-5">
-      {image && <img {...rs(image, '100vw')} alt="" width={1600} height={700} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-45" />}
-      <div className="absolute inset-0 bg-gradient-to-r from-[rgba(11,13,18,.85)] via-[rgba(11,13,18,.55)] to-[rgba(11,13,18,.15)]" />
-      <div className="relative mx-auto flex min-h-[440px] max-w-[1280px] flex-col justify-end gap-4 pb-10 pt-14 sm:min-h-[540px] sm:pb-16">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-[#C9CCD4]">
-          <Link href="/" className="ap-ul">Home</Link><span aria-hidden="true">/</span><span aria-current="page" className="text-white">{crumb}</span>
-        </nav>
-        {kicker && <p className="-mb-2 text-[14px] font-semibold text-[#B8C0D9]">{kicker}</p>}
-        <h1 className="max-w-[820px] text-balance text-[40px] leading-[1.06] tracking-[-.03em] !text-white sm:text-[60px] [&_.ap-accent]:!text-white">{title}</h1>
-        {lead && <p className="max-w-[600px] text-[17px] leading-[1.6] text-[#DDE0E7]">{lead}</p>}
-        {children && <div className="mt-2 flex flex-wrap gap-3">{children}</div>}
-        {stats && stats.length > 0 && (
-          <dl className="mt-3 grid grid-cols-3 gap-4 border-t border-white/15 pt-5 sm:mt-4 sm:flex sm:flex-wrap sm:gap-x-12 sm:gap-y-5 sm:pt-6">
-            {stats.map(([v, l]) => <div key={l}><dt className="sr-only">{l}</dt><dd className="text-[24px] font-semibold leading-none text-white sm:text-[30px]">{v}</dd><dd className="mt-1.5 text-[12.5px] leading-snug text-[#C9CCD4] sm:text-[14px]">{l}</dd></div>)}
-          </dl>
-        )}
-      </div>
-    </section>
-  );
-}

@@ -80,6 +80,13 @@ export const PRODUCT_TILES: ProductTile[] = [
   { name: 'Apparel', image: c('hoodie'), link: '#apparel' },
   { name: 'Home and gifts', image: c('mugs'), link: '#home' },
 ];
+/** "Who we make it for" on the About page: same tiles, one per kind of customer. */
+export const ABOUT_TILES: ProductTile[] = [
+  { name: 'Pharmaceutical', image: c('pharma-immune'), link: '#pharma' },
+  { name: 'Food', image: c('takeaway-box'), link: '#food' },
+  { name: 'Beauty', image: c('cosmetic-carton'), link: '#cartons' },
+  { name: 'Retail', image: c('paper-bags'), link: '#bags' },
+];
 export type CatalogItem = { name: string; src?: string; fit?: 'cover' | 'contain' };
 /** `group` = the tab on the Products page that shows this section. */
 export type CatalogSection = { id: string; title: string; desc: string; group?: string; /** Smallest order, shown in the Products menu. */ min?: string; /** Backdrop color behind the product photos on the Products page. */ color?: string; items: CatalogItem[] };

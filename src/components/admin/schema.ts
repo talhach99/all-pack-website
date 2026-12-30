@@ -37,6 +37,15 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
   },
   {
+    key: 'aboutTiles', title: 'About: who we make it for', itemName: 'tile', titleOf: 'name',
+    intro: 'The four picture tiles on the About page. The color behind a tile is the color of the product group it opens.',
+    fields: [
+      { k: 'name', label: 'Name', t: 'text' },
+      { k: 'image', label: 'Picture', t: 'image', hint: imageHint },
+      { k: 'link', label: 'Opens the product group (for example #pharma or #food)', t: 'text' },
+    ],
+  },
+  {
     key: 'catalog', title: 'Products', itemName: 'product section', titleOf: 'title',
     intro: 'The sections of the Products page (Folding cartons, Mailer boxes …) and the products inside each. A product without a picture stays hidden until you add one, so you can prepare it in advance.',
     fields: [
