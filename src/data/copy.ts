@@ -237,6 +237,7 @@ export const COPY: CopyField[] = [
   f('Footer and site', 'site.description', 'Business description (search engines)', 'ALL PACK designs, prints and finishes custom packaging, labels and printed apparel, from the first sample to the full run.', 'long'),
   f('Footer and site', 'site.ogImage', 'Share picture (shown when your link is shared)', '/og-image.png', 'image', 'Shown when your site link is shared. Use a wide picture, about 1200 × 630.'),
   f('Footer and site', 'site.logoDark', 'Logo (header)', '/brand/allpack-mark-v1.webp', 'image'),
+  f('Footer and site', 'site.footer', 'Line under the logo in the footer', 'Custom packaging and print, made to your size and finished with your design.', 'long'),
   f('Footer and site', 'site.logo', 'Logo on dark backgrounds (footer)', '/brand/allpack-mark-white-v1.webp', 'image'),
 
   f('Policy pages', 'legal.updated', 'Last updated date (all four policies)', '30 December 2026', 'text', 'Change this whenever you change a policy.'),
