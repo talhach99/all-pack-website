@@ -4,7 +4,7 @@ import { getSite } from '@/lib/site';
 
 const COLS: { h: string; links: [string, string][] }[] = [
   { h: 'Products', links: [['Boxes and cartons', '/products#rigid'], ['Bags and pouches', '/products#bags'], ['Labels and print', '/products#labels'], ['Apparel', '/products#apparel']] },
-  { h: 'Company', links: [['About', '/about'], ['Enterprise', '/enterprise'], ['Blog', '/blog'], ['Certificates', '/about#certificates']] },
+  { h: 'Company', links: [['About', '/about'], ['Enterprise', '/enterprise'], ['Blog', '/blog']] },
   { h: 'Support', links: [['How it works', '/how-it-works'], ['Shipping', '/shipping'], ['Returns', '/returns'], ['Contact', '/contact']] },
 ];
 

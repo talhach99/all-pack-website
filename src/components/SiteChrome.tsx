@@ -31,7 +31,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
   // Header menus and search are built from the admin content, so they follow every product, industry and guide edit.
   const navProducts: NavCard[] = site.catalog.filter(c => c.items.some(i => i.src)).slice(0, 12)
     .map(c => ({ title: c.title, text: c.desc, min: c.min, href: `/products#${c.id}`, img: c.items.find(i => i.src)?.src }));
-  const pages: SearchEntry[] = [['Products', '/products'], ['Enterprise packaging', '/enterprise'], ['How it works', '/how-it-works'], ['Design online', '/studio'], ['Blog and guides', '/blog'], ['About ALL PACK', '/about'], ['Contact and quotes', '/contact'], ['Shipping', '/shipping'], ['Returns and refunds', '/returns'], ['Privacy policy', '/privacy'], ['Terms of service', '/terms'], ['Certificates', '/about#certificates'], ['FAQ', '/how-it-works#faq']]
+  const pages: SearchEntry[] = [['Products', '/products'], ['Enterprise packaging', '/enterprise'], ['How it works', '/how-it-works'], ['Design online', '/studio'], ['Blog and guides', '/blog'], ['About ALL PACK', '/about'], ['Contact and quotes', '/contact'], ['Shipping', '/shipping'], ['Returns and refunds', '/returns'], ['Privacy policy', '/privacy'], ['Terms of service', '/terms'], ['FAQ', '/how-it-works#faq']]
     .map(([title, href]) => ({ title, href, kind: 'Page' }));
   const search: SearchEntry[] = [
     ...site.catalog.flatMap(c => [{ title: c.title, href: `/products#${c.id}`, kind: 'Products', extra: c.desc }, ...c.items.filter(i => i.src).map(i => ({ title: i.name, href: `/products#${c.id}`, kind: 'Product', extra: c.title }))]),

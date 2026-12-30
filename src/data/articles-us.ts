@@ -73,7 +73,7 @@ export const US_ARTICLES: Article[] = [
           'Use this checklist before you place a first order:',
           {
             ul: [
-              '**Certification.** ISO 9001 shows that the manufacturer runs a documented quality management system with controlled procedures and records. ALL PACK is ISO 9001:2015 certified, and Halal certified for food-contact packaging.',
+              '**Certification.** ISO 9001 shows that the manufacturer runs a documented quality management system with controlled procedures and records. Ask for a copy of the certificate and check its date.',
               '**In-house production.** Ask which steps are done in-house. A manufacturer that prints, finishes and converts under one roof controls color, schedule and quality far better than a broker who passes your job to subcontractors.',
               '**Digital proof.** You should receive a proof showing your artwork on the dieline, with dimensions, colors and finishes marked. Nothing should be printed until you sign it.',
               '**Physical sample.** For a new structure or a color-critical brand, a physical sample before the full run is worth the short delay.',
@@ -204,7 +204,6 @@ export const US_ARTICLES: Article[] = [
       { q: 'How can I check quality before the full order is produced?', a: 'Approve a digital proof that shows your artwork on the dieline, and request a physical sample for new structures or color-critical brands. Production starts only after you sign off.' },
       { q: 'Can I get a quotation in US dollars?', a: 'Yes. US quotations are prepared in US dollars, with tiered volume pricing and the delivery schedule in writing.' },
       { q: 'What payment methods are accepted for US orders?', a: 'US customers can pay by Visa, Mastercard, American Express, PayPal or Stripe.' },
-      { q: 'Is ALL PACK certified?', a: 'ALL PACK is ISO 9001:2015 certified for quality management and Halal certified for food-contact packaging, with more than 25 years of experience in printing and packaging.' },
       { q: 'What if I do not have print-ready artwork?', a: 'Send your logo and brand colors. Our team places them on the dieline and prepares a proof for your approval, so you do not need a designer to get started.' },
     ],
     related: ['custom-mailer-boxes-shopify-dtc-brands', 'custom-box-printing-cost-pakistan'],

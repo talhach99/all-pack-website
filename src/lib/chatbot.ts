@@ -83,7 +83,7 @@ export function coreFacts(site: Site): string {
   const range = site.catalog.map(s => `${s.title} (/products#${s.id})`).join(', ');
   return [
     `Company: ${c.name}, "${c.tagline}". ${copy['about.lead'] ?? ''} ${copy['about.story.p2'] ?? ''}`.trim(),
-    `25 years in printing and packaging. ISO 9001 certified quality management; Halal certified for food and pharma packaging (mention these only when the customer asks about experience or certificates).`,
+    `25 years in printing and packaging. Certificates: do not state that ALL PACK holds any certificate; when asked, say the team will confirm which certificates apply and offer the quote form or email.`,
     `Contact: email ${c.email} or the quote form at /contact. ALL PACK replies within one business day. There is no phone or WhatsApp contact.`,
     `Ordering: ${ordering}.`,
     `Ordering steps: ${site.steps.map(s => `${s.n} ${s.title} (${s.time})`).join(' → ')}. Free digital proof on every order; physical sample on request.`,

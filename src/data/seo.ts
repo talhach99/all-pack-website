@@ -32,7 +32,7 @@ export const PAGE_SEO = {
   about: {
     absolute: true,
     title: 'About ALL PACK | Packaging and Print Manufacturer',
-    description: 'ALL PACK prints and finishes cartons, rigid boxes, bags and labels for pharmaceutical, food, beauty and retail brands, to an ISO 9001 certified quality system.',
+    description: 'ALL PACK prints and finishes cartons, rigid boxes, bags and labels for pharmaceutical, food, beauty and retail brands, with 25 years in printing and packaging.',
   },
   contact: {
     absolute: true,

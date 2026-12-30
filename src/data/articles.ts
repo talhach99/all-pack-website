@@ -131,7 +131,7 @@ const PK_ARTICLES: Article[] = [
           {
             ul: [
               'In-house printing and finishing, so no step is passed to a subcontractor and delivery dates stay predictable.',
-              'A documented quality system. ALL PACK is ISO 9001:2015 certified, and Halal certified for food-contact packaging.',
+              'A documented quality system. Ask to see the certificate and check its date.',
               'A proof process that ends in your signature, with reprints matched to the approved proof.',
               'Track record with regulated and repeat-order customers. ALL PACK has printed for pharmaceutical, bakery and hospital clients for more than 25 years.',
             ],
@@ -379,7 +379,7 @@ const PK_ARTICLES: Article[] = [
           'Ask how the printer controls the things that can go wrong:',
           {
             ul: [
-              'A documented quality system. ALL PACK is ISO 9001:2015 certified.',
+              'A documented quality system. Ask to see the certificate and check its date.',
               'A proof and sign-off process, so nothing is printed without your approval.',
               'Color matching to the approved proof on every reprint.',
               'In-house printing and finishing, so no step is handed to an unknown subcontractor.',
@@ -395,7 +395,6 @@ const PK_ARTICLES: Article[] = [
       { q: 'Which board is used for medicine cartons?', a: 'SBS board is the usual choice for its clean white surface and sharp print. Duplex board is an economical alternative. Your requirements and budget decide which is suitable.' },
       { q: 'Can leaflets and inserts be printed with the cartons?', a: 'Yes. Leaflets and inserts are part of the pharmaceutical range, so cartons and patient information can be produced together and kept in step.' },
       { q: 'How do you keep color consistent across reprints?', a: 'Every reprint is matched to the signed proof, so text and color stay consistent from one batch to the next. For color-critical work, a physical proof can be produced.' },
-      { q: 'Is ALL PACK certified?', a: 'ALL PACK is ISO 9001:2015 certified for quality management and Halal certified for food-contact packaging.' },
     ],
     related: ['custom-packaging-boxes-lahore', 'custom-box-printing-cost-pakistan'],
   },

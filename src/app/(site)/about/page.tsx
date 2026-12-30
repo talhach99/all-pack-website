@@ -41,18 +41,12 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="px-5 lg:px-10 py-20 sm:py-24">
-        <div id="certificates" className="mx-auto max-w-[1280px]">
-          <h2 className="text-[32px] leading-[1.12] sm:text-[40px]">Experience and certificates</h2>
-          <dl className="mt-8 grid gap-8 sm:mt-12 sm:grid-cols-3 lg:gap-10">
-            {[1, 2, 3].filter(n => t[`about.stat${n}.value`]).map(n => <div key={n} className="flex flex-col-reverse justify-end border-t border-[#DEDBD4] pt-6"><dt className="mt-2 text-[16px] leading-[1.6] text-[#555A68]">{t[`about.stat${n}.label`]}</dt><dd className="text-[28px] font-semibold tracking-[-.02em] lg:text-[34px]">{t[`about.stat${n}.value`]}</dd></div>)}
-          </dl>
-        </div>
-        {t['clients.show']?.trim().toLowerCase() === 'yes' && logos.length > 0 && <div className="mx-auto mt-16 max-w-[1280px]">
+      {t['clients.show']?.trim().toLowerCase() === 'yes' && logos.length > 0 && <section className="px-5 lg:px-10 py-20 sm:py-24">
+        <div className="mx-auto max-w-[1280px]">
           <p className="mb-6 text-center text-[15px] font-semibold text-[#5C6272]">Brands we have printed for</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">{logos.map(c => <div key={c.name} className="grid h-20 place-items-center rounded-lg border border-[#EEECE8] bg-white p-3"><img src={c.logo} alt={c.name} width={120} height={48} loading="lazy" className="max-h-12 max-w-full w-auto object-contain" /></div>)}</div>
-        </div>}
-      </section>
+        </div>
+      </section>}
 
       <Closing title="Tell us what you are packaging." />
     </main>
