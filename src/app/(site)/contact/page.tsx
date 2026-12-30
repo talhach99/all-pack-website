@@ -1,30 +1,37 @@
+/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from 'next';
 import { getSite, pageMeta } from '@/lib/site';
 import { EnquiryForm } from '@/components/EnquiryForm';
+import { rs } from '@/lib/img';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('contact', '/contact'); }
 
-/** Contact page (30 Dec 2026): a plain heading, the quote form, and three short notes beside it. Email is the only contact shown. */
+/**
+ * Contact page (owner pick, 30 Dec 2026: "half and half" with the clay color and the paper bags): color panel with the heading, email and
+ * photo on the left, the quote form on white on the right. On phones the panel sits above the form. Email is the only contact shown.
+ */
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ product?: string | string[] }> }) {
   const { company, links, copy: t } = await getSite();
   const q = (await searchParams).product;
   const wanted = (typeof q === 'string' ? q : '').replace(/[^\p{L}\p{N} ,.&'’()/-]/gu, '').trim().slice(0, 80);
   const products = (t['contact.products'] || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const h = 'text-[20px] leading-[1.3]';
-  const p = 'mt-2 text-[17px] leading-[1.6] text-[#555A68]';
+  const color = /^#[0-9a-f]{6}$/i.test(t['contact.color']?.trim() ?? '') ? t['contact.color'].trim() : '#B26045';
   return (
-    <main className="ap">
-      <div id="quote" className="mx-auto max-w-[1360px] scroll-mt-24 px-5 pb-20 pt-12 lg:px-10 lg:pb-32 lg:pt-24">
-        <h1 className="text-[42px] leading-[1.06] lg:text-[64px]">{t['contact.title']}</h1>
-        <p className="mt-3 max-w-[640px] text-[17px] leading-[1.6] text-[#555A68] lg:mt-4 lg:text-[20px]">{t['contact.lead']}</p>
-        <div className="mt-9 grid gap-14 lg:mt-16 lg:grid-cols-[2fr_1fr] lg:gap-24">
-          <EnquiryForm products={products} wanted={wanted} email={company.email} />
-          <aside className="flex flex-col gap-9 border-t border-[#DEDBD4] pt-10 lg:border-0 lg:pt-0">
-            <div><h2 className={h}>Email</h2><p className="mt-1"><a href={links.emailLink()} className="inline-flex min-h-[44px] items-center text-[18px] text-[#0A208C] underline decoration-1 underline-offset-[5px] [overflow-wrap:anywhere] hover:decoration-2">{company.email}</a></p></div>
-            <div><h2 className={h}>{t['contact.reply.title']}</h2><p className={p}>{t['contact.reply.text']}</p></div>
-            <div><h2 className={h}>{t['contact.help.title']}</h2><p className={p}>{t['contact.help.text']}</p></div>
-          </aside>
+    <main className="ap lg:grid lg:min-h-[calc(100vh-80px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="flex flex-col overflow-hidden text-white" style={{ background: color }}>
+        <div className="px-5 pt-12 lg:pl-[max(40px,calc((100vw-1280px)/2))] lg:pr-10 lg:pt-[88px]">
+          <h1 className="text-balance text-[48px] leading-[1.04] !text-white lg:text-[clamp(56px,5vw,72px)]">{t['contact.title']}</h1>
+          <p className="mt-4 max-w-[420px] text-[18px] leading-[1.6] lg:mt-6 lg:text-[20px]">{t['contact.lead']}</p>
+          <a href={links.emailLink()} className="mt-3 inline-flex min-h-[44px] items-center text-[18px] font-semibold underline decoration-1 underline-offset-[6px] [overflow-wrap:anywhere] hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:mt-5">{company.email}</a>
         </div>
+        {t['contact.image'] && (
+          <div className="mt-auto px-5 pb-7 pt-8 lg:pb-14 lg:pl-[max(40px,calc((100vw-1280px)/2))] lg:pr-10 lg:pt-14">
+            <img {...rs(t['contact.image'], '(max-width: 1023px) 100vw, 560px')} alt={t['contact.imageAlt']} width={1500} height={887} fetchPriority="high" className="mx-auto h-auto max-h-[480px] w-full max-w-[560px] object-contain object-bottom lg:mx-0" />
+          </div>
+        )}
+      </div>
+      <div id="quote" className="flex scroll-mt-20 flex-col justify-center px-5 pb-16 pt-11 lg:py-[72px] lg:pl-[72px] lg:pr-[max(40px,calc((100vw-1280px)/2))]">
+        <EnquiryForm products={products} wanted={wanted} email={company.email} />
       </div>
     </main>
   );

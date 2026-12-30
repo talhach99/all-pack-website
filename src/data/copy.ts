@@ -191,12 +191,11 @@ export const COPY: CopyField[] = [
   f('About page', 'about.story.image', '“Our story”: picture', '/photos/hero-cosmetic-v2.webp', 'image'),
 
   f('Contact page', 'contact.title', 'Page heading', 'Request a quote'),
-  f('Contact page', 'contact.lead', 'Line under the heading', 'Tell us what you are packaging and where it needs to go.'),
+  f('Contact page', 'contact.lead', 'Text under the heading', 'Tell us what you are packaging and where it needs to go. We reply within one business day.', 'long'),
+  f('Contact page', 'contact.image', 'Picture under the text', '/photos/contact-bags-v1.webp', 'image', 'A picture with a transparent background sits best on the color.'),
+  f('Contact page', 'contact.imageAlt', 'Picture: short description for search engines and screen readers', 'Three paper bags in kraft, cream and navy'),
+  f('Contact page', 'contact.color', 'Color of the left half', '#B26045', 'text', 'A color code such as #B26045. Dark enough for white text.'),
   f('Contact page', 'contact.products', 'Form: product choices (one per line)', 'Rigid boxes\nFolding cartons\nPharmaceutical cartons\nMailer boxes\nShipping boxes\nFood boxes\nPaper bags\nPouches\nLabels and tags\nStationery\nApparel\nSomething else', 'long'),
-  f('Contact page', 'contact.reply.title', 'Beside the form: reply time heading', 'When you will hear back'),
-  f('Contact page', 'contact.reply.text', 'Beside the form: reply time text', 'Within one business day, from the person who will handle your order.', 'long'),
-  f('Contact page', 'contact.help.title', 'Beside the form: advice heading', 'What helps us quote'),
-  f('Contact page', 'contact.help.text', 'Beside the form: advice text', 'The product and its weight, the size you have in mind, and the quantity for each design.', 'long'),
 
   f('Blog page', 'blog.kicker', 'Small label above the heading', ''),
   f('Blog page', 'hero.blog.banner', 'Banner picture (wide photo behind the heading)', '/photos/hero-offset-marble-v1.webp', 'image', 'A wide photo, at least 1600 px across. It is darkened so the white heading stays readable.'),
