@@ -50,7 +50,7 @@ export function Header({ logo, products, feature, search }: Props) {
   }, []);
 
   const active = (href: string) => href === '/' ? path === '/' : (path === href || path.startsWith(href + '/'));
-  const show = useCallback((m: 'products' | null) => { if (closeT.current) clearTimeout(closeT.current); setMenu(m); }, []);
+  const show = useCallback((m: 'products' | null) => { if (closeT.current) clearTimeout(closeT.current); closeT.current = setTimeout(() => setMenu(m), m ? 180 : 0); }, []);
   const hide = useCallback(() => { if (closeT.current) clearTimeout(closeT.current); closeT.current = setTimeout(() => setMenu(null), 160); }, []);
 
   return (
@@ -67,9 +67,10 @@ export function Header({ logo, products, feature, search }: Props) {
               const m = n.menu;
               return (
                 <div key={n.href} className="relative" onMouseEnter={() => show(m)}>
-                  <button type="button" className={cls} aria-expanded={menu === m} aria-haspopup="true" onClick={() => setMenu(v => (v === m ? null : m))}>
+                  {/* A click opens the page straight away (owner, 30 Dec 2026); the menu is only a hover shortcut, or the down arrow on a keyboard. */}
+                  <Link href={n.href} prefetch className={cls} aria-expanded={menu === m} aria-haspopup="true" onClick={() => { if (closeT.current) clearTimeout(closeT.current); setMenu(null); }} onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); setMenu(m); } }}>
                     {n.text}<ChevronDown size={15} strokeWidth={2.2} className={`opacity-60 transition-transform ${menu === m ? 'rotate-180' : ''}`} aria-hidden="true" />
-                  </button>
+                  </Link>
                 </div>
               );
             })}
