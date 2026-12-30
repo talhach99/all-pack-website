@@ -16,13 +16,11 @@ export async function generateMetadata(): Promise<Metadata> { return pageMeta('e
  */
 const LAYER_AT: [number, number][] = [[391, 89], [467, 190], [467, 289], [446, 397], [461, 517]];
 const lines = (v?: string) => (v || '').split('\n').map(x => x.trim()).filter(Boolean);
-const out = (h: string) => (/^https?:/.test(h) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
 export default async function EnterprisePage() {
   const { copy, links } = await getSite();
   const t = (k: string) => copy[`ent.${k}`] || '';
   const mail = links.emailLink();
-  const wa = links.whatsappLink('Hello ALL PACK, I would like to talk about packaging for my brand.') || mail;
   const phone = rs(t('top.imgPhone'), '100vw');
 
   return (
@@ -110,7 +108,7 @@ export default async function EnterprisePage() {
           <div>
             <h2 className={s.h2}>{t('form.head')}</h2>
             <p className={s.lead}>{t('form.text')}</p>
-            <p className={s.alt}><a href={wa} {...out(wa)} className={s.link}>{t('form.wa')}</a><a href={mail} {...out(mail)} className={s.link}>{t('form.mail')}</a></p>
+            <p className={s.alt}><a href={mail} className={s.link}>{t('form.mail')}</a></p>
           </div>
           <div><EnterpriseForm industries={lines(t('form.industries'))} volumes={lines(t('form.volumes'))} done={t('form.done')} /></div>
         </div>

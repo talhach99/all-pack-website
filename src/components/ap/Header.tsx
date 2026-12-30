@@ -1,8 +1,8 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
 /**
- * Site header (owner pick "3B", Dec 2026): clean white bar, logo left, centred menu with a small blue dot under the
- * current page, search + Design online + navy "Get a quote" on the right. Hovering (or clicking) Products opens a
+ * Site header (owner pick "Best of all", 30 Dec 2026): white bar 80 px high (64 on phones), logo without the tagline, menu with a
+ * navy line under the current page, search + Design online + navy "Get a quote" on the right. The phone menu is a full-height list. Hovering (or clicking) Products opens a
  * picture menu (first six product sections + a navy feature card); Enterprise (21 Dec 2026) replaced Industries. Search opens a
  * panel that searches products, industries, guides and pages in the browser. All content comes from the admin
  * (product sections, industries, blog, and the `nav.feature.*` page-text fields).
@@ -10,7 +10,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronRight, Search, X } from 'lucide-react';
 import { rs } from '@/lib/img';
 
 export const NAV = [
@@ -38,7 +38,7 @@ export function Header({ logo, products, feature, search }: Props) {
   const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setOpen(false); setMenu(null); setFinding(false); }, [path]);
-  useEffect(() => { document.body.style.overflow = open || finding ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [open, finding]);
+  useEffect(() => { document.body.style.overflow = open || finding ? 'hidden' : ''; document.documentElement.classList.toggle('menu-open', open); return () => { document.body.style.overflow = ''; document.documentElement.classList.remove('menu-open'); }; }, [open, finding]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { setMenu(null); setFinding(false); }
@@ -55,14 +55,14 @@ export function Header({ logo, products, feature, search }: Props) {
 
   return (
     <>
-      <header className="ap sticky top-0 z-40 border-b border-[#EDEBE6] bg-white/[.97] backdrop-blur-xl">
-        <div ref={navRef} className="ap-wrap relative flex h-[74px] items-center gap-6">
-          <Link href="/" aria-label="ALL PACK home" className="shrink-0"><img src={logo} alt="ALL PACK — The Packaging Experts" width={150} height={46} className="h-[34px] w-auto" /></Link>
+      <header className="ap sticky top-0 z-40 border-b border-[#DEDBD4] bg-white">
+        <div ref={navRef} className="ap-wrap relative flex h-16 items-center gap-6 lg:h-20">
+          <Link href="/" aria-label="ALL PACK home" className="shrink-0"><img src={logo} alt="ALL PACK" width={440} height={97} className="h-auto w-[112px] lg:w-[128px]" /></Link>
 
-          <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-1 lg:flex xl:gap-3" onMouseLeave={hide}>
+          <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-6 lg:flex xl:gap-8" onMouseLeave={hide}>
             {NAV.map(n => {
               const on = active(n.href);
-              const cls = `ap-navlink relative inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[14.5px] font-semibold transition-colors ${on || menu === n.menu ? 'text-[#0A1433]' : 'text-[#4A4D55] hover:text-[#0A1433]'} ${on ? 'ap-nav-dot' : ''}`;
+              const cls = `relative inline-flex h-20 items-center gap-1 whitespace-nowrap text-[15px] text-[#0B0D12] transition-colors hover:text-[#0A208C] ${on ? 'ap-nav-dot font-semibold' : 'font-medium'}`;
               if (!n.menu) return <Link key={n.href} href={n.href} prefetch className={cls} onMouseEnter={() => show(null)}>{n.text}</Link>;
               const m = n.menu;
               return (
@@ -75,68 +75,61 @@ export function Header({ logo, products, feature, search }: Props) {
             })}
           </nav>
 
-          <div className="ml-auto hidden items-center gap-3 lg:flex">
+          <div className="ml-auto hidden items-center gap-5 lg:flex">
             <button type="button" onClick={() => setFinding(true)} aria-label="Search the site" title="Search (press /)"
-              className="grid h-10 w-10 place-items-center rounded-full border border-[#E6E3DD] text-[#0A1433] transition-colors hover:border-[#0A1433] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]">
-              <Search size={17} strokeWidth={2.2} />
+              className="grid h-10 w-10 place-items-center text-[#0B0D12] transition-colors hover:text-[#0A208C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B43F0]">
+              <Search size={20} strokeWidth={1.8} />
             </button>
-            <Link href="/studio" className="hidden whitespace-nowrap px-2 text-[14.5px] font-bold text-[#0A1433] hover:text-[#2B43F0] min-[1100px]:inline">Design online</Link>
-            <Link href="/contact" className="ap-btn !min-h-[42px] whitespace-nowrap !rounded-full bg-[#0A1433] !px-5 text-[14.5px] text-white hover:bg-[#16224D]">Get a quote</Link>
+            <Link href="/studio" className="hidden whitespace-nowrap text-[15px] font-medium text-[#0B0D12] hover:text-[#0A208C] min-[1160px]:inline">Design online</Link>
+            <Link href="/contact" className="ap-btn ap-blue !min-h-[44px] !px-5">Get a quote</Link>
           </div>
 
-          <div className="ml-auto flex items-center gap-2 lg:hidden">
-            <button type="button" onClick={() => setFinding(true)} aria-label="Search the site" className="grid h-11 w-11 place-items-center rounded-full border border-[#E6E3DD] text-[#0A1433]"><Search size={19} /></button>
-            <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? 'Close menu' : 'Open menu'} className="grid h-11 w-11 place-items-center rounded-full border border-[#E6E3DD]">
-              {open ? <X size={20} /> : <Menu size={20} />}
+          <div className="-mr-2.5 ml-auto flex items-center lg:hidden">
+            <button type="button" onClick={() => setFinding(true)} aria-label="Search the site" className="grid h-12 w-12 place-items-center text-[#0B0D12]"><Search size={22} strokeWidth={1.8} /></button>
+            <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? 'Close menu' : 'Open menu'} className="grid h-12 w-12 place-items-center text-[#0B0D12]">
+              {open ? <X size={24} strokeWidth={1.8} /> : <Bars />}
             </button>
           </div>
 
           {/* Products: picture menu */}
           {menu === 'products' && (
-            <div className="ap-mega absolute left-1/2 top-[calc(100%+10px)] hidden w-[min(940px,calc(100vw-48px))] -translate-x-1/2 lg:block" onMouseEnter={() => show('products')} onMouseLeave={hide}>
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_260px] gap-2 rounded-[22px] bg-white p-5 shadow-[0_30px_70px_-20px_rgba(10,20,51,.35)] ring-1 ring-[#0A1433]/5">
+            <div className="ap-mega absolute left-1/2 top-full hidden w-[min(940px,calc(100vw-48px))] -translate-x-1/2 lg:block" onMouseEnter={() => show('products')} onMouseLeave={hide}>
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_260px] gap-2 rounded-b-lg bg-white p-5 shadow-[0_30px_60px_-30px_rgba(10,20,51,.35)] ring-1 ring-[#0A1433]/10">
                 {[0, 1].map(col => (
                   <div key={col} className="flex min-w-0 flex-col gap-1">
                     {products.filter((_, k) => k % 2 === col).map(p => (
-                      <Link key={p.href} href={p.href} className="group flex min-w-0 items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-[#F4F3F0]">
-                        <span className="h-14 w-14 flex-none overflow-hidden rounded-xl bg-[#F4F3F0]">{p.img && <img {...rs(p.img, '112px')} alt="" width={112} height={112} loading="lazy" className="h-full w-full object-cover" />}</span>
+                      <Link key={p.href} href={p.href} className="group flex min-w-0 items-center gap-4 rounded-md p-3 transition-colors hover:bg-[#F2F0EC]">
+                        <span className="h-14 w-14 flex-none overflow-hidden rounded bg-[#F2F0EC]">{p.img && <img {...rs(p.img, '112px')} alt="" width={112} height={112} loading="lazy" className="h-full w-full object-cover" />}</span>
                         <span className="min-w-0"><b className="block text-[14.5px] font-bold text-[#0A1433]">{p.title}</b><span className="block truncate text-[12.5px] text-[#6A6D76]">{p.text}</span></span>
                       </Link>
                     ))}
                   </div>
                 ))}
-                <Link href={feature.href} className="group relative row-span-1 flex min-h-[250px] flex-col justify-end overflow-hidden rounded-2xl bg-[#0A1433] p-5 text-white">
+                <Link href={feature.href} className="group relative row-span-1 flex min-h-[250px] flex-col justify-end overflow-hidden rounded-md bg-[#0A1433] p-5 text-white">
                   {feature.img && <img {...rs(feature.img, '540px')} alt="" width={540} height={500} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105" />}
                   <span className="ap-mega-shade absolute inset-0" aria-hidden="true" />
                   <span className="relative text-[17px] font-bold leading-snug">{feature.title}</span>
                   <span className="relative mt-1.5 text-[13px] leading-relaxed text-[#C3CAE0]">{feature.text}</span>
-                  <span className="relative mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-bold text-[#22C3EE]">{feature.link}<ArrowRight size={15} /></span>
+                  <span className="relative mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-white underline underline-offset-4">{feature.link}<ArrowRight size={15} /></span>
                 </Link>
-                <Link href="/products" className="col-span-2 mt-1 inline-flex items-center gap-1.5 justify-self-start rounded-full px-3 py-2 text-[13.5px] font-bold text-[#2B43F0] hover:bg-[#F2F4FE]">See all products<ArrowRight size={15} /></Link>
+                <Link href="/products" className="col-span-2 mt-1 inline-flex items-center gap-1.5 justify-self-start px-3 py-2 text-[14px] font-semibold text-[#0B0D12] underline underline-offset-4">See all products<ArrowRight size={15} /></Link>
               </div>
             </div>
           )}
         </div>
 
+        {/* Phone menu: full height, large rows, both buttons always in reach at the bottom */}
         {open && (
-          <nav id="mobile-nav" aria-label="Mobile" className="max-h-[calc(100dvh-74px)] overflow-y-auto border-t border-[#EDEBE6] bg-white px-5 pb-8 pt-4 lg:hidden">
-            <ul className="grid gap-1">
+          <nav id="mobile-nav" aria-label="Mobile" className="ap-sheet absolute inset-x-0 top-full flex h-[calc(100dvh-65px)] flex-col overflow-y-auto bg-white px-5 lg:hidden">
+            <ul className="flex-1 py-2">
               {[...NAV.slice(0, 5), { text: 'About', href: '/about' }, { text: 'Contact', href: '/contact' }].map(n => (
-                <li key={n.href}><Link href={n.href} className={`block rounded-xl px-3 py-3 text-[17px] font-semibold hover:bg-[#F4F3F0] ${active(n.href) ? 'text-[#2B43F0]' : ''}`}>{n.text}</Link></li>
+                <li key={n.href} className="border-b border-[#E8E5DF]"><Link href={n.href} aria-current={active(n.href) ? 'page' : undefined} className={`flex min-h-[60px] items-center justify-between text-[22px] tracking-[-.015em] ${active(n.href) ? 'font-semibold text-[#0A208C]' : 'font-medium text-[#0B0D12]'}`}>{n.text}<ChevronRight size={20} strokeWidth={1.6} className="text-[#8C8A84]" aria-hidden="true" /></Link></li>
               ))}
             </ul>
-            {products.length > 0 && (
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {products.map(p => (
-                  <Link key={p.href} href={p.href} className="flex items-center gap-2.5 rounded-xl border border-[#EDEBE6] p-2 text-[13px] font-semibold text-[#0A1433]">
-                    <span className="h-9 w-9 flex-none overflow-hidden rounded-lg bg-[#F4F3F0]">{p.img && <img {...rs(p.img, '112px')} alt="" width={72} height={72} loading="lazy" className="h-full w-full object-cover" />}</span>
-                    <span className="leading-tight">{p.title}</span>
-                  </Link>
-                ))}
-              </div>
-            )}
-            <Link href="/studio" className="ap-btn mt-4 w-full border border-[#DCD9D2] bg-white">Design online</Link>
-            <Link href="/contact" className="ap-btn mt-3 w-full bg-[#0A1433] text-white">Get a quote</Link>
+            <div className="sticky bottom-0 grid grid-cols-2 gap-3 bg-white pb-[max(20px,env(safe-area-inset-bottom))] pt-4">
+              <Link href="/studio" className="ap-btn ap-btn-lg ap-ghost !px-3">Design online</Link>
+              <Link href="/contact" className="ap-btn ap-btn-lg ap-blue !px-3">Get a quote</Link>
+            </div>
           </nav>
         )}
       </header>
@@ -144,6 +137,9 @@ export function Header({ logo, products, feature, search }: Props) {
     </>
   );
 }
+
+/** Two-line menu icon, as in the approved sample. */
+const Bars = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18" /></svg>;
 
 /** Full-screen search: instant results from the site's own content (no server call). */
 function SearchPanel({ entries, quick, onClose }: { entries: SearchEntry[]; quick: NavCard[]; onClose: () => void }) {
@@ -170,7 +166,7 @@ function SearchPanel({ entries, quick, onClose }: { entries: SearchEntry[]; quic
   const go = (href: string) => { window.location.href = href; };
   return (
     <div className="fixed inset-0 z-[70] flex justify-center bg-[#0A1433]/40 px-4 pt-[10vh] backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Search" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div style={{ ["--tx" as string]: "0" }} className="ap-mega h-fit w-full max-w-[640px] overflow-hidden rounded-[22px] bg-white shadow-[0_40px_90px_-20px_rgba(10,20,51,.5)]">
+      <div style={{ ["--tx" as string]: "0" }} className="ap-mega h-fit w-full max-w-[640px] overflow-hidden rounded-lg bg-white shadow-[0_40px_90px_-20px_rgba(10,20,51,.5)]">
         <div className="flex items-center gap-3 border-b border-[#EDEBE6] px-5">
           <Search size={19} className="text-[#6A6D76]" aria-hidden="true" />
           <input ref={input} value={q} onChange={e => setQ(e.target.value)} placeholder="Search boxes, pouches, labels, industries…" aria-label="Search the site"
@@ -185,9 +181,9 @@ function SearchPanel({ entries, quick, onClose }: { entries: SearchEntry[]; quic
         <div className="max-h-[60vh] overflow-y-auto p-2">
           {q.trim().length < 2 ? (
             <div className="p-3">
-              <p className="mb-2 px-1 text-[12px] font-bold uppercase tracking-[.12em] text-[#8C8F97]">Popular</p>
+              <p className="mb-3 px-1 text-[14px] font-semibold text-[#555A68]">Products</p>
               <div className="flex flex-wrap gap-2">
-                {quick.map(p => <Link key={p.href} href={p.href} onClick={onClose} className="rounded-full border border-[#E6E3DD] px-3.5 py-2 text-[13.5px] font-semibold text-[#0A1433] hover:border-[#0A1433]">{p.title}</Link>)}
+                {quick.map(p => <Link key={p.href} href={p.href} onClick={onClose} className="rounded-md border border-[#DEDBD4] px-3.5 py-2.5 text-[14px] font-semibold text-[#0A1433] hover:border-[#0A1433]">{p.title}</Link>)}
               </div>
             </div>
           ) : results.length === 0 ? (
@@ -196,9 +192,9 @@ function SearchPanel({ entries, quick, onClose }: { entries: SearchEntry[]; quic
             <ul>
               {results.map((r, k) => (
                 <li key={r.href + r.title}>
-                  <Link href={r.href} onClick={onClose} onMouseEnter={() => setSel(k)} className={`flex items-center justify-between gap-4 rounded-xl px-4 py-3 ${k === sel ? 'bg-[#F4F3F0]' : ''}`}>
+                  <Link href={r.href} onClick={onClose} onMouseEnter={() => setSel(k)} className={`flex items-center justify-between gap-4 rounded-md px-4 py-3 ${k === sel ? 'bg-[#F4F3F0]' : ''}`}>
                     <span className="min-w-0"><b className="block truncate text-[15px] font-semibold text-[#0A1433]">{r.title}</b>{r.extra && <span className="block truncate text-[12.5px] text-[#6A6D76]">{r.extra}</span>}</span>
-                    <span className="flex-none rounded-full bg-[#F4F3F0] px-2.5 py-1 text-[11.5px] font-bold text-[#4A4D55]">{r.kind}</span>
+                    <span className="flex-none text-[13px] text-[#6A6D76]">{r.kind}</span>
                   </Link>
                 </li>
               ))}

@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return Response.json({ error: 'Blocked' }, { status: 403 });
   const db = await getDb();
-  if (!db) return Response.json({ error: 'Uploads are not available just now. Please send your file on WhatsApp.' }, { status: 503 });
+  if (!db) return Response.json({ error: 'Uploads are not available just now. Please email your file instead.' }, { status: 503 });
   const mime = (req.headers.get('content-type') || '').split(';')[0].trim();
   const ext = MEDIA_TYPES[mime] ?? FONT_TYPES[mime];
   if (!ext) return Response.json({ error: 'Please use a PNG, JPG, SVG or WebP picture.' }, { status: 415 });

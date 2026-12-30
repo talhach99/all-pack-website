@@ -58,7 +58,7 @@ const RECENT_KEY = 'ap-studio-recent-colors';
 const readRecent = (): string[] => { try { const a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => HEX6.test(x)).slice(0, 10) : []; } catch { return []; } };
 const pushRecent = (c: string) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify([c, ...readRecent().filter(x => x !== c)].slice(0, 10))); } catch { /* storage unavailable */ } };
 
-/** Full colour picker: shade square, hue bar, hex / RGB / CMYK fields, eyedropper and recent colours. */
+/** Full color picker: shade square, hue bar, hex / RGB / CMYK fields, eyedropper and recent colors. */
 export function ColorPicker({ value, onChange }: { value: string; onChange: (c: string) => void }) {
   const start = HEX6.test(value) ? value.toUpperCase() : '#2B43F0';
   const [hsv, setHsv] = useState(() => rgbToHsv(...(hexToRgb(start) as [number, number, number])));
@@ -98,14 +98,14 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (c: 
           <span className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,.35)]" style={{ left: `${hsv[0] / 3.6}%`, background: `hsl(${hsv[0]},100%,50%)` }} />
         </div>
         {eye && (
-          <button type="button" onClick={pickScreen} title="Pick a colour from your screen (e.g. from your logo)" aria-label="Pick a colour from the screen" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E3E6EE] text-[#374151] hover:border-[#2B43F0]">
+          <button type="button" onClick={pickScreen} title="Pick a color from your screen (e.g. from your logo)" aria-label="Pick a color from the screen" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E3E6EE] text-[#374151] hover:border-[#2B43F0]">
             <Pipette size={16} />
           </button>
         )}
       </div>
       <div className="mt-3 grid grid-cols-[1.4fr_repeat(3,1fr)] gap-1.5 text-[10.5px] font-bold uppercase tracking-[.06em] text-[#6B7280]">
         <span>Hex</span><span className="text-center">R</span><span className="text-center">G</span><span className="text-center">B</span>
-        <input aria-label="Hex colour code" className={cx(field, '!text-left uppercase')} value={hex} maxLength={7}
+        <input aria-label="Hex color code" className={cx(field, '!text-left uppercase')} value={hex} maxLength={7}
           onChange={e => { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; setHex(v.toUpperCase()); if (HEX6.test(v)) { setHsv(rgbToHsv(...(hexToRgb(v) as [number, number, number]))); onChange(v.toUpperCase()); } }}
           onBlur={() => { if (HEX6.test(hex)) { pushRecent(hex); setRecent(readRecent()); } else setHex(start); }} />
         {[r, g, b].map((v, i) => <input key={i} aria-label={'RGB'[i]} inputMode="numeric" className={field} value={v} onChange={e => fromRgb(i, Number(e.target.value.replace(/\D/g, '')) || 0)} />)}
@@ -119,7 +119,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (c: 
         <div className="mt-3">
           <div className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[.06em] text-[#6B7280]">Recently used</div>
           <div className="flex flex-wrap gap-1.5">
-            {recent.map(c => <button key={c} type="button" title={c} aria-label={`Colour ${c}`} onClick={() => { setHsv(rgbToHsv(...(hexToRgb(c) as [number, number, number]))); emit(c); }} className="h-6 w-6 rounded-full border border-black/10" style={{ background: c }} />)}
+            {recent.map(c => <button key={c} type="button" title={c} aria-label={`Color ${c}`} onClick={() => { setHsv(rgbToHsv(...(hexToRgb(c) as [number, number, number]))); emit(c); }} className="h-6 w-6 rounded-full border border-black/10" style={{ background: c }} />)}
           </div>
         </div>
       )}
@@ -140,20 +140,20 @@ export function Swatches({ value, onChange, extra = [], allowNone }: { value: st
             <span className="absolute left-1/2 top-1/2 h-[2px] w-6 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[#E5484D]" />
           </button>
         )}
-        {custom && <span title={value} aria-label={`Current colour ${value}`} className={cx('h-7 w-7 rounded-full border border-black/10', ring)} style={{ background: value }} />}
+        {custom && <span title={value} aria-label={`Current color ${value}`} className={cx('h-7 w-7 rounded-full border border-black/10', ring)} style={{ background: value }} />}
         {list.map(c => (
           <button key={c} type="button" title={c} aria-label={`Color ${c}`} onClick={() => onChange(c)}
             className={cx('grid h-7 w-7 place-items-center rounded-full border border-black/10', value.toLowerCase() === c.toLowerCase() && ring)} style={{ background: c }}>
             {value.toLowerCase() === c.toLowerCase() && <Check size={13} strokeWidth={3} className={c === '#FFFFFF' || c === '#F5F0E6' ? 'text-[#0B0D12]' : 'text-white'} />}
           </button>
         ))}
-        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} title="Any colour" aria-label="Choose any colour"
+        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} title="Any color" aria-label="Choose any color"
           className={cx('relative h-7 w-7 rounded-full border border-black/10', open && ring)} style={{ background: 'conic-gradient(#ef4444,#f59e0b,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444)' }}>
           <Plus size={13} strokeWidth={3} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/90 text-[#0B0D12]" />
         </button>
       </div>
       {open ? <ColorPicker value={value} onChange={onChange} /> : (
-        <button type="button" onClick={() => setOpen(true)} className="mt-2 text-[12.5px] font-semibold text-[#2B43F0] hover:underline">Choose any colour (hex, RGB, CMYK)</button>
+        <button type="button" onClick={() => setOpen(true)} className="mt-2 text-[12.5px] font-semibold text-[#2B43F0] hover:underline">Choose any color (hex, RGB, CMYK)</button>
       )}
     </div>
   );

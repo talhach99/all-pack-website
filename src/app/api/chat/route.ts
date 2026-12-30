@@ -25,7 +25,7 @@ function waitUntil(p: Promise<unknown>) { try { getCloudflareContext().ctx.waitU
 
 /** Polite reply used when the AI is off for the day (free allowance protected), unavailable, or over the visitor limit. */
 function fallback(text: string, extra: Action[] = []) {
-  return json({ reply: text, actions: [{ type: 'quote' }, { type: 'whatsapp' }, ...extra], suggestions: [], offline: true });
+  return json({ reply: text, actions: [{ type: 'quote' }, { type: 'email' }, ...extra], suggestions: [], offline: true });
 }
 
 /** Reads a Workers AI streamed reply (server-sent events) and calls onText for each piece of text. */
@@ -97,7 +97,7 @@ export async function POST(req: Request) {
 
   // Per-visitor limits keep one person (or a bot) from using up the free daily allowance.
   if ((limits?.hour ?? 0) >= 25 || (limits?.day ?? 0) >= 70) {
-    return fallback('You have sent a lot of messages in a short time. To keep helping you, please leave your details below or message our team on WhatsApp.');
+    return fallback('You have sent a lot of messages in a short time. To keep helping you, please leave your details below or email our team.');
   }
   if (db) waitUntil(db.prepare("INSERT INTO attempts (kind, who, at) VALUES ('chat', ?, ?)").bind(who, now).run().catch(() => null));
 
@@ -105,7 +105,7 @@ export async function POST(req: Request) {
   if (cacheRow && now - cacheRow.at < 7 * 86400_000) {
     const v = JSON.parse(cacheRow.value) as { reply: string; actions: Action[]; suggestions: string[] };
     waitUntil(Promise.all([log('user', last.content), log('assistant', v.reply), count(0)]));
-    return json({ ...v, cached: true });
+    return json({ ...v, actions: v.actions.filter(a => ['quote', 'studio', 'email', 'page'].includes(a.type)), cached: true });
   }
 
   // 3. AI answer, streamed so the first words appear in about a second.
@@ -150,7 +150,7 @@ export async function POST(req: Request) {
       }
       const parsed = parseReply(raw, allowed);
       let reply = parsed.text, actions = parsed.actions;
-      if (!reply) { reply = 'Sorry, I could not answer that just now. Our team can help you directly: leave your details below or message us on WhatsApp.'; actions = [{ type: 'quote' }, { type: 'whatsapp' }]; }
+      if (!reply) { reply = 'Sorry, I could not answer that just now. Our team can help you directly: leave your details below or email us.'; actions = [{ type: 'quote' }, { type: 'email' }]; }
       if (wantsQuote(last.content) && !actions.some(a => a.type === 'quote')) actions.unshift({ type: 'quote' });
       // The model sometimes forgets the buttons: offer a quote plus the page the answer came from.
       if (parsed.text && !actions.length) {
@@ -158,7 +158,7 @@ export async function POST(req: Request) {
         const top = found.find(c => /^(cat|ind):/.test(c.id) || c.id === 'finishes' || c.id === 'materials');
         if (top) actions.push({ type: 'page', href: top.url, label: top.title.replace(/ packaging$/, '').slice(0, 28) });
       }
-      if (wantsPerson(last.content) && !actions.some(a => a.type === 'whatsapp')) actions.push({ type: 'whatsapp' });
+      if (wantsPerson(last.content) && !actions.some(a => a.type === 'email')) actions.push({ type: 'email' });
       const suggestions = fillSuggestions(parsed.suggestions, found, instant, asked);
       const final = { reply, actions: actions.slice(0, 4), suggestions };
       send({ t: 'done', ...final });

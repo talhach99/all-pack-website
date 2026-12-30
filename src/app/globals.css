@@ -28,7 +28,7 @@
   .lead { @apply text-[17px] leading-[1.65] text-secondary sm:text-[18px]; }
   .meta { @apply font-mono text-[12px] tracking-[.04em] text-muted; }
 
-  .btn { @apply inline-flex h-12 select-none items-center justify-center gap-2.5 whitespace-nowrap rounded-full px-6 text-[15px] font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[.98]; }
+  .btn { @apply inline-flex h-12 select-none items-center justify-center gap-2.5 whitespace-nowrap rounded-md px-6 text-[15px] font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[.98]; }
   .btn-primary { @apply btn bg-navy text-white hover:bg-brand; }
   .btn-outline { @apply btn border border-[#C9CFDC] bg-white text-ink hover:border-navy; }
   .btn-white { @apply btn bg-white text-navy hover:bg-brand-tint; }
@@ -38,7 +38,7 @@
   .btn-dark { @apply btn-primary; }
   .btn-light { @apply btn-outline; }
 
-  .card { @apply rounded-2xl border border-line bg-white; }
+  .card { @apply rounded-lg border border-line bg-white; }
   .chip { @apply inline-flex items-center rounded-lg border border-line bg-white px-2.5 py-1 text-[13.5px] text-secondary; }
   .input { @apply h-12 w-full rounded-xl border border-line bg-white px-4 text-[15px] text-ink outline-none transition-colors placeholder:text-muted hover:border-ink/25 focus:border-brand focus:ring-4 focus:ring-brand/10; }
   textarea.input { @apply h-auto py-3; }
@@ -124,13 +124,9 @@
 @media (min-width: 1024px) { .scrolled .site-header { box-shadow: none; } }
 .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* WhatsApp button: arrives once after the page loads */
-@keyframes waIn { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
-.wa-float { animation: waIn .5s cubic-bezier(.22,1,.36,1) .8s both; }
-
-/* Mobile menu: full-screen sheet; the page behind it is locked and the WhatsApp button steps aside */
+@keyframes waIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+/* Mobile menu: full-screen sheet; the page behind it is locked */
 html.menu-open, html.menu-open body { overflow: hidden; }
-html.menu-open .wa-float { display: none; }
 @keyframes menuIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 .menu-sheet { animation: menuIn .22s cubic-bezier(.22,1,.36,1) both; height: 100dvh; }
 
@@ -194,11 +190,11 @@ html.menu-open .wa-float { display: none; }
 
 /* ---------- Redesign (Nov 2026): Plus Jakarta Sans, logo navy/blue/cyan, Printful-inspired motion ---------- */
 .ap { font-family: var(--font-jakarta), "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif; color: #0B0D12; }
-.ap h1, .ap h2, .ap h3, .ap h4 { font-family: inherit; color: inherit; font-weight: 700; letter-spacing: -.022em; }
+.ap h1, .ap h2, .ap h3, .ap h4 { font-family: inherit; color: inherit; font-weight: 600; letter-spacing: -.024em; }
 .ap h1 { letter-spacing: -.03em; }
-.ap-wrap { margin-inline: auto; width: 100%; max-width: 1200px; padding-inline: 20px; }
-@media (min-width: 640px) { .ap-wrap { padding-inline: 24px; } }
-.ap-kicker { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #2B43F0; }
+.ap-wrap { margin-inline: auto; width: 100%; max-width: 1360px; padding-inline: 20px; }
+@media (min-width: 1024px) { .ap-wrap { padding-inline: 40px; } }
+.ap-kicker { font-size: 15px; font-weight: 600; color: #0A208C; }
 @keyframes ap-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .ap-rise { animation: ap-rise .9s cubic-bezier(.16,.84,.3,1) both; }
 .ap-d1 { animation-delay: .08s; } .ap-d2 { animation-delay: .16s; } .ap-d3 { animation-delay: .24s; }
@@ -220,17 +216,16 @@ html.menu-open .wa-float { display: none; }
 .ap-card .ap-chip { transition: transform .35s cubic-bezier(.16,.84,.3,1), background .35s, color .35s; }
 .ap-card:hover .ap-chip { transform: translateY(-4px); background: #0B0D12; color: #fff; }
 .ap-lift { transition: transform .4s cubic-bezier(.16,.84,.3,1), box-shadow .4s; }
-.ap-lift:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -24px rgba(11,13,18,.22); }
-.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 14px; transition: transform .2s, box-shadow .2s, background .2s; white-space: nowrap; }
-.ap-btn:hover { transform: translateY(-1px); }
+.ap-lift:hover { box-shadow: 0 0 0 1px #0A1433; }
+.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: 6px; font-weight: 600; font-size: 15px; transition: transform .2s, box-shadow .2s, background .2s; white-space: nowrap; }
+.ap-btn-lg { min-height: 52px; padding: 0 28px; font-size: 16px; }
 .ap-btn .ap-go { display: inline-block; transition: transform .25s; } .ap-btn:hover .ap-go { transform: translateX(4px); }
-.ap-blue { background: #0B0D12; color: #fff; } .ap-blue:hover { background: #23262F; }
-.ap-dark { background: #0B0D12; color: #fff; } .ap-dark:hover { background: #23262F; }
-.ap-white { background: #fff; color: #0B0D12; } .ap-ghost { border: 1px solid #D9D2C3; background: #fff; color: #0B0D12; } .ap-ghost:hover { border-color: #0B0D12; }
+.ap-blue, .ap-dark { background: #0A1433; color: #fff; } .ap-blue:hover, .ap-dark:hover { background: #16224D; }
+.ap-white { background: #fff; color: #0A1433; } .ap-white:hover { background: #E9EDF7; } .ap-ghost { border: 1px solid #C9C6BE; background: #fff; color: #0B0D12; } .ap-ghost:hover { border-color: #0B0D12; }
 .ap-btn:focus-visible { outline: 2px solid #2B43F0; outline-offset: 3px; }
 /* Warm editorial theme (Dec 2026, sample 3): stone sections alternate with white */
-.ap-stone { background: #F7F7F5; }
-.ap-ghost-light { border: 1px solid rgba(255,255,255,.35); color: #fff; }
+.ap-stone { background: #F2F0EC; }
+.ap-ghost-light { border: 1px solid rgba(255,255,255,.4); color: #fff; } .ap-ghost-light:hover { border-color: #fff; }
 .ap-ul { background-image: linear-gradient(currentColor, currentColor); background-size: 0 1px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size .35s; }
 .ap-ul:hover { background-size: 100% 1px; }
 @keyframes ap-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
@@ -286,11 +281,6 @@ html.menu-open .chat-pill { display: none; }
 .ap-swipe { scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .ap-swipe::-webkit-scrollbar { display: none; }
 
-/* Closing CTA (sample D): photo on the right fading into the navy; on phones it sits on top and fades downwards. */
-.ap-cta-img { position: absolute; inset: 0 0 auto 0; height: 320px; width: 100%; object-fit: cover; object-position: 62% 50%; -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 45%, transparent 100%); }
-@media (min-width: 640px) { .ap-cta-img { height: 420px; } }
-@media (min-width: 1024px) { .ap-cta-img { inset: 0 0 0 auto; height: 100%; width: 64%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 35%); mask-image: linear-gradient(90deg, transparent 0, #000 35%); } }
-
 /* Round chat launcher (owner's box-and-paper-plane design, Dec 2026). Drawn in SVG by ChatLauncher.tsx. */
 .cl { padding: 0; border: 0; background: none; cursor: grab; transition: transform .25s cubic-bezier(.22,1,.36,1), filter .25s; filter: drop-shadow(0 12px 22px rgba(10,20,51,.35)); -webkit-tap-highlight-color: transparent; }
 .cl:hover { transform: translateY(-3px) scale(1.05); }
@@ -336,45 +326,37 @@ html.menu-open .chat-pill { display: none; }
 @keyframes clIn { from { opacity: 0; transform: translateY(18px) scale(.6) rotate(-20deg); } }
 @media (max-width: 639px) { .cl-open { display: none; } }
 
-/* Homepage hero with a colour theme per slide (Dec 2026). Colours come from the slide as CSS variables. */
-.ap-hero { background: var(--h-bg); transition: background-color .6s ease; }
-.ap-hero-main { background: var(--h-btn); color: var(--h-btn-ink); }
-.ap-hero-main:hover { filter: brightness(1.08); }
-.ap-hero-ghost { border: 1px solid color-mix(in srgb, var(--h-ink) 24%, transparent); color: var(--h-ink); }
-.ap-hero-ghost:hover { border-color: var(--h-ink); }
-.ap-hero-media { position: relative; height: 300px; }
-.ap-hero-media img { width: 100%; height: 100%; display: block; }
-.ap-hero-fade img { object-fit: cover; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
-.ap-hero-cut { padding: 20px 20px 0; }
-.ap-hero-cut img { object-fit: contain; filter: drop-shadow(0 26px 30px rgba(10,20,51,.22)); }
-@media (min-width: 640px) { .ap-hero-media { height: 420px; } }
+/* Homepage "Best of all" (30 Dec 2026): full-width dark photo, shaded at the bottom so the white heading reads. */
+.hm-hero { object-position: var(--pos-phone); }
+.hm-shade { background: linear-gradient(180deg, rgba(8,10,20,0) 34%, rgba(8,10,20,.62) 62%, rgba(8,10,20,.95) 88%); }
 @media (min-width: 1024px) {
-  .ap-hero-media { position: absolute; top: 0; right: 0; bottom: 0; height: auto; }
-  .ap-hero-fade { width: var(--h-w, 60%); }
-  /* Eased fade (17 Dec 2026): many stops along an S-curve so the photo melts into the slide colour with no visible edge. */
-  .ap-hero-fade img { --hf: var(--h-fade, 34%);
-    --hm: linear-gradient(90deg, transparent 0, rgba(0,0,0,.03) calc(var(--hf) * .18), rgba(0,0,0,.12) calc(var(--hf) * .34), rgba(0,0,0,.3) calc(var(--hf) * .5), rgba(0,0,0,.55) calc(var(--hf) * .65), rgba(0,0,0,.78) calc(var(--hf) * .79), rgba(0,0,0,.93) calc(var(--hf) * .91), #000 var(--hf));
-    -webkit-mask-image: var(--hm); mask-image: var(--hm); }
-  .ap-hero-cut { width: 52%; padding: 6% 4% 3% 0; }
-  /* Text starts on the same left line as the inner-page banners and the page content (owner, 21 Dec 2026: every slide),
-     i.e. max(20px, (100vw - 1200px) / 2), and stays clear of the photo. `.ap-hero` prefix so these beat the Tailwind utilities. */
-  .ap-hero .ap-hero-text { --hl: max(20px, calc((100% - 1200px) / 2)); max-width: none; margin: 0; padding-left: var(--hl); padding-right: 0; width: min(calc(var(--hl) + 560px), 46%); box-sizing: border-box; }
-  .ap-hero .ap-hero-text > div { align-items: flex-start; }
-  .ap-hero .ap-hero-copy { width: 100%; max-width: 540px; }
-  .ap-hero .ap-hero-h1 { font-size: clamp(46px, 4.2vw, 70px); }
+  .hm-hero { object-position: var(--pos); }
+  .hm-shade { background: linear-gradient(180deg, rgba(8,10,20,0) 38%, rgba(8,10,20,.88) 100%); }
+  .hm-gutter { padding-left: max(40px, calc((100vw - 1280px) / 2)) !important; }
 }
+/* Text links: underlined, same weight everywhere, 44 px tall so thumbs hit them */
+.ap-tlink { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; transition: text-decoration-thickness .15s, color .15s; }
+.ap-tlink:hover { text-decoration-thickness: 2px; }
+.ap-tile-img { transition: transform .5s cubic-bezier(.16,.84,.3,1); }
+.ap-tile:hover .ap-tile-img { transform: scale(1.03); }
+.ap-rowlink svg { transition: transform .2s; } .ap-rowlink:hover { color: #0A208C; } .ap-rowlink:hover svg { transform: translateX(6px); }
+.ap-tile:focus-visible, .ap-tlink:focus-visible, .ap-rowlink:focus-visible { outline: 2px solid #2B43F0; outline-offset: 4px; }
+/* Forms on public pages (contact, enterprise) */
+.ap-label { display: block; font-size: 15px; font-weight: 600; }
+.ap-input { display: block; width: 100%; min-height: 52px; margin-top: 8px; padding: 0 16px; border: 1px solid #C9C6BE; border-radius: 6px; background: #fff; color: #0B0D12; font-size: 16px; font-weight: 400; transition: border-color .15s; }
+textarea.ap-input { padding: 14px 16px; line-height: 1.5; resize: vertical; }
+select.ap-input { appearance: none; padding-right: 44px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230B0D12' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.ap-input:hover { border-color: #8C8A84; } .ap-input:focus { outline: 2px solid #2B43F0; outline-offset: 1px; border-color: #2B43F0; }
+.ap-input[aria-invalid="true"] { border-color: #C0262D; }
+.ap-err { display: block; margin-top: 6px; font-size: 14px; font-weight: 400; color: #B3202A; }
 
 /* Header 3B (Dec 2026): navy line under the current page (on the header's bottom edge), picture menus. */
-.ap-nav-dot::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -18px; height: 2px; border-radius: 2px 2px 0 0; background: #0A1433; }
+.ap-nav-dot::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #0A1433; }
 .ap-mega { animation: apMega .18s cubic-bezier(.22,1,.36,1) both; }
 @keyframes apMega { from { opacity: 0; transform: translate(var(--tx, -50%), 6px); } to { opacity: 1; transform: translate(var(--tx, -50%), 0); } }
 .ap-mega-shade { background: rgba(10,20,51,.45); }
-@media (prefers-reduced-motion: reduce) { .ap-mega { animation: none; } }
-
-/* Homepage B2 (Dec 2026): darken the bottom of the "What we make" photo cards so the white text reads. */
-.ap-card-shade { background: linear-gradient(180deg, rgba(10,20,51,0) 42%, rgba(10,20,51,.72) 100%); }
-
-
+.ap-sheet { animation: chatFade .16s ease both; }
+@media (prefers-reduced-motion: reduce) { .ap-mega, .ap-sheet { animation: none; } .ap-tile-img, .ap-rowlink svg { transition: none; } }
 
 /* Products page: sections with more than four products scroll sideways, four cards in view on large screens. */
 @media (min-width: 640px) { .ap-row > .ap-rowcard { width: calc((100% - 2 * 1rem) / 3); } }
@@ -384,9 +366,8 @@ html.menu-open .chat-pill { display: none; }
 .ap-client { height: calc(var(--h) * .78); }
 @media (min-width: 640px) { .ap-client { height: var(--h); } }
 
-/* Speed (owner, Dec 2026): quick, short reveal; first hero slide shows instantly with no entrance animation */
+/* Speed (owner, Dec 2026): quick, short reveal; */
 @keyframes ap-rv { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
-.ap-still .ap-rise { animation: none; }
 
 /* Design studio: brief highlight when the toolbar jumps to a setting (Dec 2026 redesign A) */
 .ap-flash { box-shadow: 0 0 0 6px #EEF1FF; background: #EEF1FF; transition: box-shadow .4s, background .4s; }

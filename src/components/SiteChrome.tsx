@@ -1,14 +1,13 @@
 import Link from 'next/link';
 import { Header, type NavCard, type SearchEntry } from './ap/Header';
 import { Footer } from './ap/Footer';
-import { FloatingContact } from './FloatingContact';
 import { ChatWidget } from './ChatWidget';
 import { Analytics } from './Analytics';
 import { ScrollReveal } from './ScrollReveal';
 import { getSite } from '@/lib/site';
 import { buildInstant } from '@/lib/chatbot';
 
-/** Header, announcement bar, footer and the "Ask ALL PACK" chat assistant (or the WhatsApp button if the chat is switched off) around every public page. */
+/** Header, announcement bar, footer and the "Ask ALL PACK" chat assistant around every public page. */
 export async function SiteChrome({ children }: { children: React.ReactNode }) {
   const site = await getSite();
   const { company, links, copy } = site;
@@ -33,7 +32,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
   const shortList = (names: string[]) => names.filter(Boolean).slice(0, 3).join(', ');
   const navProducts: NavCard[] = site.catalog.filter(c => c.items.some(i => i.src)).slice(0, 6)
     .map(c => ({ title: c.title, text: shortList(c.items.map(i => i.name)), href: `/products#${c.id}`, img: c.items.find(i => i.src)?.src }));
-  const pages: SearchEntry[] = [['Products', '/products'], ['Enterprise packaging', '/enterprise'], ['How it works', '/how-it-works'], ['Design online', '/studio'], ['Blog and guides', '/blog'], ['About ALL PACK', '/about'], ['Contact and quotes', '/contact'], ['Shipping', '/shipping'], ['Returns and refunds', '/returns'], ['Privacy policy', '/privacy'], ['Terms of service', '/terms'], ['FAQ', '/how-it-works#faq']]
+  const pages: SearchEntry[] = [['Products', '/products'], ['Enterprise packaging', '/enterprise'], ['How it works', '/how-it-works'], ['Design online', '/studio'], ['Blog and guides', '/blog'], ['About ALL PACK', '/about'], ['Contact and quotes', '/contact'], ['Shipping', '/shipping'], ['Returns and refunds', '/returns'], ['Privacy policy', '/privacy'], ['Terms of service', '/terms'], ['Certificates', '/about#certificates'], ['FAQ', '/how-it-works#faq']]
     .map(([title, href]) => ({ title, href, kind: 'Page' }));
   const search: SearchEntry[] = [
     ...site.catalog.flatMap(c => [{ title: c.title, href: `/products#${c.id}`, kind: 'Products', extra: c.desc }, ...c.items.filter(i => i.src).map(i => ({ title: i.name, href: `/products#${c.id}`, kind: 'Product', extra: c.title }))]),
@@ -54,9 +53,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
       <Header logo={copy['site.logoDark']} products={navProducts} feature={feature} search={search} />
       <div id="main">{children}</div>
       <Footer />
-      {copy['chat.enabled']?.trim().toLowerCase() === 'no'
-        ? <FloatingContact href={links.whatsappLink()} />
-        : <ChatWidget copy={Object.fromEntries(Object.entries(copy).filter(([k]) => k.startsWith('chat.') && k !== 'chat.rules'))} wa={links.whatsappLink('Hello ALL PACK, I have a question about packaging.')} instant={buildInstant(site)} />}
+      {copy['chat.enabled']?.trim().toLowerCase() !== 'no' && <ChatWidget copy={Object.fromEntries(Object.entries(copy).filter(([k]) => k.startsWith('chat.') && k !== 'chat.rules'))} mail={links.emailLink('Question about packaging')} instant={buildInstant(site)} />}
       <ScrollReveal />
       <Analytics />
     </>

@@ -104,7 +104,7 @@ export function ProductOptions({ api, product, opts, setOpts, checks, onFix }: {
       </div>
       {custom && <div className="-mt-2"><CustomSize box={box} opts={opts} setOpts={setOpts} /></div>}
       <div>
-        <Label>{product.style === 'apparel' ? 'Colour' : 'Material'}</Label>
+        <Label>{product.style === 'apparel' ? 'Color' : 'Material'}</Label>
         <MaterialPicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <Chip key={z} on={on} onClick={onClick}>{z}</Chip>} />
       </div>
       <div>
@@ -210,7 +210,7 @@ export function Properties({ api, product, opts, setOpts, checks, onFix, textRef
             <Slider label="Brightness" value={adj.brightness} min={-100} max={100} onChange={v => setAdj({ brightness: v })} onDone={api.commit} />
             <Slider label="Contrast" value={adj.contrast} min={-100} max={100} onChange={v => setAdj({ contrast: v })} onDone={api.commit} />
             <Slider label="Saturation" value={adj.saturation} min={-100} max={100} onChange={v => setAdj({ saturation: v })} onDone={api.commit} />
-            <div className="flex gap-1.5"><Chip on={adj.gray} onClick={() => setAdj({ gray: !adj.gray }, 'now')}>Black and white</Chip><Chip on={!!adj.tint} onClick={() => setAdj({ tint: adj.tint ? '' : '#0B0D12' }, 'now')} title="Turns the picture into one colour, for foil or one-colour printing">One colour</Chip></div>
+            <div className="flex gap-1.5"><Chip on={adj.gray} onClick={() => setAdj({ gray: !adj.gray }, 'now')}>Black and white</Chip><Chip on={!!adj.tint} onClick={() => setAdj({ tint: adj.tint ? '' : '#0B0D12' }, 'now')} title="Turns the picture into one color, for foil or one-color printing">One color</Chip></div>
             {adj.tint && <Swatches value={adj.tint} extra={api.brandColors} onChange={c => setAdj({ tint: c }, 'now')} />}
           </div>
         </Section>
@@ -230,7 +230,7 @@ export function Properties({ api, product, opts, setOpts, checks, onFix, textRef
           </div>
         </div>
         {!l.text.curve && <Seg value={l.text.align} onChange={v => setText({ align: v }, 'now')} options={[['left', <AlignLeft key="l" size={15} />, 'Align left'], ['center', <AlignCenter key="c" size={15} />, 'Align centre'], ['right', <AlignRight key="r" size={15} />, 'Align right']]} />}
-        <Section id="sp-colour" title="Text colour"><Swatches value={l.text.color} extra={api.brandColors} onChange={c => setText({ color: c }, 'now')} /></Section>
+        <Section id="sp-colour" title="Text color"><Swatches value={l.text.color} extra={api.brandColors} onChange={c => setText({ color: c }, 'now')} /></Section>
         <div id="sp-curve" className="scroll-mt-4 rounded-xl"><Slider label="Curve" value={l.text.curve} min={-100} max={100} onChange={v => setText({ curve: v })} onDone={api.commit} /></div>
         <Slider label="Letter spacing" value={l.text.spacing} min={-10} max={80} onChange={v => setText({ spacing: v })} onDone={api.commit} />
         {!l.text.curve && l.text.text.includes('\n') && <Slider label="Line spacing" value={Math.round((l.text.lineH ?? 1.2) * 100)} min={80} max={250} unit="%" onChange={v => setText({ lineH: v / 100 })} onDone={api.commit} />}
@@ -244,12 +244,12 @@ export function Properties({ api, product, opts, setOpts, checks, onFix, textRef
 
       {l.kind === 'shape' && <>
         {l.shape.shape !== 'line' && <Section id="sp-colour" title="Fill"><Swatches value={l.shape.fill} extra={api.brandColors} allowNone onChange={c => set({ shape: { ...l.shape, fill: c } } as Partial<Layer>, 'now')} /></Section>}
-        <Section title={l.shape.shape === 'line' ? 'Line colour' : 'Outline'}><Swatches value={l.shape.stroke} extra={api.brandColors} onChange={c => set({ shape: { ...l.shape, stroke: c, strokeW: l.shape.strokeW || 0.04 } } as Partial<Layer>, 'now')} /></Section>
+        <Section title={l.shape.shape === 'line' ? 'Line color' : 'Outline'}><Swatches value={l.shape.stroke} extra={api.brandColors} onChange={c => set({ shape: { ...l.shape, stroke: c, strokeW: l.shape.strokeW || 0.04 } } as Partial<Layer>, 'now')} /></Section>
         <Slider label={l.shape.shape === 'line' ? 'Line thickness' : 'Outline thickness'} value={Math.round(l.shape.strokeW * 72)} min={0} max={36} unit=" pt" onChange={v => set({ shape: { ...l.shape, strokeW: v / 72 } } as Partial<Layer>)} onDone={api.commit} />
       </>}
 
       {l.kind === 'path' && <>
-        <Section id="sp-colour" title="Colour"><Swatches value={l.path.color} extra={api.brandColors} onChange={c => set({ path: { ...l.path, color: c } } as Partial<Layer>, 'now')} /></Section>
+        <Section id="sp-colour" title="Color"><Swatches value={l.path.color} extra={api.brandColors} onChange={c => set({ path: { ...l.path, color: c } } as Partial<Layer>, 'now')} /></Section>
         {l.path.mode === 'stroke' && <Slider label="Line thickness" value={Math.round(l.path.sw * 10) / 10} min={0.5} max={4} step={0.25} onChange={v => set({ path: { ...l.path, sw: v } } as Partial<Layer>)} onDone={api.commit} />}
         {l.path.qr && <>
           <label className="flex items-center gap-2 text-[13px] font-semibold"><input type="checkbox" className="h-4 w-4 accent-[#2B43F0]" checked={!!l.path.bg} onChange={e => set({ path: { ...l.path, bg: e.target.checked ? '#FFFFFF' : undefined } } as Partial<Layer>, 'now')} />White box behind the code (easier to scan)</label>
@@ -316,10 +316,10 @@ export function FileGuide({ side, w, h }: { side: string; w: number; h: number }
       {open && (
         <ul className="mt-2 grid gap-1.5 rounded-xl bg-[#F6F7FB] p-3.5 text-[12.5px] leading-[1.5] text-[#374151]">
           <li><b>{side}:</b> print area {+w.toFixed(2)} × {+h.toFixed(2)} in, plus 0.125 in bleed.</li>
-          <li>Keep words and logos inside the blue safe line; colours and pictures can run to the red trim line.</li>
+          <li>Keep words and logos inside the blue safe line; colors and pictures can run to the red trim line.</li>
           <li>Use pictures of at least 150 DPI at their printed size (300 DPI is best). The studio warns you if a picture is too small.</li>
           <li>PNG, JPG, SVG or WebP. Logos print sharpest as SVG or a large PNG with a transparent background.</li>
-          <li>Colours are converted for print; very bright screen colours may print slightly softer. Our team checks every file and sends a proof.</li>
+          <li>Colors are converted for print; very bright screen colors may print slightly softer. Our team checks every file and sends a proof.</li>
         </ul>
       )}
     </div>

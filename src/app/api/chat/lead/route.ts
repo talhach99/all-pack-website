@@ -16,12 +16,10 @@ export async function POST(req: Request) {
   const name = clip(b.name, 120), contact = clip(b.contact, 200), note = clip(b.note, 1500);
   if (name.length < 2) return Response.json({ error: 'Please enter your name.', field: 'name' }, { status: 400 });
   const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact);
-  const digits = contact.replace(/\D/g, '');
-  const isPhone = !isEmail && /^[+\d\s()-]+$/.test(contact) && digits.length >= 10 && digits.length <= 15;
-  if (!isEmail && !isPhone) return Response.json({ error: 'Please enter an email address or a WhatsApp number.', field: 'contact' }, { status: 400 });
+  if (!isEmail) return Response.json({ error: 'Please enter a valid email address.', field: 'contact' }, { status: 400 });
 
   const db = await getDb();
-  if (!db) return Response.json({ error: 'We could not save your details just now. Please message us on WhatsApp.' }, { status: 503 });
+  if (!db) return Response.json({ error: 'We could not save your details just now. Please email us.' }, { status: 503 });
   const who = await hashIp(clientIp(req));
   if (!(await throttle('chat-lead', who, 4, 3600))) return Response.json({ error: 'You have already sent your details. Our team will be in touch soon.' }, { status: 429 });
 
@@ -37,7 +35,7 @@ export async function POST(req: Request) {
   ].filter(Boolean).join('\n');
 
   await db.prepare('INSERT INTO enquiries (created_at, name, email, whatsapp, message, source, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(Date.now(), name, isEmail ? contact : '', isPhone ? contact : '', message, 'chatbot', who).run();
+    .bind(Date.now(), name, contact, '', message, 'chatbot', who).run();
   if (session) await db.prepare('INSERT INTO chat_messages (session, role, text, at, page, ip_hash) VALUES (?, ?, ?, ?, ?, ?)').bind(session, 'lead', `${name} · ${contact}${note ? ` · ${note}` : ''}`, Date.now(), '', who).run();
   await db.prepare('INSERT INTO chat_usage (day, leads) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET leads = leads + 1').bind(utcDay()).run().catch(() => null);
   return Response.json({ ok: true });

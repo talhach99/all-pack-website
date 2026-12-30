@@ -13,7 +13,7 @@ export const US_ARTICLES: Article[] = [
     title: 'Why US Brands Are Sourcing Custom Packaging From Overseas Manufacturers',
     category: 'Sourcing guide',
     market: 'us',
-    excerpt: 'Cost, quality, lead times and import rules: an honest guide for US brands weighing an overseas custom packaging manufacturer, and what a local US contact changes.',
+    excerpt: 'Cost, quality, lead times and import rules: an honest guide for US brands weighing an overseas custom packaging manufacturer, and what to check before you order.',
     summary: 'US brands source custom packaging overseas to get lower unit costs on printed boxes, a wider choice of finishes and responsive minimum order quantities. The trade-offs are longer lead times, freight and import duties. The arrangement works best with a certified manufacturer that proofs every job, quotes in US dollars and gives you a contact in your own time zone.',
     takeaways: [
       'Overseas manufacturing usually lowers the unit cost of printed packaging, but compare landed cost (unit price, freight, duties and brokerage), not the ex-factory price alone.',
@@ -89,7 +89,7 @@ export const US_ARTICLES: Article[] = [
         heading: 'How long does it take to get custom packaging from overseas?',
         body: [
           'Lead time from overseas has three parts: pre-production, production and shipping. Pre-production covers the quotation, artwork, proof and any sample. Production starts the day you approve the proof. Shipping depends on the mode you choose.',
-          'For US orders, ALL PACK works to a published guide of 12 to 15 business days for production after proof approval and 5 to 8 business days for shipping to the US. The exact schedule for each order is confirmed in writing on the quotation, so you can plan a launch date around it rather than hoping for the best.',
+          'For US orders, ALL PACK works to a published guide of 10 to 15 business days for production after proof approval and 5 to 8 business days for shipping to the US. The exact schedule for each order is confirmed in writing on the quotation, so you can plan a launch date around it rather than hoping for the best.',
           {
             steps: [
               { title: 'Brief and quotation', text: 'Send product size, quantity and finishes; receive an itemized USD quote.' },
@@ -134,7 +134,7 @@ export const US_ARTICLES: Article[] = [
           'Ordering is designed to feel like working with a local supplier. A dedicated contact guides each step, and nothing goes to print until you have approved it.',
           {
             ol: [
-              'Send your product dimensions, weight, target quantity and any finishes you have in mind, together with your logo or existing packaging. You can use WhatsApp, email or the enquiry form.',
+              'Send your product dimensions, weight, target quantity and any finishes you have in mind, together with your logo or existing packaging. Use the enquiry form or email.',
               'Receive an itemized quotation in US dollars with tiered volume pricing and the production and delivery schedule in writing.',
               'If you have no print-ready artwork, our team places your logo and brand colors on the dieline for you.',
               'Review the free digital proof and, if you wish, request a physical sample.',
@@ -142,7 +142,7 @@ export const US_ARTICLES: Article[] = [
               'Your order is printed, finished, packed and shipped to your US address.',
             ],
           },
-          'The minimum order for US customers starts from 500 units, which makes it practical to launch a new product or test a seasonal design without committing to tens of thousands of boxes. The full process is described on our [how it works page](/how-it-works).',
+          'Minimum orders start from 100 units for mailer and rigid boxes and 500 for most cartons, which makes it practical to launch a new product or test a seasonal design without committing to tens of thousands of boxes. The full process is described on our [how it works page](/how-it-works).',
         ],
       },
       {
@@ -184,7 +184,7 @@ export const US_ARTICLES: Article[] = [
             ],
           },
           'A capable manufacturer answers all eight quickly and specifically. Hesitation on the proof, the board or the schedule is usually a sign of how the rest of the order will go.',
-          'It also helps to start with a smaller first order. Many brands place an initial run of one or two designs, check the quality and the delivery against the written schedule, and then move more of their packaging once the supplier has proved itself. Minimum orders from 500 units make that kind of trial practical.',
+          'It also helps to start with a smaller first order. Many brands place an initial run of one or two designs, check the quality and the delivery against the written schedule, and then move more of their packaging once the supplier has proved itself. Minimum orders from 100 to 500 units, depending on the product, make that kind of trial practical.',
         ],
       },
       {
@@ -198,8 +198,8 @@ export const US_ARTICLES: Article[] = [
     ],
     faqs: [
       { q: 'Is it cheaper to make custom packaging overseas?', a: 'For printed and finished packaging it usually is, even after freight and duties, because labor and overhead costs are lower. Compare landed cost, which includes the unit price, tooling, freight, duties and brokerage, rather than the ex-factory price alone.' },
-      { q: 'How long does custom packaging from overseas take to reach the US?', a: 'At ALL PACK, production takes 12 to 15 business days after proof approval and shipping to the US takes 5 to 8 business days. The exact schedule for your order is confirmed in writing on the quotation.' },
-      { q: 'What is the minimum order for custom packaging?', a: 'For US customers, ALL PACK accepts orders from 500 units. Larger quantities reduce the unit price because setup costs are shared across more pieces.' },
+      { q: 'How long does custom packaging from overseas take to reach the US?', a: 'At ALL PACK, production takes 10 to 15 business days after proof approval and shipping to the US takes 5 to 8 business days. The exact schedule for your order is confirmed in writing on the quotation.' },
+      { q: 'What is the minimum order for custom packaging?', a: 'It depends on the product: ALL PACK accepts orders from 100 units for mailer and rigid boxes, 250 for shipping boxes and 500 for most cartons, bags, pouches and labels. Larger quantities reduce the unit price because setup costs are shared across more pieces.' },
       { q: 'Do I have to pay import duties on packaging from Pakistan?', a: 'Duties may apply depending on the product classification and current tariff rules, and duty-free de minimis entry is no longer available for commercial shipments. Confirm the current rate for your order with a licensed customs broker before production.' },
       { q: 'How can I check quality before the full order is produced?', a: 'Approve a digital proof that shows your artwork on the dieline, and request a physical sample for new structures or color-critical brands. Production starts only after you sign off.' },
       { q: 'Can I get a quotation in US dollars?', a: 'Yes. US quotations are prepared in US dollars, with tiered volume pricing and the delivery schedule in writing.' },
@@ -430,11 +430,11 @@ export const US_ARTICLES: Article[] = [
               { title: 'Send your brief', text: 'Product size, packed weight, quantity, style and finishes.' },
               { title: 'Receive a USD quote', text: 'Itemized, with tiered pricing and the schedule in writing.' },
               { title: 'Approve the proof', text: 'A free digital proof, plus an optional physical sample.' },
-              { title: 'Production', text: '12 to 15 business days after proof approval.' },
+              { title: 'Production', text: '10 to 15 business days after proof approval.' },
               { title: 'Delivery', text: '5 to 8 business days to your US address.' },
             ],
           },
-          'Orders for US customers start from 500 units, and payment can be made by Visa, Mastercard, American Express, PayPal or Stripe. Reorders are matched to your approved proof, so every batch of mailers looks like the last.',
+          'Mailer box orders start from 100 units, and payment can be made by Visa, Mastercard, American Express, PayPal or Stripe. Reorders are matched to your approved proof, so every batch of mailers looks like the last.',
         ],
       },
     ],
@@ -442,9 +442,9 @@ export const US_ARTICLES: Article[] = [
       { q: 'How much do custom mailer boxes cost?', a: 'The price depends on size, board, print coverage, number of colors, finishes, inserts and quantity. The unit price falls as quantity rises because setup costs are shared. Send your specification for an itemized quotation in US dollars.' },
       { q: 'What size mailer box do I need?', a: 'Measure the product, or the product with its insert, and add about 1/8 inch to each dimension. Keep the box as close to the product as protection allows to avoid dimensional weight charges.' },
       { q: 'Are mailer boxes strong enough to ship without an outer carton?', a: 'Yes. Corrugated mailers are designed to travel through carrier networks on their own. E-flute suits most products; heavier or fragile items need B-flute or double-wall board.' },
-      { q: 'What is the minimum order for custom mailer boxes?', a: 'ALL PACK accepts US orders from 500 units. Larger quantities lower the unit price.' },
+      { q: 'What is the minimum order for custom mailer boxes?', a: 'ALL PACK accepts mailer box orders from 100 units. Larger quantities lower the unit price.' },
       { q: 'Can mailer boxes be printed on the inside?', a: 'Yes. You can print outside only, inside only, or both. Inside printing is a popular way to create a branded reveal while keeping the exterior simple.' },
-      { q: 'How long does it take to receive custom mailer boxes in the US?', a: 'Production takes 12 to 15 business days after proof approval and shipping to the US takes 5 to 8 business days. The schedule for your order is confirmed in writing.' },
+      { q: 'How long does it take to receive custom mailer boxes in the US?', a: 'Production takes 10 to 15 business days after proof approval and shipping to the US takes 5 to 8 business days. The schedule for your order is confirmed in writing.' },
       { q: 'Kraft or white mailer boxes: which is better?', a: 'White board gives brighter, more accurate color for full-coverage designs. Kraft gives a natural, understated look that suits minimalist and eco-focused brands. Many brands use a kraft exterior with a printed white interior.' },
       { q: 'Do you help with mailer box design?', a: 'Yes. Send your logo and brand colors and our team places them on the dieline and prepares a free digital proof for approval.' },
       { q: 'Can I get a sample before ordering in bulk?', a: 'Yes. Every order includes a free digital proof, and a physical sample can be produced before the full run for new structures or color-critical designs.' },

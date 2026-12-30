@@ -113,7 +113,7 @@ export function applyAiOps(ops: Op[], ctx: { product: StudioProduct; sides: Stud
   return { design: d, brand, changed };
 }
 
-const CHIPS = ['Centre my logo', 'Add our website at the bottom', 'Use my brand colours', 'Make the logo gold foil', 'Suggest a starter design'];
+const CHIPS = ['Center my logo', 'Add our website at the bottom', 'Use my brand colors', 'Make the logo gold foil', 'Suggest a starter design'];
 
 /** The typing box. `ask` sends the request and applies the result; it returns the assistant's reply. */
 export function AiBox({ ask, compact }: { ask: (message: string) => Promise<string>; compact?: boolean }) {

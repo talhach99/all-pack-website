@@ -35,10 +35,10 @@ type Font = { name: string; url: string };
 type Draft = { productId: string; designs: Record<string, Design>; opts: Record<string, Options>; uploads: Uploaded[]; session: string; brand?: Brand; fonts?: Font[] };
 const KEY = 'ap-studio-draft-v1';
 const hex = () => Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b => b.toString(16).padStart(2, '0')).join('');
-/** Nothing is pre-selected (owner, Dec 2026): the customer picks printing, size and colour/material themselves. */
+/** Nothing is pre-selected (owner, Dec 2026): the customer picks printing, size and color/material themselves. */
 const defOpts = (p: StudioProduct): Options => ({ size: p.sizes.length === 1 ? p.sizes[0] : '', material: p.materials.length === 1 ? p.materials[0] : '', method: p.methods.length === 1 ? p.methods[0] : '', qty: '' });
 
-export type StudioLinks = { whatsapp: string; email: string; logo: string };
+export type StudioLinks = { help: string; email: string; logo: string };
 
 /** Moves and resizes a side's design when the product size changes, so nothing ends up off the edge. */
 function rescale(d: Design, from: StudioSide[], to: StudioSide[]): Design {
@@ -163,14 +163,14 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
           <button type="button" onClick={() => { setSent(null); setView('catalog'); }} className="text-[14px] font-bold">Design Studio</button>
           <div className="ml-auto flex items-center gap-2">
             {view !== 'catalog' && !sent && <button type="button" onClick={() => setView('catalog')} className="hidden h-10 items-center rounded-full px-4 text-[13.5px] font-semibold hover:bg-[#F4F1EB] sm:flex">All products</button>}
-            <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center gap-2 rounded-full border border-[#E7E2D8] px-4 text-[13.5px] font-semibold hover:bg-[#F4F1EB]"><HelpCircle size={16} />Help</a>
+            <a href={links.help} className="flex h-10 items-center gap-2 rounded-full border border-[#E7E2D8] px-4 text-[13.5px] font-semibold hover:bg-[#F4F1EB]"><HelpCircle size={16} />Help</a>
           </div>
         </header>
       )}
 
       {sent ? <Done copy={copy} refId={sent} links={links} onNew={() => { setDraft(x => x && product ? { ...x, designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); setSent(null); setView('catalog'); }} />
         : view === 'catalog' || !product || !design || !opts ? <Catalog products={products} copy={copy} draftId={lastDraft} onOpen={open} onContinue={() => setView('editor')} />
-        : view === 'editor' || view === 'product' ? <EditorGuard onReset={() => { setDraft(x => x && product ? { ...x, brand: fixBrand(x.brand), designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); }}><Editor key={product.id} product={product} sides={sides} design={design} setDesign={setDesign} opts={opts} setOpts={setOpts} draft={draft} setDraft={setDraft} copy={copy} checks={checks} toast={setToast} saved={saved} logo={links.logo} whatsapp={links.whatsapp} email={links.email} onLeave={() => setLeave(true)}
+        : view === 'editor' || view === 'product' ? <EditorGuard onReset={() => { setDraft(x => x && product ? { ...x, brand: fixBrand(x.brand), designs: { ...x.designs, [product.id]: emptyDesign(sides) } } : x); }}><Editor key={product.id} product={product} sides={sides} design={design} setDesign={setDesign} opts={opts} setOpts={setOpts} draft={draft} setDraft={setDraft} copy={copy} checks={checks} toast={setToast} saved={saved} logo={links.logo} email={links.email} onLeave={() => setLeave(true)}
             onChangeProduct={() => setView('catalog')} onClose={() => setView('catalog')} onNext={() => setView('send')} /></EditorGuard>
         : <SendStep product={product} sides={sides} design={design} opts={opts} setOpts={setOpts} uploads={draft.uploads} copy={copy} links={links} onBack={() => setView('editor')} onSent={setSent} />}
 
@@ -193,9 +193,9 @@ export function Studio({ products: all, copy, links, initialProduct, initialDesi
 }
 
 /* ---------------- Step 2: the editor ---------------- */
-function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDraft, copy, checks, toast, saved, logo, whatsapp, email, onLeave, onChangeProduct, onClose, onNext }: {
+function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDraft, copy, checks, toast, saved, logo, email, onLeave, onChangeProduct, onClose, onNext }: {
   product: StudioProduct; sides: StudioSide[]; design: Design; setDesign: (d: Design) => void; opts: Options; setOpts: (o: Options) => void; draft: Draft; setDraft: React.Dispatch<React.SetStateAction<Draft | null>>;
-  copy: Record<string, string>; checks: PCheck[]; toast: (s: string) => void; saved: boolean; logo: string; whatsapp: string; email: string; onLeave: () => void; onChangeProduct: () => void; onClose: () => void; onNext: () => void;
+  copy: Record<string, string>; checks: PCheck[]; toast: (s: string) => void; saved: boolean; logo: string; email: string; onLeave: () => void; onChangeProduct: () => void; onClose: () => void; onNext: () => void;
 }) {
   /** Boxes, bags and pouches open on the 3D view on computers (owner pick "Sample B", 19 Dec 2026); phones start flat. */
   const threeD = ['mailer', 'tuck', 'rsc', 'rigid', 'tray', 'bag'].includes(product.style) || /pouch/i.test(product.id + product.name);
@@ -438,7 +438,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
   };
   const designers = () => {
     const msg = `Hello ALL PACK, I would like your designers to help with my ${product.name} (${[opts.size, opts.material, opts.method].filter(Boolean).join(', ')}).`;
-    window.open(`${whatsapp}${whatsapp.includes('?') ? '&' : '?'}text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(`Design help: ${product.name}`)}&body=${encodeURIComponent(msg)}`;
   };
   useEffect(() => { const on = () => setFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', on); return () => document.removeEventListener('fullscreenchange', on); }, []);
   const toggleFull = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch { /* not supported (iPhone) */ } };
@@ -556,7 +556,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
                   <button type="button" onClick={() => { setSel([]); setEditing(null); }} className="flex h-8 items-center gap-1 rounded-full border border-[#E7E2D8] px-3 text-[12.5px] font-semibold hover:bg-[#F4F1EB]"><Check size={14} />Done</button>
                 </div>
               )}
-              <div className="min-h-0 flex-1 overflow-y-auto p-5">{selected.length ? props : tab === 'help' ? <HelpPanel whatsapp={whatsapp} email={email} onDesigners={designers} /> : <LeftPanel tab={curTab} api={api} product={productPanel} />}</div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-5">{selected.length ? props : tab === 'help' ? <HelpPanel email={email} onDesigners={designers} /> : <LeftPanel tab={curTab} api={api} product={productPanel} />}</div>
               <button type="button" onClick={() => setPanelOpen(false)} title="Hide panel" className="absolute -right-3.5 top-1/2 z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full border border-[#E7E2D8] bg-white text-[#6B6860] shadow-sm hover:text-[#0B0D12]"><PanelLeftClose size={14} /></button>
             </aside>
           )}
@@ -593,12 +593,12 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
               <div className="flex h-11 items-center gap-0.5 overflow-x-auto rounded-xl border border-[#E7E2D8] bg-white/95 px-1.5 shadow-[0_8px_24px_-12px_rgba(11,13,18,.3)] backdrop-blur [scrollbar-width:none]">
                 {one?.kind === 'text' && <>
                   <TB icon={Pencil} label="Edit text" onClick={() => editText(one.id)} />
-                  <TB icon={Palette} label="Colour" onClick={() => goto('sp-colour')} />
+                  <TB icon={Palette} label="Color" onClick={() => goto('sp-colour')} />
                   <TB icon={Type} label="Font" onClick={() => goto('sp-font')} />
                   <TB icon={Spline} label="Curve" onClick={() => goto('sp-curve')} />
                 </>}
                 {one?.kind === 'image' && <><TB icon={Eraser} label="Remove background" onClick={() => setBgFor(one)} /><TB icon={Crop} label="Crop" onClick={() => setCropFor(one)} /></>}
-                {(one?.kind === 'shape' || one?.kind === 'path') && <TB icon={Palette} label="Colour" onClick={() => goto('sp-colour')} />}
+                {(one?.kind === 'shape' || one?.kind === 'path') && <TB icon={Palette} label="Color" onClick={() => goto('sp-colour')} />}
                 <TB icon={AlignCenterVertical} label="Align" active={alignAt !== null} onClick={e => { const r = e.currentTarget.getBoundingClientRect(), pr = e.currentTarget.closest('.relative')!.getBoundingClientRect(); setAlignAt(alignAt === null ? r.left - pr.left : null); }} />
                 {one && <TB icon={RotateCw} label="Rotate" onClick={() => goto('sp-position')} />}
                 {one && product.style !== 'apparel' && <TB icon={Sparkles} label="Finish" onClick={() => goto('sp-finish')} />}
@@ -752,7 +752,7 @@ function Editor({ product, sides, design, setDesign, opts, setOpts, draft, setDr
               <span className="mx-auto h-1.5 w-10 rounded-full bg-[#E7E2D8]" />
               <IconBtn title="Close" onClick={() => setSheet(null)} className="absolute right-3 top-3"><X size={18} /></IconBtn>
             </div>
-            {sheet === 'tools' && !selected.length ? (tab === 'help' ? <HelpPanel whatsapp={whatsapp} email={email} onDesigners={designers} /> : <LeftPanel tab={curTab} api={api} product={productPanel} />) : props}
+            {sheet === 'tools' && !selected.length ? (tab === 'help' ? <HelpPanel email={email} onDesigners={designers} /> : <LeftPanel tab={curTab} api={api} product={productPanel} />) : props}
           </div>
         </div>
       )}
@@ -788,7 +788,7 @@ function Done({ copy, refId, links, onNew }: { copy: Record<string, string>; ref
         <p className="mt-3 text-[15px] leading-[1.6] text-[#4B5563]">{copy['studio.done.text']}</p>
         <p className="mt-4 text-[13px] font-semibold text-[#6B7280]">Your reference: <span className="text-[#0B0D12]">{refId.toUpperCase()}</span></p>
         <div className="mt-7 grid gap-2.5 sm:grid-cols-2">
-          <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="ap-sbtn ap-sbtn-pri h-12 justify-center">Message us on WhatsApp</a>
+          <a href={links.help} className="ap-sbtn ap-sbtn-pri h-12 justify-center">Email our team</a>
           <button type="button" onClick={onNew} className="ap-sbtn h-12 justify-center">Start a new design</button>
         </div>
         <Link href="/" className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#2B43F0]"><ArrowLeft size={15} />Back to the website</Link>
@@ -808,7 +808,7 @@ class EditorGuard extends Component<{ children: ReactNode; onReset: () => void }
       <main className="grid flex-1 place-items-center p-5">
         <div className="w-full max-w-[460px] rounded-3xl border border-[#E7E2D8] bg-white p-8 text-center">
           <h1 className="text-[22px] font-extrabold tracking-[-.02em]">Something went wrong with this design</h1>
-          <p className="mt-3 text-[14.5px] leading-[1.6] text-[#55534D]">Please try again. If it keeps happening, start this design afresh or ask our designers on WhatsApp.</p>
+          <p className="mt-3 text-[14.5px] leading-[1.6] text-[#55534D]">Please try again. If it keeps happening, start this design afresh or email our designers.</p>
           <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
             <button type="button" className="ap-sbtn h-11 justify-center" onClick={() => this.setState({ failed: false })}>Try again</button>
             <button type="button" className="ap-sbtn ap-sbtn-black h-11 justify-center" onClick={() => { this.props.onReset(); this.setState({ failed: false }); }}>Start this design again</button>

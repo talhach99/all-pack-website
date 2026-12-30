@@ -8,61 +8,61 @@
 export const P = (f: string) => `/photos/${f}-sm.webp`;
 const SM_RENDERS = new Set(['folding-cartons-v2', 'mailer-boxes', 'corrugated-shipping-boxes', 'pharmaceutical-cartons-v2', 'food-boxes-v2', 'labels-stickers-v2', 'paper-bags', 'rigid-gift-boxes']);
 export const R = (f: string) => `/renders/${f}${SM_RENDERS.has(f) ? '-sm' : ''}.webp`;
-/** Hero photo: full size plus a 900px version for phones. */
-export const HERO = (f: string) => ({ src: `/photos/${f}.webp`, srcSet: `/photos/${f}-md.webp 900w, /photos/${f}.webp 1600w` });
-
 /**
- * Homepage slide. Each slide has its own colour theme (Dec 2026 owner pick): `bg` fills the whole hero, `ink` is the heading,
- * `muted` the text, `accent` the small label and progress line, `button`/`buttonInk` the main button. `pos` = which part of the
- * photo stays in view (CSS object-position). `cutout` = transparent-background picture shown whole with a soft shadow. `fade` = how far the photo's left edge fades into `bg` on computers (percent of the photo width, default 34%; eased so there is no visible edge). `width` = how much of the hero the photo covers on computers (default 60%).
+ * Homepage (owner pick "Best of all", 30 Dec 2026). Wording and big pictures are the `hm.*` fields in copy.ts;
+ * these two lists are the Products grid and the "Made for your industry" list (one admin tab each).
  */
-export type HeroSlide = { kicker: string; title: string; text: string; cta: string; href: string; image: string; srcSet: string; alt: string; bg: string; tab: string; cutout?: boolean; hidden?: boolean; ink?: string; muted?: string; accent?: string; button?: string; buttonInk?: string; pos?: string; fade?: string; width?: string };
-export const HERO_SLIDES: HeroSlide[] = [
-  { kicker: 'Custom packaging', title: 'Packaging as premium as what’s inside.', text: 'Rigid boxes, drawer boxes and folding cartons, made to your size and finished with foil, embossing or soft-touch.', cta: 'Shop packaging', href: '/products', image: '/photos/hero-packaging-studio-v7.webp', srcSet: '/photos/hero-packaging-studio-v7-md.webp 1450w, /photos/hero-packaging-studio-v7.webp 2900w', alt: 'ALL PACK branded navy, cream and teal cosmetic boxes: lipstick and serum cartons, a magnetic box, a drawer box with a serum bottle and a cream-jar box', tab: 'Premium packaging', pos: '100% 50%', fade: '44%', width: '70%',
-    bg: '#0B1638', ink: '#FFFFFF', muted: '#B8C3E0', accent: '#22C3EE', button: '#FFFFFF', buttonInk: '#0B1638' },
-  { kicker: 'Offset printing', title: 'Color that holds, run after run.', text: 'Cartons, labels and leaflets printed in CMYK and Pantone, with the same sharp color on the last sheet as the first.', cta: 'See offset printing', href: '/products#pharma', image: '/photos/hero-offset-marble-v1.webp', srcSet: '/photos/hero-offset-marble-v1-md.webp 900w, /photos/hero-offset-marble-v1.webp 1600w', alt: 'ALL PACK printed gift boxes, cards, a hoodie, a tote and tumblers on a marble table with a gold shelf', tab: 'Offset printing', pos: '62% 50%',
-    bg: '#EFEDE8', ink: '#0A1433', muted: '#565B6B', accent: '#2B43F0', button: '#0A1433', buttonInk: '#FFFFFF' },
-  { kicker: 'DTF printing', title: 'Your artwork, on everything they wear.', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps. Soft to the touch, sharp at the edges and built to last wash after wash.', cta: 'See DTF printing', href: '/products#apparel', image: '/photos/hero-dtf-rack-v1.webp', srcSet: '/photos/hero-dtf-rack-v1-md.webp 900w, /photos/hero-dtf-rack-v1.webp 1600w', alt: 'DTF-printed tees, hoodies and a tote bag hanging on a rail, with folded printed garments on a table below', tab: 'DTF printing', pos: '70% 50%',
-    bg: '#E5F1EF', ink: '#0F2C2B', muted: '#4C6463', accent: '#1F7C74', button: '#0F2C2B', buttonInk: '#FFFFFF' },
+export type HomeProduct = { name: string; text: string; image: string; link: string; pos?: string };
+const c = (f: string) => `/photos/clean-${f}-v1.webp`;
+export const HOME_PRODUCTS: HomeProduct[] = [
+  { name: 'Folding cartons', text: 'Cosmetics, food and retail', image: c('cosmetic-carton'), link: '/products#cartons' },
+  { name: 'Mailer boxes', text: 'Print outside, inside or both', image: c('kraft-mailer'), link: '/products#mailer' },
+  { name: 'Shipping boxes', text: '3-ply and 5-ply corrugated', image: c('shipping-boxes-stacked'), link: '/products#mailer' },
+  { name: 'Paper bags', text: 'Retail and gifting', image: c('paper-bags'), link: '/products#bags' },
+  { name: 'Pouches', text: 'Food, powders and liquids', image: c('pouches-trio'), link: '/products#pouches' },
+  { name: 'Labels and tags', text: 'Rolls, sheets and hang tags', image: c('eyelet-tags'), link: '/products#labels' },
+  { name: 'Apparel', text: 'Tees, hoodies, polos and totes', image: c('hoodie'), link: '/products#apparel' },
+  { name: 'Stationery', text: 'Notebooks, cards and journals', image: c('notebook'), link: '/products#stationery' },
 ];
-
-/** Homepage "Why brands choose ALL PACK": alternating picture-and-text rows. `points` = one bullet per line. */
-export type Benefit = { title: string; text: string; image?: string; points?: string; icon?: string; kicker?: string; chips?: string; cta?: string; href?: string };
-export const BENEFITS: Benefit[] = [
-  { kicker: 'Offset printing', title: 'Consistent color at scale.', image: '/photos/factory-offset-v2.webp', text: 'Offset printing holds color steady from the first sheet to the last carton. One print team, one proof standard and checks against your proof at every run, so repeat orders match the first.', points: 'Color checked against your approved proof\nCartons, labels and leaflets under one roof\nRepeat orders matched to the approved standard', cta: 'Request a quote', href: '/contact' },
-  { kicker: 'Die-cutting and structure', title: 'Made around your product.', image: '/photos/factory-diecut-v2.webp', text: 'A box should fit the product it carries. We advise on board, structure and fit before print, then cut, crease and assemble to that exact specification.', points: 'Any size, board and finish\nStructural advice before anything is printed\nInserts and windows designed to fit', cta: 'Explore products', href: '/products' },
-  { kicker: 'Finishes', title: 'Finish is where the shelf decision happens.', image: '/photos/finish-foil-v2.webp', text: 'Foil catches the light. Embossing gives the hand something to find. Soft-touch and spot UV change how a box feels before it is opened.', chips: 'Foil, Embossing, Soft-touch, Spot UV, Window, Inserts', points: 'Foil and embossing registered to your artwork\nSoft-touch and spot UV for feel as well as look\nFinishes built to hold up in transit and on shelf', cta: 'Request a quote', href: '/contact' },
+export type HomeIndustry = { name: string; link: string };
+export const HOME_INDUSTRIES: HomeIndustry[] = [
+  { name: 'Cartons for pharmaceuticals', link: '/products#pharma' },
+  { name: 'Cartons and sets for beauty', link: '/products#cartons' },
+  { name: 'Boxes and pouches for food', link: '/products#food' },
+  { name: 'Mailers and bags for retail', link: '/products#mailer' },
 ];
 
 export type PrintCard = { name: string; src: string; desc?: string; fit: 'cover' | 'contain' };
-/** Homepage "Everything your brand needs" section: one tab per row; the first card is the large photo. */
-/** `cover` = the tall photo card on the homepage (falls back to the first picture), `coverPos` = which part stays in view, `tagline` = the card heading. `cards` feed the chat assistant's knowledge. */
+/**
+ * The four services the chat assistant knows about (packaging, offset, DTF, labels and pouches). They used to be homepage
+ * cards; since 30 Dec 2026 only the assistant reads them.
+ */
 export type PrintRow = { kicker: string; title: string; text: string; link: string; href?: string; bg?: string; cover?: string; coverPos?: string; tagline?: string; cards: PrintCard[] };
 export const PRINT_ROWS: PrintRow[] = [
   { kicker: 'Packaging', tagline: 'Custom boxes and cartons', cover: '/photos/card-packaging-v2.webp', coverPos: '50% 50%', title: 'Custom packaging', text: 'Folding cartons, rigid gift boxes and mailers, made to your size and finished with foil, embossing or soft-touch.', link: 'Explore', href: '/products', cards: [
     { name: 'Cosmetic cartons', src: '/photos/feat-cosmetic-carton-v1.webp', fit: 'cover' },
-    { name: 'Rigid gift boxes', src: '/photos/prod-gift-box-lid.webp', fit: 'cover' }, { name: 'Mailer boxes', src: '/photos/prod-kraft-mailer-cream-v1.webp', fit: 'cover' },
-    { name: 'Pharmaceutical cartons', src: '/photos/prod-pharma-immune-v2.webp', fit: 'cover' }, { name: 'Shipping boxes', src: '/photos/prod-shipping-boxes-stacked.webp', fit: 'cover' },
+    { name: 'Rigid gift boxes', src: '/photos/clean-rigid-allpack-v1.webp', fit: 'cover' }, { name: 'Mailer boxes', src: '/photos/clean-kraft-mailer-v1.webp', fit: 'cover' },
+    { name: 'Pharmaceutical cartons', src: '/photos/clean-pharma-immune-v1.webp', fit: 'cover' }, { name: 'Shipping boxes', src: '/photos/clean-shipping-boxes-stacked-v1.webp', fit: 'cover' },
   ] },
   { kicker: 'Offset printing', tagline: 'Print that matches, every run', cover: '/photos/card-offset-v2.webp', coverPos: '50% 50%', title: 'Offset printing', text: 'Sharp, consistent CMYK and Pantone color on cartons, labels and leaflets, ideal for longer runs.', link: 'Explore', href: '/products#pharma', cards: [
     { name: 'Printed pharmaceutical cartons', src: '/photos/feat-pharma-carton-v1.webp', fit: 'cover' },
-    { name: 'Business cards', src: '/photos/prod-business-cards.webp', fit: 'cover' }, { name: 'Thank-you cards', src: '/photos/prod-thank-you-cards.webp', fit: 'cover' },
-    { name: 'Printed paper bags', src: '/photos/prod-paper-bags.webp', fit: 'cover' }, { name: 'Hang tags', src: '/photos/prod-hang-tags.webp', fit: 'cover' },
+    { name: 'Business cards', src: '/photos/clean-business-cards-v1.webp', fit: 'cover' }, { name: 'Thank-you cards', src: '/photos/clean-thank-you-cards-v1.webp', fit: 'cover' },
+    { name: 'Printed paper bags', src: '/photos/clean-paper-bags-v1.webp', fit: 'cover' }, { name: 'Hang tags', src: '/photos/clean-hang-tags-v1.webp', fit: 'cover' },
   ] },
   { kicker: 'DTF printing', tagline: 'Apparel with your artwork', cover: '/photos/card-dtf-v2.webp', coverPos: '50% 50%', title: 'DTF printing', text: 'Full-color direct-to-film transfers on tees, hoodies, totes and caps, soft to the touch and built to last.', link: 'Explore', href: '/products#apparel', cards: [
     { name: 'Polo shirts', src: '/photos/feat-polo-v1.webp', fit: 'cover' },
-    { name: 'T-shirts', src: '/photos/prod-tshirt.webp', fit: 'cover' }, { name: 'Hoodies', src: '/photos/prod-hoodie.webp', fit: 'cover' },
-    { name: 'Tote bags', src: '/photos/prod-tote-bag.webp', fit: 'cover' }, { name: 'Team and brand apparel', src: '/photos/hero-dtf-md.webp', fit: 'cover' },
+    { name: 'T-shirts', src: '/photos/clean-tshirt-v1.webp', fit: 'cover' }, { name: 'Hoodies', src: '/photos/clean-hoodie-v1.webp', fit: 'cover' },
+    { name: 'Tote bags', src: '/photos/clean-tote-bag-v1.webp', fit: 'cover' }, { name: 'Team and brand apparel', src: '/photos/hero-dtf-md.webp', fit: 'cover' },
   ] },
   { kicker: 'Labels and pouches', tagline: 'Labels, pouches and tags', cover: '/photos/feat-pouch-v1.webp', title: 'Labels and pouches', text: 'Product labels on rolls or sheets and printed flexible pouches for food, powders and liquids.', link: 'Explore', href: '/products#labels', cards: [
     { name: 'Stand-up pouches', src: '/photos/feat-pouch-v1.webp', fit: 'cover' },
-    { name: 'Roll labels', src: '/photos/prod-roll-labels.webp', fit: 'cover' }, { name: 'Pouch with handle', src: '/photos/prod-pouch-handle.webp', fit: 'cover' },
-    { name: 'Kraft, white and color pouches', src: '/photos/prod-pouches-trio.webp', fit: 'cover' }, { name: 'Eyelet hang tags', src: '/photos/prod-eyelet-tags.webp', fit: 'cover' },
+    { name: 'Roll labels', src: '/photos/clean-roll-labels-v1.webp', fit: 'cover' }, { name: 'Pouch with handle', src: '/photos/clean-pouch-handle-v1.webp', fit: 'cover' },
+    { name: 'Kraft, white and color pouches', src: '/photos/clean-pouches-trio-v1.webp', fit: 'cover' }, { name: 'Eyelet hang tags', src: '/photos/clean-eyelet-tags-v1.webp', fit: 'cover' },
   ] },
 ];
 
 export const HOME_FAQ = [
-  { q: 'Is there a minimum order?', a: 'Most orders start from 500 units, depending on the box style and print method. Tell us your quantity and we will suggest the most cost-effective option.' },
+  { q: 'Is there a minimum order?', a: 'Minimums depend on the product: from 25 pieces for apparel, 100 for mailer and rigid boxes, 250 for shipping boxes, 500 for cartons, bags, pouches and labels, and 1,000 for pharmaceutical cartons. Tell us your quantity and we will suggest the most cost-effective option.' },
   { q: 'How long does an order take?', a: 'Production usually takes 10 to 15 business days after you approve your proof, plus shipping. We confirm the exact lead time and delivery date with your quote.' },
   { q: 'Do you deliver to my door?', a: 'Yes. We deliver to your door, warehouse or fulfillment center, and confirm the delivery date and cost with your quote.' },
   { q: 'Can I get a sample before ordering?', a: 'Every order starts with a free digital proof, and we can send a physical sample before your full run.' },
@@ -71,36 +71,35 @@ export const HOME_FAQ = [
 
 /* ---------- Products page ---------- */
 export type CatalogItem = { name: string; src?: string; fit?: 'cover' | 'contain' };
-export type CatalogSection = { id: string; title: string; desc: string; banner?: string; items: CatalogItem[] };
-const r = (name: string, file: string): CatalogItem => ({ name, src: R(file), fit: 'contain' });
-const w = (name: string, file: string): CatalogItem => ({ name, src: P(file), fit: 'contain' });
-/** Owner product photos (Dec 2026): one shared cream studio set, 4:3, in public/photos/prod-*.webp. */
-const n = (name: string, file: string): CatalogItem => ({ name, src: `/photos/prod-${file}.webp`, fit: 'cover' });
+/** `group` = the tab on the Products page that shows this section. */
+export type CatalogSection = { id: string; title: string; desc: string; group?: string; items: CatalogItem[] };
+/** Owner product photos without placeholder print (Dec 2026): one even background, 4:3, public/photos/clean-*.webp. */
+const n = (name: string, file: string): CatalogItem => ({ name, src: c(file), fit: 'cover' });
 export const CATALOG: CatalogSection[] = [
-  { id: 'rigid', title: 'Rigid gift boxes', desc: 'Premium lift-off lid boxes for launches and gifting.', items: [n('Lift-off lid gift box', 'gift-box-lid'), n('Gift box with ribbon', 'gift-box-ribbon'), n('Cosmetic gift set box', 'cosmetic-gift-box'), n('Watch gift box', 'watch-gift-box'), n('Kraft gift box with ribbon', 'kraft-gift-box-ribbon'), { name: 'Hard drawer boxes' }] },
-  { id: 'mailer', title: 'E-commerce and shipping boxes', desc: 'Mailers that open beautifully and corrugated cartons that ship safely, for online orders, storage and freight.', items: [n('Kraft mailer boxes', 'kraft-mailer-cream-v1'), n('Shipping boxes', 'shipping-boxes-stacked'), n('E-commerce boxes with tissue', 'shipping-box-open'), r('Roll-end mailers', 'mailer-boxes'), w('3-ply and 5-ply cartons', 'off-corr'), r('Printed shipping boxes', 'corrugated-shipping-boxes'), { name: 'Subscription boxes' }, { name: 'Industrial boxes' }] },
-  { id: 'pharma', title: 'Pharmaceutical', desc: 'Compliant cartons and inserts for regulated lines.', items: [n('Pain relief cartons', 'pharma-pain-relief-v2'), n('Allergy tablet cartons', 'pharma-allergy-v2'), n('Skin cream cartons', 'pharma-skin-cream-v2'), n('Vitamin C cartons', 'pharma-vitamin-c-v2'), n('Immune support cartons', 'pharma-immune-v2'), { name: 'Inserts and leaflets' }] },
-  { id: 'food', title: 'Food and bakery', desc: 'Food-grade boxes for bakery, snack and takeaway brands.', items: [{ name: 'Takeaway boxes', src: '/photos/off-food-cream-v1.webp', fit: 'cover' }, r('Window food boxes', 'food-boxes-v2'), { name: 'Cake and cupcake boxes' }, { name: 'Burger boxes' }, { name: 'Printed butter paper' }] },
-  { id: 'pouches', title: 'Pouches', desc: 'Printed flexible pouches for food, powders and liquids.', items: [n('Stand-up pouch', 'pouch-standup'), n('Stand-up pouch with handle', 'pouch-handle'), n('Kraft, white and color pouches', 'pouches-trio'), { name: 'Flat-bottom pouch' }, { name: 'Spout pouch with cap' }] },
-  { id: 'labels', title: 'Labels and stickers', desc: 'Product labels on rolls or sheets, in any shape.', items: [n('Roll labels', 'roll-labels'), { name: 'Sheet stickers' }, { name: 'Die-cut labels' }, { name: 'Woven fabric tags' }, { name: 'Printed satin ribbons' }] },
-  { id: 'bags', title: 'Paper bags', desc: 'Branded retail and gift bags.', items: [n('Retail paper bags', 'paper-bags')] },
-  { id: 'mailing-bags', title: 'Courier and ziplock bags', desc: 'Printed poly mailers and resealable bags for online orders.', items: [{ name: 'Courier flyer bags' }, { name: 'Ziplock frosted slider bags' }] },
-  { id: 'stationery', title: 'Stationery and brand print', desc: 'The finishing touches that travel with your packaging.', items: [n('Notebooks and journals', 'notebook'), n('Foil-stamped journals', 'journal-foil'), n('Business cards', 'business-cards'), n('Hang tags', 'hang-tags'), n('Eyelet hang tags', 'eyelet-tags'), n('Thank-you cards', 'thank-you-cards'), n('Note cards', 'note-cards'), { name: 'Jewellery display cards' }, { name: 'Polaroid-style prints' }, { name: 'Wedding cards' }] },
-  { id: 'apparel', title: 'DTF apparel', desc: 'Full-color DTF prints on tees, fleece and bags.', items: [n('T-shirts', 'tshirt'), n('Polo shirts', 'polo'), n('Hoodies', 'hoodie'), n('Tote bags', 'tote-bag'), { name: 'Sweatshirts' }, { name: 'Caps' }] },
-  { id: 'home', title: 'Home and gifts', desc: 'Printed homeware and gifts for your brand or store.', items: [n('Posters and wall art', 'poster'), n('Ceramic mugs', 'mugs'), n('Phone cases', 'phone-case'), { name: 'Cosmetic gift boxes', src: '/photos/cosmetic-boxes-sq-sm.webp', fit: 'cover' }, { name: 'Cushions' }] },
-  { id: 'corporate', title: 'Corporate gifts', desc: 'Branded giveaways for teams, events and clients.', items: [n('Branded pens', 'pen'), n('Water bottles', 'bottle'), n('Keychains', 'keychain'), { name: 'Power banks' }, { name: 'Card holders' }, { name: 'Caps' }, { name: 'Lanyards' }, { name: 'Mouse pads' }] },
+  { id: 'rigid', group: 'Boxes', title: 'Rigid boxes', desc: 'Lift-off lid, drawer and magnetic boxes for launches and gifts.', items: [n('Lift-off lid gift box', 'rigid-allpack'), n('Gift box with ribbon', 'gift-box-ribbon'), n('Cosmetic gift set box', 'cosmetic-gift-box'), n('Watch gift box', 'watch-gift-box'), n('Kraft gift box with ribbon', 'kraft-gift-box-ribbon'), { name: 'Hard drawer boxes' }] },
+  { id: 'cartons', group: 'Boxes', title: 'Folding cartons', desc: 'Printed cartons for cosmetics, food and retail products.', items: [n('Cosmetic cartons', 'cosmetic-carton'), n('Tuck-end cartons', 'tuck-cartons')] },
+  { id: 'pharma', group: 'Boxes', title: 'Pharmaceutical cartons', desc: 'Cartons and leaflets printed to your approved artwork, with room for batch and expiry data.', items: [n('Pain relief cartons', 'pharma-pain-relief'), n('Allergy tablet cartons', 'pharma-allergy'), n('Skin cream cartons', 'pharma-skin-cream'), n('Vitamin C cartons', 'pharma-vitamin-c'), n('Immune support cartons', 'pharma-immune'), { name: 'Inserts and leaflets' }] },
+  { id: 'mailer', group: 'Boxes', title: 'Mailer and shipping boxes', desc: 'Mailers for online orders and corrugated boxes for storage and freight.', items: [n('Kraft mailer boxes', 'kraft-mailer'), n('Shipping boxes', 'shipping-boxes-stacked'), n('Boxes with tissue', 'shipping-box-open'), n('3-ply and 5-ply boxes', 'ply-cartons'), { name: 'Roll-end mailers' }, { name: 'Printed shipping boxes' }, { name: 'Subscription boxes' }, { name: 'Industrial boxes' }] },
+  { id: 'food', group: 'Boxes', title: 'Food boxes', desc: 'Boxes for bakery, snack and takeaway brands, on food-grade board.', items: [n('Takeaway boxes', 'takeaway-box'), n('Pizza and bakery boxes', 'food-pizza-box'), { name: 'Window food boxes' }, { name: 'Cake and cupcake boxes' }, { name: 'Burger boxes' }, { name: 'Printed butter paper' }] },
+  { id: 'bags', group: 'Bags and pouches', title: 'Paper bags', desc: 'Kraft, white or colored stock, for retail and gifting.', items: [n('Retail paper bags', 'paper-bags')] },
+  { id: 'pouches', group: 'Bags and pouches', title: 'Pouches', desc: 'Printed film and kraft pouches for food, powders and liquids.', items: [n('Stand-up pouches', 'pouch-standup'), n('Pouches with handle', 'pouch-handle'), n('Kraft, white and color pouches', 'pouches-trio'), { name: 'Flat-bottom pouch' }, { name: 'Spout pouch with cap' }] },
+  { id: 'mailing-bags', group: 'Bags and pouches', title: 'Courier and ziplock bags', desc: 'Printed poly mailers and resealable bags for online orders.', items: [{ name: 'Courier flyer bags' }, { name: 'Ziplock frosted slider bags' }] },
+  { id: 'labels', group: 'Labels and print', title: 'Labels and tags', desc: 'Product labels on rolls or sheets, and hang tags in any shape.', items: [n('Roll labels', 'roll-labels'), n('Hang tags', 'hang-tags'), n('Eyelet hang tags', 'eyelet-tags'), { name: 'Sheet stickers' }, { name: 'Die-cut labels' }, { name: 'Woven fabric tags' }, { name: 'Printed satin ribbons' }] },
+  { id: 'stationery', group: 'Labels and print', title: 'Stationery', desc: 'Notebooks, cards and journals to go with your packaging.', items: [n('Notebooks', 'notebook'), n('Hardcover journals', 'journal-foil'), n('Business cards', 'business-cards'), n('Thank-you cards', 'thank-you-cards'), n('Note cards', 'note-cards'), { name: 'Jewelry display cards' }, { name: 'Polaroid-style prints' }, { name: 'Wedding cards' }] },
+  { id: 'apparel', group: 'Apparel and gifts', title: 'Apparel', desc: 'Tees, hoodies, polos and totes, printed with your artwork.', items: [n('T-shirts', 'tshirt'), n('Polo shirts', 'polo'), n('Hoodies', 'hoodie'), n('Tote bags', 'tote-bag'), { name: 'Sweatshirts' }, { name: 'Caps' }] },
+  { id: 'home', group: 'Apparel and gifts', title: 'Home and gifts', desc: 'Printed homeware for your store or your team.', items: [n('Posters and wall art', 'poster'), n('Ceramic mugs', 'mugs'), n('Phone cases', 'phone-case'), { name: 'Cushions' }] },
+  { id: 'corporate', group: 'Apparel and gifts', title: 'Corporate gifts', desc: 'Branded items for teams, events and clients.', items: [n('Branded pens', 'pen'), n('Water bottles', 'bottle'), n('Keychains', 'keychain'), { name: 'Power banks' }, { name: 'Card holders' }, { name: 'Lanyards' }, { name: 'Mouse pads' }] },
 ];
-export const NEW_ARRIVALS: CatalogItem[] = [n('Stand-up pouch with handle', 'pouch-handle'), n('Gift box with ribbon', 'gift-box-ribbon'), n('Polo shirts', 'polo'), n('Foil-stamped journals', 'journal-foil'), n('Kraft, white and color pouches', 'pouches-trio'), n('Eyelet hang tags', 'eyelet-tags'), n('Water bottles', 'bottle'), n('Branded pens', 'pen')];
 
 /* ---------- Industries ---------- */
 export type Industry = { id: string; name: string; kicker: string; short: string; desc: string; long: string; points: string[]; products: string[]; src: string; fit: 'cover' | 'contain'; bg: string };
 export const INDUSTRIES: Industry[] = [
-  { id: 'pharma', name: 'Pharmaceutical & Health', kicker: 'Pharmaceutical & health', short: 'pharma packaging', desc: 'Compliant cartons, inserts and labels with room for batch and expiry data.', long: 'Pharmaceutical and healthcare packaging has to be precise, legible and consistent on every run. We print cartons, inserts and labels to your approved artwork, with space for batch numbers, expiry dates and dosage information.', points: ['Batch, expiry and dosage panels on every carton', 'Inserts and leaflets matched to your cartons', 'Consistent color from run to run'], products: ['Pain relief cartons', 'Allergy tablet cartons', 'Vitamin C cartons', 'Immune support cartons', 'Inserts and leaflets'], src: '/photos/prod-pharma-pain-relief-v2.webp', fit: 'cover' as const, bg: '#F3EEE4' },
-  { id: 'food', name: 'Food & Beverage', kicker: 'Food & beverage', short: 'food packaging', desc: 'Food-grade board and inks for bakery, snack and takeaway brands.', long: 'From bakeries to takeaway brands, food packaging has to be safe, sturdy and good-looking. We use food-grade board and inks, and design boxes that hold their shape from kitchen to customer.', points: ['Food-grade board and inks', 'Grease-resistant options for baked and fried foods', 'Easy-lock structures for fast packing'], products: ['Takeaway boxes', 'Window food boxes', 'Stand-up pouch', 'Kraft, white and color pouches', 'Roll labels'], src: '/photos/prod-food-box.webp', fit: 'cover' as const, bg: '#F3EEE4' },
-  { id: 'beauty', name: 'Beauty & Personal Care', kicker: 'Beauty & personal care', short: 'beauty packaging', desc: 'Premium finishes like foil, embossing and soft-touch lamination.', long: 'Beauty customers judge the product by its box. We produce premium cartons and sets with finishes that look and feel special on the shelf and in the unboxing.', points: ['Foil stamping, embossing and spot UV', 'Soft-touch and matte laminations', 'Inserts that hold bottles and jars securely'], products: ['Skin cream cartons', 'Cosmetic gift set box', 'Lift-off lid gift box', 'Gift box with ribbon', 'Roll labels'], src: '/photos/prod-cosmetic-gift-box.webp', fit: 'cover' as const, bg: '#F3EEE4' },
-  { id: 'ecommerce', name: 'E-commerce', kicker: 'E-commerce', short: 'e-commerce packaging', desc: 'Right-sized mailers that protect products and reduce shipping costs.', long: 'Online brands need packaging that protects products in transit and still delivers a great unboxing. We size mailers to your products to reduce empty space and shipping costs.', points: ['Right-sized to cut dimensional-weight charges', 'Printed inside and out', 'Sturdy E-flute and B-flute options'], products: ['Kraft mailer boxes', 'E-commerce boxes with tissue', 'Shipping boxes', 'Thank-you cards', 'Courier flyer bags'], src: '/photos/prod-kraft-mailer-cream-v1.webp', fit: 'cover' as const, bg: '#F3EEE4' },
-  { id: 'retail', name: 'Retail & Gifting', kicker: 'Retail & gifting', short: 'gift packaging', desc: 'Rigid gift boxes and shelf-ready cartons that stand out in store.', long: 'For launches, seasonal sets and premium retail, presentation matters. We build rigid gift boxes and shelf-ready cartons that make your brand stand out in store.', points: ['Rigid lift-off lid and drawer boxes', 'Wraps, bands and ribbon details', 'Shelf-ready display cartons'], products: ['Gift box with ribbon', 'Watch gift box', 'Retail paper bags', 'Hang tags'], src: '/photos/prod-gift-box-lid.webp', fit: 'cover' as const, bg: '#F3EEE4' },
-  { id: 'industrial', name: 'Industrial', kicker: 'Industrial', short: 'industrial packaging', desc: 'Heavy-duty corrugated boxes for parts, tools and bulk shipments.', long: 'Heavy and fragile goods need strength first. We produce corrugated boxes in 3-ply and 5-ply board, sized for parts, tools and bulk shipments.', points: ['3-ply standard and 5-ply heavy-duty board', 'Custom sizes for parts and equipment', 'Printed handling and branding marks'], products: ['Shipping boxes', '3-ply and 5-ply cartons', 'Printed shipping boxes', 'Roll labels'], src: '/photos/prod-shipping-boxes-stacked.webp', fit: 'cover' as const, bg: '#F3EEE4' },
+  { id: 'pharma', name: 'Pharmaceutical & Health', kicker: 'Pharmaceutical & health', short: 'pharma packaging', desc: 'Cartons, inserts and labels with room for batch and expiry data.', long: 'Pharmaceutical and healthcare packaging has to be precise, legible and consistent on every run. We print cartons, inserts and labels to your approved artwork, with space for batch numbers, expiry dates and dosage information.', points: ['Batch, expiry and dosage panels on every carton', 'Inserts and leaflets matched to your cartons', 'Consistent color from run to run'], products: ['Pain relief cartons', 'Allergy tablet cartons', 'Vitamin C cartons', 'Immune support cartons', 'Inserts and leaflets'], src: '/photos/clean-pharma-pain-relief-v1.webp', fit: 'cover' as const, bg: '#F3EEE4' },
+  { id: 'food', name: 'Food & Beverage', kicker: 'Food & beverage', short: 'food packaging', desc: 'Food-grade board and inks for bakery, snack and takeaway brands.', long: 'From bakeries to takeaway brands, food packaging has to be safe, sturdy and good-looking. We use food-grade board and inks, and design boxes that hold their shape from kitchen to customer.', points: ['Food-grade board and inks', 'Grease-resistant options for baked and fried foods', 'Easy-lock structures for fast packing'], products: ['Takeaway boxes', 'Window food boxes', 'Stand-up pouches', 'Kraft, white and color pouches', 'Roll labels'], src: '/photos/clean-food-pizza-box-v1.webp', fit: 'cover' as const, bg: '#F3EEE4' },
+  { id: 'beauty', name: 'Beauty & Personal Care', kicker: 'Beauty & personal care', short: 'beauty packaging', desc: 'Premium finishes like foil, embossing and soft-touch lamination.', long: 'Beauty customers judge the product by its box. We produce premium cartons and sets with finishes that look and feel special on the shelf and in the unboxing.', points: ['Foil stamping, embossing and spot UV', 'Soft-touch and matte laminations', 'Inserts that hold bottles and jars securely'], products: ['Skin cream cartons', 'Cosmetic gift set box', 'Lift-off lid gift box', 'Gift box with ribbon', 'Roll labels'], src: '/photos/clean-cosmetic-gift-box-v1.webp', fit: 'cover' as const, bg: '#F3EEE4' },
+  { id: 'ecommerce', name: 'E-commerce', kicker: 'E-commerce', short: 'e-commerce packaging', desc: 'Right-sized mailers that protect products and reduce shipping costs.', long: 'Online brands need packaging that protects products in transit and still delivers a great unboxing. We size mailers to your products to reduce empty space and shipping costs.', points: ['Right-sized to cut dimensional-weight charges', 'Printed inside and out', 'Sturdy E-flute and B-flute options'], products: ['Kraft mailer boxes', 'Boxes with tissue', 'Shipping boxes', 'Thank-you cards', 'Courier flyer bags'], src: '/photos/clean-kraft-mailer-v1.webp', fit: 'cover' as const, bg: '#F3EEE4' },
+  { id: 'retail', name: 'Retail & Gifting', kicker: 'Retail & gifting', short: 'gift packaging', desc: 'Rigid gift boxes and shelf-ready cartons that stand out in store.', long: 'For launches, seasonal sets and premium retail, presentation matters. We build rigid gift boxes and shelf-ready cartons that make your brand stand out in store.', points: ['Rigid lift-off lid and drawer boxes', 'Wraps, bands and ribbon details', 'Shelf-ready display cartons'], products: ['Gift box with ribbon', 'Watch gift box', 'Retail paper bags', 'Hang tags'], src: '/photos/clean-rigid-allpack-v1.webp', fit: 'cover' as const, bg: '#F3EEE4' },
+  { id: 'industrial', name: 'Industrial', kicker: 'Industrial', short: 'industrial packaging', desc: 'Heavy-duty corrugated boxes for parts, tools and bulk shipments.', long: 'Heavy and fragile goods need strength first. We produce corrugated boxes in 3-ply and 5-ply board, sized for parts, tools and bulk shipments.', points: ['3-ply standard and 5-ply heavy-duty board', 'Custom sizes for parts and equipment', 'Printed handling and branding marks'], products: ['Shipping boxes', '3-ply and 5-ply boxes', 'Printed shipping boxes', 'Roll labels'], src: '/photos/clean-shipping-boxes-stacked-v1.webp', fit: 'cover' as const, bg: '#F3EEE4' },
 ];
 
 /* ---------- Finishes ---------- */
@@ -135,7 +134,7 @@ export const FINISH_GUIDE = [
 /* ---------- How it works ---------- */
 export type OrderStep = { n: string; title: string; time: string; text?: string; send: string[]; get: string[] };
 export const STEPS: OrderStep[] = [
-  { n: '01', title: 'Share your specs', time: 'Same day', text: 'Size, quantity and delivery address are enough. Your dedicated contact replies with any questions the same day.', send: ['Product size and quantity', 'Box style, if you know it', 'Ship-to address'], get: ['A reply from your dedicated contact', 'Questions to confirm the details'] },
+  { n: '01', title: 'Share your specs', time: 'Day 1', text: 'Size, quantity and delivery address are enough. The person who will handle your order replies within one business day.', send: ['Product size and quantity', 'Box style, if you know it', 'Ship-to address'], get: ['A reply from your dedicated contact', 'Questions to confirm the details'] },
   { n: '02', title: 'Get your quote', time: 'Within one business day', text: 'We recommend structure, board and finish, and send an itemized price with breaks for larger quantities.', send: ['Any preferred finish or material', 'Target budget, if you have one'], get: ['Recommended structure and material', 'An itemized quote', 'Price breaks for larger quantities'] },
   { n: '03', title: 'Approve your proof', time: '1 to 2 business days', text: 'See your artwork on the exact dieline. Ask for changes, or a physical sample, before the full run.', send: ['Print-ready artwork, or your logo and brand colors'], get: ['A digital proof on your dieline', 'A physical sample, if requested'] },
   { n: '04', title: 'Receive your order', time: 'Production + shipping', text: 'Printed, finished, inspected and delivered to your door, warehouse or fulfillment center, with tracking.', send: ['Your approval and payment'], get: ['Printed, inspected packaging', 'Tracking details', 'Delivery to your door, warehouse or 3PL'] },
@@ -144,25 +143,10 @@ export const ARTWORK = [['File type', 'PDF or AI (vector)'], ['Image resolution'
 /** Ordering at a glance on the How it works page (figures are editable in the admin under Page text). */
 export const ORDERING = [['Minimum order', 'how.min'], ['Production time', 'how.production'], ['Delivery', 'how.delivery'], ['Payment', 'how.payment']] as const;
 export const HOW_FAQ = [
-  { q: 'What is the minimum order?', a: 'Most orders start from 500 units. Minimums vary with the box style and print method, so tell us your quantity and we will suggest the most cost-effective option.' },
+  { q: 'What is the minimum order?', a: 'Minimums depend on the product: from 25 pieces for apparel, 100 for mailer and rigid boxes, 250 for shipping boxes, 500 for cartons, bags, pouches and labels, and 1,000 for pharmaceutical cartons. Tell us your quantity and we will suggest the most cost-effective option.' },
   { q: 'How long does an order take?', a: 'Production usually takes 10 to 15 business days, starting once you approve your proof and payment. Shipping time depends on your delivery address, and we confirm the exact dates with your quote.' },
   { q: 'Which payment methods do you accept?', a: 'We accept Visa, Mastercard, American Express, PayPal, Stripe and bank transfer. The options for your order are listed on your quote.' },
   { q: 'Can I get a sample first?', a: 'Yes. Every order includes a free digital proof, and we can send a physical sample before your full run.' },
   { q: 'Do you help with design?', a: 'Yes. If you do not have print-ready artwork, our team can place your logo and brand colors on the dieline for you.' },
   { q: 'Do you ship to my area?', a: 'Send us your delivery address with your specs and we will confirm shipping options, time and cost in your quote.' },
-];
-
-/** Homepage product grid (owner pick A, Dec 2026, Printful-style): navy card + photo tiles with a label; each opens its Products section. */
-export type ProductTile = { name: string; image: string; link: string };
-export const PRODUCT_TILES: ProductTile[] = [
-  { name: 'Rigid gift boxes', image: '/photos/prod-gift-box-lid.webp', link: '/products#rigid' },
-  { name: 'Shipping boxes', image: '/photos/prod-shipping-box-open.webp', link: '/products#mailer' },
-  { name: 'Pharma cartons', image: '/photos/prod-pharma-carton-red-v1.webp', link: '/products#pharma' },
-  { name: 'Cosmetic boxes', image: '/photos/prod-cosmetic-gift-box.webp', link: '/products#rigid' },
-  { name: 'Food boxes', image: '/photos/prod-food-pizza-box-v1.webp', link: '/products#food' },
-  { name: 'Pouches', image: '/photos/prod-pouches-trio.webp', link: '/products#pouches' },
-  { name: 'Labels and stickers', image: '/photos/prod-roll-labels.webp', link: '/products#labels' },
-  { name: 'Paper bags', image: '/photos/prod-paper-bags.webp', link: '/products#bags' },
-  { name: 'Stationery', image: '/photos/prod-notebook.webp', link: '/products#stationery' },
-  { name: 'DTF apparel', image: '/photos/prod-hoodie.webp', link: '/products#apparel' },
 ];

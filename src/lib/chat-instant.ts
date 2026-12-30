@@ -3,7 +3,7 @@
  * (and no use of the free AI allowance). Used for the start tiles, suggestion chips and any typed question
  * that matches a FAQ or an owner Q&A closely. Safe to import in the browser (no server code).
  */
-export type ChatAction = { type: 'quote' | 'studio' | 'whatsapp' | 'page'; href?: string; label?: string };
+export type ChatAction = { type: 'quote' | 'studio' | 'email' | 'page'; href?: string; label?: string };
 export type Instant = { q: string; a: string; actions: ChatAction[]; suggestions: string[]; alt?: string[] };
 
 const STOP = new Set('a an the and or of to in on for with is are do does can i you we your my me it this that what how which please there any'.split(' '));
@@ -37,6 +37,6 @@ export function smallTalk(text: string): { a: string; kind: 'greet' | 'thanks' |
   const t = text.trim();
   if (GREET.test(t)) return { kind: 'greet', a: /salam|salaam|assalam|aoa|alaikum/i.test(t) ? 'Wa alaikum assalam! How can I help with your packaging today? Tell me what you are packaging, or pick a question below.' : 'Hello! How can I help with your packaging today? Tell me what you are packaging, or pick a question below.' };
   if (THANKS.test(t)) return { kind: 'thanks', a: 'You are welcome. Is there anything else I can help with? When you are ready, I can send your requirements to our team for a free quote.' };
-  if (BYE.test(t)) return { kind: 'bye', a: 'Thank you for visiting ALL PACK. If you need anything later, I am right here, or you can reach our team on WhatsApp.' };
+  if (BYE.test(t)) return { kind: 'bye', a: 'Thank you for visiting ALL PACK. If you need anything later, I am right here, or you can email our team.' };
   return null;
 }

@@ -10,55 +10,21 @@ const FIT: Field = { k: 'fit', label: 'How the picture sits in its tile', t: 'se
 
 export const COLLECTIONS: CollectionDef[] = [
   {
-    key: 'heroSlides', title: 'Homepage slides', itemName: 'slide', titleOf: 'title',
-    intro: 'The large slides at the top of the homepage. Use the arrows to choose which slide shows first, second and third; the order here is the order on the site. Change a slide’s picture with its Picture field. Tick “Hide this slide” to take a slide off the website without deleting it.',
+    key: 'homeProducts', title: 'Homepage: products', itemName: 'product', titleOf: 'name',
+    intro: 'The photo grid under “Products” on the homepage (a swipeable row on phones). Eight items fill the grid exactly.',
     fields: [
-      { k: 'hidden', label: 'Hide this slide (keep it here but don’t show it on the website)', t: 'bool' },
-      { k: 'kicker', label: 'Small line above the heading', t: 'text' },
-      { k: 'title', label: 'Heading', t: 'text' },
-      { k: 'text', label: 'Text under the heading', t: 'long' },
-      { k: 'cta', label: 'Button text', t: 'text' },
-      { k: 'href', label: 'Button link', t: 'text', hint: 'For example /products, /contact or /products#mailer' },
-      { k: 'image', label: 'Picture', t: 'image', hint: 'A wide photo, at least 1600 pixels across.' },
-      { k: 'alt', label: 'Picture description (for search engines and screen readers)', t: 'text' },
-      { k: 'tab', label: 'Short name under the slide (for example Premium packaging)', t: 'text' },
-      { k: 'cutout', label: 'Picture has a transparent background (show the whole picture with a soft shadow)', t: 'bool' },
-      { k: 'pos', label: 'Which part of the picture stays in view', t: 'text', hint: 'For example 60% 50% (left–right, top–bottom). Leave empty for the middle.' },
-      { k: 'fade', label: 'How far the picture fades in from the left (computers)', t: 'text', hint: 'A percent, for example 10% (short, keeps products bright) or 34% (long, soft). Leave empty for 34%.' },
-      { k: 'width', label: 'How much of the hero the picture covers (computers)', t: 'text', hint: 'A percent, for example 60% (default) or 66% (wider, leaves room for a long soft fade).' },
-      { k: 'bg', label: 'Slide color: background', t: 'text', hint: 'A color code such as #F7F7F5. The whole banner takes this color.' },
-      { k: 'ink', label: 'Slide color: heading', t: 'text', hint: 'For example #0A1433. Use a light color on dark backgrounds.' },
-      { k: 'muted', label: 'Slide color: text under the heading', t: 'text' },
-      { k: 'accent', label: 'Slide color: small line above the heading and progress bar', t: 'text' },
-      { k: 'button', label: 'Slide color: main button', t: 'text' },
-      { k: 'buttonInk', label: 'Slide color: main button text', t: 'text' },
+      { k: 'name', label: 'Name', t: 'text' },
+      { k: 'text', label: 'Short line under the name', t: 'text' },
+      { k: 'image', label: 'Picture', t: 'image', hint: 'A photo on the light grey background looks best.' },
+      { k: 'link', label: 'Opens (for example /products#mailer)', t: 'text' },
     ],
   },
   {
-    key: 'printRows', title: 'Homepage: what we make (photo cards)', itemName: 'card', titleOf: 'kicker',
-    intro: 'The “What we make” section on the homepage: one tall photo card per item (Packaging, Offset printing, DTF printing …), in this order. The pictures list below is also used by the chat assistant.',
+    key: 'homeIndustries', title: 'Homepage: industries', itemName: 'line', titleOf: 'name',
+    intro: 'The large lines under “Made for your industry” on the homepage.',
     fields: [
-      { k: 'kicker', label: 'Small label on the card (for example Offset printing)', t: 'text' },
-      { k: 'tagline', label: 'Card heading', t: 'text', hint: 'For example Print that matches, every run' },
-      { k: 'cover', label: 'Card photo', t: 'image', hint: 'A tall or wide photo; the middle part is shown.' },
-      { k: 'coverPos', label: 'Which part of the photo stays in view', t: 'text', hint: 'For example 60% 50%. Leave empty for the middle.' },
-      { k: 'title', label: 'Service name (used by the chat assistant)', t: 'text' },
-      { k: 'text', label: 'Short description (used by the chat assistant)', t: 'long' },
-      { k: 'link', label: 'Button text on the card', t: 'text', hint: 'For example Explore' },
-      { k: 'href', label: 'Link goes to', t: 'text', hint: 'For example /products#pharma' },
-      { k: 'cards', label: 'Products in this service (for the chat assistant)', t: 'array', item: 'picture', fields: [
-        { k: 'name', label: 'Label on the picture', t: 'text' },
-        { k: 'src', label: 'Picture', t: 'image', hint: imageHint },
-        FIT,
-      ] },
-    ],
-  },
-  {
-    key: 'benefits', title: 'Homepage: why brands choose us', itemName: 'point', titleOf: 'title',
-    intro: 'The numbered points in the navy “Why brands choose us” band on the homepage (up to four). The heading and photo are in Page text → Homepage.',
-    fields: [
-      { k: 'title', label: 'Heading', t: 'text' },
-      { k: 'text', label: 'Text', t: 'long' },
+      { k: 'name', label: 'Line', t: 'text' },
+      { k: 'link', label: 'Opens (for example /products#pharma)', t: 'text' },
     ],
   },
   {
@@ -66,8 +32,8 @@ export const COLLECTIONS: CollectionDef[] = [
     intro: 'The sections of the Products page (Folding cartons, Mailer boxes …) and the products inside each. A product without a picture stays hidden until you add one, so you can prepare it in advance.',
     fields: [
       { k: 'title', label: 'Section name', t: 'text' },
+      { k: 'group', label: 'Tab on the Products page (for example Boxes)', t: 'text', hint: 'Sections with the same tab name are shown together.' },
       { k: 'desc', label: 'One-line description', t: 'text' },
-      { k: 'banner', label: 'Wide banner picture above the products (optional)', t: 'image', hint: 'Leave empty for no banner. A wide photo, at least 1400 pixels across.' },
       { k: 'items', label: 'Products in this section', t: 'array', item: 'product', fields: [
         { k: 'name', label: 'Product name', t: 'text' },
         { k: 'src', label: 'Picture', t: 'image', hint: imageHint },
@@ -76,13 +42,8 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
   },
   {
-    key: 'newArrivals', title: 'New arrivals', itemName: 'product', titleOf: 'name',
-    intro: 'The “New arrivals” carousel near the top of the Products page.',
-    fields: [{ k: 'name', label: 'Product name', t: 'text' }, { k: 'src', label: 'Picture', t: 'image', hint: imageHint }, { k: 'fit', label: 'How the picture sits in its tile', t: 'select', options: [['contain', 'Whole product on white (product photos)'], ['cover', 'Photo fills the tile (lifestyle photos)']] }],
-  },
-  {
-    key: 'industries', title: 'Industries', itemName: 'industry', titleOf: 'name',
-    intro: 'The industries on the Industries page: the picture strip at the top and the detailed sections with product cards.',
+    key: 'industries', title: 'Chatbot: industries', itemName: 'industry', titleOf: 'name',
+    intro: 'Used by the chat assistant and the site search.',
     fields: [
       { k: 'name', label: 'Industry name', t: 'text' },
       { k: 'kicker', label: 'Small heading on its section', t: 'text' },
@@ -119,8 +80,8 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
   },
   {
-    key: 'homeFaqs', title: 'Homepage FAQs', itemName: 'question', titleOf: 'q',
-    intro: 'Questions in the FAQ section at the bottom of the homepage.',
+    key: 'homeFaqs', title: 'Chatbot: common questions', itemName: 'question', titleOf: 'q',
+    intro: 'Questions the chat assistant answers instantly. The questions on the website are in the How it works FAQs tab.',
     fields: [{ k: 'q', label: 'Question', t: 'text' }, { k: 'a', label: 'Answer', t: 'long' }],
   },
   {
@@ -129,17 +90,8 @@ export const COLLECTIONS: CollectionDef[] = [
     fields: [{ k: 'q', label: 'Question', t: 'text' }, { k: 'a', label: 'Answer', t: 'long' }],
   },
   {
-    key: 'productTiles', title: 'Homepage: product grid', itemName: 'tile', titleOf: 'name',
-    intro: 'Photo tiles next to the navy “See all products” card on the homepage. Each tile opens a section of the Products page. Ten tiles fill the grid exactly.',
-    fields: [
-      { k: 'name', label: 'Label on the tile', t: 'text' },
-      { k: 'image', label: 'Picture', t: 'image', hint: 'A square-ish product photo on the cream background looks best.' },
-      { k: 'link', label: 'Opens (for example /products#rigid)', t: 'text' },
-    ],
-  },
-  {
     key: 'clients', title: 'Clients', itemName: 'client', titleOf: 'name',
-    intro: 'Logos in the “Trusted by” strip on the homepage and the About page.',
+    intro: 'Logos on the homepage and the About page.',
     fields: [
       { k: 'name', label: 'Client name', t: 'text' },
       { k: 'logo', label: 'Logo', t: 'image', hint: 'A logo on a white or transparent background looks best.' },
@@ -192,6 +144,20 @@ export const COLLECTIONS: CollectionDef[] = [
     key: 'botFacts', title: 'Chatbot: extra knowledge', itemName: 'fact', titleOf: 'q',
     intro: 'Teach the “Ask ALL PACK” assistant. It already reads everything on the website (products, industries, finishes, FAQs, ordering steps and every guide). Add anything else customers ask, as a question and the answer you want it to give. It uses these answers word for word where they fit. Conversations are in the Chatbot conversations tab; wording and the greeting are under Page text → Chatbot.',
     fields: [{ k: 'q', label: 'Question customers ask', t: 'text' }, { k: 'a', label: 'Answer the assistant should give', t: 'long' }],
+  },
+  {
+    key: 'printRows', title: 'Chatbot: services', itemName: 'service', titleOf: 'kicker',
+    intro: 'The four services the chat assistant describes (packaging, offset printing, DTF printing, labels and pouches). Not shown on a page.',
+    fields: [
+      { k: 'kicker', label: 'Short name (for example Offset printing)', t: 'text' },
+      { k: 'title', label: 'Service name', t: 'text' },
+      { k: 'text', label: 'Short description', t: 'long' },
+      { k: 'cards', label: 'Products in this service', t: 'array', item: 'picture', fields: [
+        { k: 'name', label: 'Label on the picture', t: 'text' },
+        { k: 'src', label: 'Picture', t: 'image', hint: imageHint },
+        FIT,
+      ] },
+    ],
   },
 ];
 

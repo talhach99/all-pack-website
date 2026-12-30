@@ -18,12 +18,12 @@ Email: {email}.
 ## Information we collect
 We collect only what you choose to send us and what we need to run the website safely.
 
-- **Enquiry and quote forms:** your name, email address, WhatsApp number, your message and any pictures you attach.
+- **Enquiry and quote forms:** your name, email address, company, delivery country, your message and any pictures you attach.
 - **Design Studio:** your design, the images and fonts you upload, the product options you choose, and the contact details you enter when you send a request or save a share link.
 - **Phone upload:** pictures you send from your phone to the Design Studio by scanning its QR code.
 - **Chat assistant:** the messages you type, and the contact details you enter if you ask for a quote inside the chat.
 - **Orders:** company name, delivery address, the people we should deliver to, and records of quotes, proofs, approvals, invoices and payments.
-- **Messages to us:** anything you send by WhatsApp or email, including artwork and product details.
+- **Messages to us:** anything you send by email, including artwork and product details.
 - **Technical information:** your IP address, browser type and the pages you request, which our hosting provider processes to deliver the website and protect it from spam and abuse.
 
 ## Information we do not collect
@@ -35,7 +35,7 @@ We use personal information to:
 - reply to your enquiries and chat messages;
 - prepare quotations, artwork layouts and proofs;
 - produce, inspect and deliver your order, and handle any claim;
-- send you information about your order by email or WhatsApp;
+- send you information about your order by email;
 - keep business, accounting and tax records;
 - protect the website, our customers and our business from spam, fraud and abuse;
 - improve our website, products and service.
@@ -65,7 +65,7 @@ We do not sell or share personal information for advertising.
 - **Cloudflare:** hosts the website and stores enquiries, designs, uploads and chat conversations. It also provides security, the chat assistant's AI model and, where enabled, cookie-free visitor statistics.
 - **Anthropic:** when the Design Studio's AI assistant is switched on, the instruction you type and a short description of your design (such as text, colors and positions) are sent to Anthropic's Claude model to suggest edits. Your uploaded pictures are not sent.
 - **Payment providers:** PayPal, Stripe and banks process payments under their own privacy policies.
-- **WhatsApp and email providers:** messages you send us are handled by these services under their own privacy policies.
+- **Email provider:** messages you send us are handled by our email service under its own privacy policy.
 
 These providers may only use the information to provide their services to us.
 
@@ -122,13 +122,13 @@ Email {email} with your request. We may ask you to confirm your identity before 
 This website is intended for businesses and adults. It is not directed at children under 16, and we do not knowingly collect their personal information. If you believe a child has sent us information, contact us and we will delete it.
 
 ## Links to other websites
-Our website links to other services, such as WhatsApp, Instagram, Facebook and LinkedIn. Their privacy practices are their own, and we encourage you to read their policies.
+Our website links to other services, such as Instagram, Facebook and LinkedIn. Their privacy practices are their own, and we encourage you to read their policies.
 
 ## Changes to this policy
 We may update this policy when our website or services change. The date at the top of this page shows when it was last updated. If we make significant changes, we will make them clear on this page.
 
 ## Contact us
-For any question about this policy or your information, email {email} or message us on WhatsApp.`;
+For any question about this policy or your information, email {email}.`;
 
 export const TERMS_INTRO = `These terms of service apply to your use of allpackpk.com and to every quotation, order and delivery from {name}. Please read them before placing an order. By using the website or confirming an order, you agree to these terms.`;
 
@@ -151,7 +151,7 @@ The Design Studio lets you create a design and send it to us with a quote reques
 Prices depend on material, size, quantity, print method and finish. Each quotation states what is included and how long it remains valid. Board and paper prices can change, so an expired quotation may need to be re-confirmed before production. A quotation is an offer to supply; it does not reserve production time until the order is confirmed.
 
 ## Orders
-An order is confirmed when we accept it in writing (by email or WhatsApp) after you have approved the quotation and any required proof, and after any agreed advance payment has been received. We may decline an order, for example if artwork infringes someone's rights or breaks the law.
+An order is confirmed when we accept it in writing (by email) after you have approved the quotation and any required proof, and after any agreed advance payment has been received. We may decline an order, for example if artwork infringes someone's rights or breaks the law.
 
 ## Prices, taxes and payment
 Prices are in the currency shown on your quotation. Your quotation states whether taxes, shipping and import duties are included. We accept the payment methods listed on your quotation, which may include card, PayPal, Stripe and bank transfer. Card and online payments are processed by the payment provider; we do not store card details. Any fees your own bank charges for sending a payment are your responsibility. Payment terms, including any advance, are set out in your quotation.
@@ -208,7 +208,7 @@ These terms are governed by the laws of Pakistan. If a dispute arises, we will f
 We may update these terms from time to time. The version on this page when you confirm an order applies to that order.
 
 ## Contact us
-For any question about these terms, email {email} or message us on WhatsApp.`;
+For any question about these terms, email {email}.`;
 
 export const SHIPPING_INTRO = `This shipping policy explains how {name} delivers your custom packaging and printed products, how long it takes, what it costs and what to do if something goes wrong in transit.`;
 
@@ -231,7 +231,7 @@ Shipping costs depend on your order's size, weight, destination and shipping met
 For deliveries to another country, your quote states whether import duties and taxes are included. Where possible, we quote a delivered price with duties and taxes paid, so that nothing is due when your order arrives. If your quote does not include them, they are payable by the recipient to the carrier or customs authority. We prepare the shipping documents customs requires, such as a commercial invoice.
 
 ## Tracking
-When your order is dispatched, we send you the carrier's name and tracking details by email or WhatsApp.
+When your order is dispatched, we send you the carrier's name and tracking details by email.
 
 ## Split shipments
 Large orders, or orders with several items, may be delivered in more than one shipment. We will tell you in advance if your order will be split.
@@ -249,7 +249,7 @@ If any part of your order arrives damaged, is missing, or does not match your ap
 Physical samples are sent by courier to the address you give us. Delivery arrangements and any costs for samples are confirmed when you request them.
 
 ## Contact us
-For any question about delivery, email {email} or message us on WhatsApp.`;
+For any question about delivery, email {email}.`;
 
 export const RETURNS_INTRO = `Every {name} order is made to your own design and specification, so it cannot be resold. This policy explains what we do if something is wrong with your order, and how to make a claim.`;
 
@@ -278,7 +278,7 @@ Because your packaging is printed with your own design, we cannot accept returns
 Please tell us within 7 days of delivery. Claims made after 7 days may not be accepted, because we can no longer confirm how the damage or difference arose.
 
 ## How to make a claim
-Email {email} or message us on WhatsApp with:
+Email {email} with:
 
 - your name and order or quote reference;
 - a description of the problem and how many items are affected;
@@ -299,4 +299,4 @@ You can change or cancel an order before production starts, as described in our 
 This policy does not affect any rights you have under the law that applies to you that cannot be limited by contract.
 
 ## Contact us
-For any question about this policy, email {email} or message us on WhatsApp.`;
+For any question about this policy, email {email}.`;

@@ -109,7 +109,7 @@ const STYLES: [string, string[]][] = [
 ];
 const SHOW: [keyof Brand, string][] = [['tagline', 'Tagline'], ['website', 'Website'], ['phone', 'Phone'], ['email', 'Email'], ['address', 'Address']];
 const isLight = (c: string) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 200; };
-/** Swaps a template's main and accent colours for the brand's (most used strong colour → main, next → accent). */
+/** Swaps a template's main and accent colors for the brand's (most used strong color → main, next → accent). */
 function recolour(d: Design, c1: string, c2: string): Design {
   const strong = (c: string) => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, bl = n & 255; return Math.max(r, g, bl) - Math.min(r, g, bl) > 28 && !isLight(c); };
   const count = new Map<string, number>(), bump = (c?: string) => { if (c && /^#[0-9a-f]{6}$/i.test(c) && strong(c)) count.set(c.toUpperCase(), (count.get(c.toUpperCase()) ?? 0) + 1); };
@@ -156,7 +156,7 @@ function StarterPanel({ api }: { api: EditorApi }) {
       <div>
         <Label>3 · Style</Label>
         <div className="flex flex-wrap gap-1.5">{STYLES.map(([n]) => <button key={n} type="button" aria-pressed={style === n} onClick={() => { setStyle(n); setPage(0); }} className={chip(style === n)}>{n}</button>)}</div>
-        <label className="mt-3 flex cursor-pointer items-center gap-2 text-[13px] font-semibold"><input type="checkbox" checked={mine} onChange={e => setMine(e.target.checked)} className="h-4 w-4 accent-[#0A1433]" />Use my brand colours</label>
+        <label className="mt-3 flex cursor-pointer items-center gap-2 text-[13px] font-semibold"><input type="checkbox" checked={mine} onChange={e => setMine(e.target.checked)} className="h-4 w-4 accent-[#0A1433]" />Use my brand colors</label>
       </div>
       <div>
         <Label right={matches.length > 3 ? <button type="button" onClick={() => setPage(p => p + 1)} className="normal-case tracking-normal text-[#2B43F0]">Show 3 more</button> : undefined}>Your starter designs</Label>
@@ -204,7 +204,7 @@ function TemplatesPanel({ api }: { api: EditorApi }) {
             <input className={inp} placeholder="Email" value={b.email} onChange={set('email')} aria-label="Email" />
             <input className={inp} placeholder="Address" value={b.address} onChange={set('address')} aria-label="Address" />
             <div className="mt-1 grid grid-cols-2 gap-3">
-              <label className="flex items-center gap-2 text-[12.5px] font-semibold"><input type="color" value={b.c1} onChange={set('c1')} className="h-8 w-10 cursor-pointer rounded border border-[#E3E6EE]" />Main colour</label>
+              <label className="flex items-center gap-2 text-[12.5px] font-semibold"><input type="color" value={b.c1} onChange={set('c1')} className="h-8 w-10 cursor-pointer rounded border border-[#E3E6EE]" />Main color</label>
               <label className="flex items-center gap-2 text-[12.5px] font-semibold"><input type="color" value={b.c2} onChange={set('c2')} className="h-8 w-10 cursor-pointer rounded border border-[#E3E6EE]" />Accent</label>
             </div>
             <p className="text-[11.5px] text-[#6B7280]">{logo ? 'Your latest upload is used as the logo.' : 'Upload your logo in the Upload tab and it is placed for you.'}</p>
@@ -362,7 +362,7 @@ function GraphicsPanel({ api }: { api: EditorApi }) {
   };
   return (
     <div className="grid gap-5">
-      <H sub="Shapes, badges, frames, icons and QR codes. Everything takes your brand colour and stays editable.">Clipart</H>
+      <H sub="Shapes, badges, frames, icons and QR codes. Everything takes your brand color and stays editable.">Clipart</H>
       <div>
         <Label>QR code</Label>
         <button type="button" className="ap-sbtn w-full justify-center" onClick={() => setQrOpen(o => !o)} aria-expanded={qrOpen}><QrCode size={16} />Add a QR code</button>
@@ -449,7 +449,7 @@ function BackgroundPanel({ api }: { api: EditorApi }) {
   return (
     <div className="grid gap-5">
       <H sub={`Background of the ${api.side.toLowerCase()}. Leave it empty to show the plain material.`}>Fill</H>
-      <div><Label right={api.sd.bg ? <button type="button" className="normal-case tracking-normal text-[#2B43F0]" onClick={() => api.setBg('')}>Show plain material</button> : undefined}>Colour</Label><Swatches value={api.sd.bg || 'none'} extra={api.brandColors} onChange={c => api.setBg(c === 'none' ? '' : c)} allowNone /></div>
+      <div><Label right={api.sd.bg ? <button type="button" className="normal-case tracking-normal text-[#2B43F0]" onClick={() => api.setBg('')}>Show plain material</button> : undefined}>Color</Label><Swatches value={api.sd.bg || 'none'} extra={api.brandColors} onChange={c => api.setBg(c === 'none' ? '' : c)} allowNone /></div>
       <div>
         <Label>Pattern or texture</Label>
         <div className="grid grid-cols-3 gap-2">
@@ -461,7 +461,7 @@ function BackgroundPanel({ api }: { api: EditorApi }) {
         </div>
       </div>
       {api.sd.pattern && <>
-        <div><Label>Pattern colour</Label><Swatches value={p.color} extra={api.brandColors} onChange={c => api.setPattern({ ...p, color: c })} /></div>
+        <div><Label>Pattern color</Label><Swatches value={p.color} extra={api.brandColors} onChange={c => api.setPattern({ ...p, color: c })} /></div>
         <Slider label="Pattern size" value={p.scale} min={0} max={100} onChange={v => api.setPattern({ ...p, scale: v })} onDone={api.commit} />
         <Slider label="Pattern strength" value={Math.round(p.opacity * 100)} min={5} max={100} unit="%" onChange={v => api.setPattern({ ...p, opacity: v / 100 })} onDone={api.commit} />
       </>}
@@ -518,7 +518,7 @@ const KEYS: [string, string][] = [
   ['Select several', 'Shift + click'], ['Group / ungroup', 'Ctrl+G / Ctrl+Shift+G'], ['Nudge', 'Arrow keys (Shift for more)'],
   ['Edit text', 'Double-click or Enter'], ['Delete', 'Delete'], ['Zoom', 'Ctrl + mouse wheel'],
 ];
-export function HelpPanel({ whatsapp, email, onDesigners }: { whatsapp: string; email: string; onDesigners: () => void }) {
+export function HelpPanel({ email, onDesigners }: { email: string; onDesigners: () => void }) {
   return (
     <div className="grid gap-5">
       <H sub="Four steps to a print-ready design.">Help</H>
@@ -537,7 +537,7 @@ export function HelpPanel({ whatsapp, email, onDesigners }: { whatsapp: string; 
         <p className="text-[13.5px] font-bold">Prefer that we design it?</p>
         <p className="text-[12.5px] leading-[1.5] text-[#6B6860]">Send your logo and ideas. Our designers prepare the artwork and a free proof.</p>
         <button type="button" onClick={onDesigners} className="ap-sbtn ap-sbtn-black mt-1 h-10 justify-center">Ask our designers</button>
-        <div className="flex justify-center gap-4 pt-1 text-[12.5px] font-semibold text-[#2B43F0]"><a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href={`mailto:${email}`}>Email</a></div>
+        <div className="flex justify-center gap-4 pt-1 text-[12.5px] font-semibold text-[#2B43F0]"><a href={`mailto:${email}`}>{email}</a></div>
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ function Inline({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g).filter(Boolean);
   return <>{parts.map((p, i) => {
     const b = p.match(/^\*\*([^*]+)\*\*$/);
-    if (b) return <strong key={i} className="font-bold text-[#0B0D12]">{b[1]}</strong>;
+    if (b) return <strong key={i} className="font-semibold text-[#0B0D12]">{b[1]}</strong>;
     const l = p.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
     if (l) return /^(https?:|mailto:)/.test(l[2])
       ? <a key={i} href={l[2]} className="ap-ul font-semibold text-[#0A208C]" target={l[2].startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{l[1]}</a>
@@ -52,7 +52,7 @@ export function PolicyPage({ current, copy, company }: { current: PolicyKey; cop
   let n = 0;
   return (
     <main className="ap">
-      <section className="bg-[#0A1433] px-5 pb-14 pt-12 text-white sm:pb-20 sm:pt-16">
+      <section className="bg-[#0A1433] px-5 lg:px-10 pb-14 pt-12 text-white sm:pb-20 sm:pt-16">
         <div className="mx-auto max-w-[800px]">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] text-[#AEB8D6]">
             <Link href="/" className="ap-ul">Home</Link><span aria-hidden="true">/</span><span aria-current="page" className="text-white">{title}</span>
@@ -62,12 +62,12 @@ export function PolicyPage({ current, copy, company }: { current: PolicyKey; cop
           <nav aria-label="Policies" className="mt-7 flex flex-wrap gap-2">
             {POLICIES.map(p => (
               <Link key={p.key} href={p.href} aria-current={p.key === current ? 'page' : undefined}
-                className={`rounded-full border px-4 py-2 text-[14px] font-bold transition ${p.key === current ? 'border-white bg-white text-[#0A1433]' : 'border-white/30 text-white hover:border-white'}`}>{p.label}</Link>
+                className={`rounded-md border px-4 py-2.5 text-[14px] font-semibold transition ${p.key === current ? 'border-white bg-white text-[#0A1433]' : 'border-white/30 text-white hover:border-white'}`}>{p.label}</Link>
             ))}
           </nav>
         </div>
       </section>
-      <article className="px-5 pb-20 pt-12 sm:pb-28 sm:pt-14">
+      <article className="px-5 lg:px-10 pb-20 pt-12 sm:pb-28 sm:pt-14">
         <div className="mx-auto max-w-[800px] text-[16.5px] leading-[1.75] text-[#2E3340]">
           {intro && <p className="mb-4 text-[18px] leading-[1.7] text-[#1C2030]"><Inline text={intro} /></p>}
           {blocks.map((b, bi) => {
@@ -81,8 +81,8 @@ export function PolicyPage({ current, copy, company }: { current: PolicyKey; cop
               </section>
             );
           })}
-          <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[22px] bg-[#0A1433] px-7 py-6 text-white sm:px-9">
-            <div><p className="text-[17px] font-bold">Questions about this policy?</p><p className="mt-1 text-[15px] text-[#B9C2DD]">Email <a href={`mailto:${company.email}`} className="ap-ul font-semibold text-white [overflow-wrap:anywhere]">{company.email}</a> or message us on WhatsApp.</p></div>
+          <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-[#0A1433] px-7 py-6 text-white sm:px-9">
+            <div><p className="text-[17px] font-semibold">Questions about this policy?</p><p className="mt-1 text-[15px] text-[#B9C2DD]">Email <a href={`mailto:${company.email}`} className="ap-ul font-semibold text-white [overflow-wrap:anywhere]">{company.email}</a></p></div>
             <Link href="/contact" className="ap-btn ap-white">Contact us</Link>
           </div>
         </div>

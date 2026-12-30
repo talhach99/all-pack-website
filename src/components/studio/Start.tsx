@@ -38,9 +38,9 @@ export function StartPanel({ product, sides, design, opts, setOpts, onArt, uploa
             <p className="mt-1.5 text-[12.5px] text-[#8A8578]">Exact size with bleed and cut{boxy ? ' and fold' : ''} lines for {/custom/i.test(opts.size) ? 'your custom size' : opts.size}. Opens in Illustrator, CorelDRAW or any PDF editor.</p></>
             : <p className="mt-1.5 text-[13px] text-[#7A4B00]">Choose a size first. <button type="button" onClick={onProduct} className="font-semibold underline">Choose size</button></p>}
         </div></div>
-        <div className="flex gap-3.5">{n(2)}<div><b className="text-[15px]">Design it in your own software</b><p className="mt-1 text-[13px] text-[#6B6860]">{wear ? 'Use a transparent background (PNG) or a vector file (PDF, AI, SVG), at least 300 dpi at the print size. Do not add the shirt colour behind your design.' : 'Keep text at least 3 mm (⅛ in) inside the cut line, let backgrounds run into the bleed, and use CMYK at 300 dpi.'}</p></div></div>
+        <div className="flex gap-3.5">{n(2)}<div><b className="text-[15px]">Design it in your own software</b><p className="mt-1 text-[13px] text-[#6B6860]">{wear ? 'Use a transparent background (PNG) or a vector file (PDF, AI, SVG), at least 300 dpi at the print size. Do not add the shirt color behind your design.' : 'Keep text at least 3 mm (⅛ in) inside the cut line, let backgrounds run into the bleed, and use CMYK at 300 dpi.'}</p></div></div>
         <div className="flex gap-3.5">{n(3)}<div className="min-w-0 flex-1"><b className="text-[15px]">Upload a picture of each side</b>
-          <p className="mt-1 text-[13px] text-[#6B6860]">PNG or JPG, one per side. {wear ? 'We place it on the garment so you can check it.' : boxy ? 'We place it on the 3D box so you can check it.' : 'We place it on the preview so you can check it.'} Send your PDF or AI file with the request or on WhatsApp.</p>
+          <p className="mt-1 text-[13px] text-[#6B6860]">PNG or JPG, one per side. {wear ? 'We place it on the garment so you can check it.' : boxy ? 'We place it on the 3D box so you can check it.' : 'We place it on the preview so you can check it.'} Email us your PDF or AI file after you send the request.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {sides.map(s => { const d = sideDims(s), done = design[s.name]?.layers.some(l => l.kind === 'image'); return (
               <button key={s.name} type="button" onClick={() => { target.current = s.name; pick.current?.click(); }} disabled={!!uploading}
@@ -59,7 +59,7 @@ export function StartPanel({ product, sides, design, opts, setOpts, onArt, uploa
     </div></div>
   );
   const LATER: { id: NonNullable<Options['later']>; title: string; text: string; icon: typeof Clock }[] = [
-    { id: 'upload', title: 'I will send my design later', text: 'Get your quote now. Send the artwork by email or WhatsApp when it is ready.', icon: Clock },
+    { id: 'upload', title: 'I will send my design later', text: 'Get your quote now. Send the artwork by email when it is ready.', icon: Clock },
     { id: 'designers', title: 'Our designers make it', text: 'Free. Share your logo and ideas, we prepare the design and send you a proof.', icon: Users },
     { id: 'plain', title: 'Plain, no print', text: 'Just the product in your chosen material.', icon: Package },
   ];

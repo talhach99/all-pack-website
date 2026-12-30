@@ -21,7 +21,7 @@ function Modal({ title, onClose, children, footer, wide }: { title: string; onCl
 }
 const checker = 'bg-[repeating-conic-gradient(#E9EBF0_0_25%,#fff_0_50%)] bg-[length:18px_18px]';
 
-/** Background remover: runs automatically on open; customers can click any colour to remove more, then apply. */
+/** Background remover: runs automatically on open; customers can click any color to remove more, then apply. */
 export function BgRemover({ layer, onApply, onClose }: { layer: ImageLayer; onApply: (url: string) => void; onClose: () => void }) {
   const original = layer.image.src;
   const [stack, setStack] = useState<string[]>([original]);
@@ -33,7 +33,7 @@ export function BgRemover({ layer, onApply, onClose }: { layer: ImageLayer; onAp
   const run = async (forceAi = false, from = original) => {
     setErr(''); setBusy(forceAi ? 'Finding the main subject…' : 'Removing the background…');
     try { const r = await removeBackground(from, { everywhere: inside, tol, forceAi, onStage: setBusy }); push(r.blob); setMethod(r.method); }
-    catch { setErr(forceAi ? 'The AI could not run on this device. Try the colour tools instead.' : 'Could not process this picture.'); }
+    catch { setErr(forceAi ? 'The AI could not run on this device. Try the color tools instead.' : 'Could not process this picture.'); }
     finally { setBusy(''); }
   };
   useEffect(() => { run(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -41,8 +41,8 @@ export function BgRemover({ layer, onApply, onClose }: { layer: ImageLayer; onAp
   const onPick = async (e: React.MouseEvent) => {
     if (!pick || busy || !imgRef.current) return;
     const r = imgRef.current.getBoundingClientRect();
-    setBusy('Removing that colour…');
-    try { push(await removePickedColor(cur, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, tol, inside)); } catch { setErr('Could not remove that colour.'); }
+    setBusy('Removing that color…');
+    try { push(await removePickedColor(cur, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, tol, inside)); } catch { setErr('Could not remove that color.'); }
     setBusy('');
   };
   const apply = async () => {
@@ -66,9 +66,9 @@ export function BgRemover({ layer, onApply, onClose }: { layer: ImageLayer; onAp
           <p className="text-[13px] leading-[1.55] text-[#4B5563]">{method === 'ai' ? 'The AI cut out the main subject.' : method === 'color' ? 'The plain background was removed.' : 'Working on your picture…'} Not quite right? Use the tools below.</p>
           <button type="button" className="ap-sbtn justify-center" disabled={!!busy} onClick={() => run(false)}><Wand2 size={16} />Automatic (logos and plain backgrounds)</button>
           <button type="button" className="ap-sbtn justify-center" disabled={!!busy} onClick={() => run(true)}><Sparkles size={16} />AI cut-out (photos and products)</button>
-          <button type="button" className={cx('ap-sbtn justify-center', pick && '!border-[#2B43F0] !bg-[#EEF1FF] !text-[#0A208C]')} onClick={() => setPick(p => !p)}><MousePointerClick size={16} />{pick ? 'Click a colour on the picture' : 'Click to remove a colour'}</button>
-          <Slider label="Colour tolerance" value={tol} min={5} max={120} onChange={setTol} />
-          <label className="flex items-start gap-2 text-[13px] leading-[1.45]"><input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#2B43F0]" checked={inside} onChange={e => setInside(e.target.checked)} />Also remove the colour inside letters and shapes (like the middle of an “O”)</label>
+          <button type="button" className={cx('ap-sbtn justify-center', pick && '!border-[#2B43F0] !bg-[#EEF1FF] !text-[#0A208C]')} onClick={() => setPick(p => !p)}><MousePointerClick size={16} />{pick ? 'Click a color on the picture' : 'Click to remove a color'}</button>
+          <Slider label="Color tolerance" value={tol} min={5} max={120} onChange={setTol} />
+          <label className="flex items-start gap-2 text-[13px] leading-[1.45]"><input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#2B43F0]" checked={inside} onChange={e => setInside(e.target.checked)} />Also remove the color inside letters and shapes (like the middle of an “O”)</label>
           <button type="button" className="ap-sbtn justify-center" disabled={stack.length < 2 || !!busy} onClick={() => setStack(s => s.slice(0, -1))}><Undo2 size={16} />Undo last step</button>
           {err && <p className="rounded-lg bg-[#FEF2F2] px-3 py-2 text-[12.5px] font-semibold text-[#B91C1C]">{err}</p>}
         </div>

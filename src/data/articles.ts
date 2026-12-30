@@ -121,7 +121,7 @@ const PK_ARTICLES: Article[] = [
               'Production, finishing and delivery follow, in Lahore or across Pakistan.',
             ],
           },
-          'You can start on [WhatsApp or by email](/contact) with a logo and the product size.',
+          'You can start on [our enquiry form or by email](/contact) with a logo and the product size.',
         ],
       },
       {
@@ -229,7 +229,7 @@ const PK_ARTICLES: Article[] = [
               'Your logo or existing artwork, and the delivery city.',
             ],
           },
-          'Send these through [WhatsApp or email](/contact). The quotation confirms the lead time and delivery arrangement in writing.',
+          'Send these through [our enquiry form or email](/contact). The quotation confirms the lead time and delivery arrangement in writing.',
           { img: { src: '/renders/rigid-gift-boxes.webp', alt: 'Rigid gift box with a gold band and foil logo on the lid', width: 1400, height: 741, caption: 'A rigid box with foil costs more than a plain folding carton, so use premium finishes where customers will notice them.' } },
         ],
       },
@@ -407,10 +407,10 @@ export const articles: Article[] = [...US_ARTICLES, ...PK_ARTICLES];
 /** Default card pictures by article address, used when a saved article has none. */
 export const CARD_DEFAULTS: Record<string, string> = {
   'custom-packaging-manufacturer-for-us-brands': '/photos/blog-us-sourcing-hero.webp',
-  'custom-mailer-boxes-shopify-dtc-brands': '/photos/prod-kraft-mailer-cream-v1.webp',
-  'custom-packaging-boxes-lahore': '/photos/prod-gift-box-lid.webp',
-  'custom-box-printing-cost-pakistan': '/photos/prod-tuck-cartons.webp',
-  'pharmaceutical-carton-printing-pakistan': '/photos/prod-pharma-pain-relief-v2.webp',
+  'custom-mailer-boxes-shopify-dtc-brands': '/photos/clean-kraft-mailer-v1.webp',
+  'custom-packaging-boxes-lahore': '/photos/clean-rigid-allpack-v1.webp',
+  'custom-box-printing-cost-pakistan': '/photos/clean-tuck-cartons-v1.webp',
+  'pharmaceutical-carton-printing-pakistan': '/photos/clean-pharma-pain-relief-v1.webp',
 };
 export const cardImage = (a: Article) => a.card || CARD_DEFAULTS[a.slug] || a.hero.src;
 

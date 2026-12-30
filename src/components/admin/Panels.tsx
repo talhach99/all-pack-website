@@ -6,8 +6,7 @@ import { inputCls, Label, SaveBar } from './ui';
 
 type Obj = Record<string, string>;
 const COMPANY_FIELDS: { k: string; label: string; hint?: string }[] = [
-  { k: 'whatsapp', label: 'WhatsApp number', hint: 'Digits with country code and no plus sign, for example 923218444590. Every WhatsApp button on the site uses this.' },
-  { k: 'email', label: 'Email address' },
+  { k: 'email', label: 'Email address', hint: 'The only contact shown on the website. Change it here when your domain email is ready.' },
   { k: 'name', label: 'Company name' },
   { k: 'tagline', label: 'Tagline' },
   { k: 'instagram', label: 'Instagram link (optional)', hint: 'Full address starting with https://' },
@@ -21,7 +20,7 @@ export function SettingsPanel({ defaults, saved, saving, onSave, onReset }: { de
   const [dirty, setDirty] = useState(false);
   return (
     <div>
-      <p className="mb-6 max-w-3xl text-[15px] text-secondary">Change a detail here and every place it appears on the website updates: the header, footer, floating WhatsApp button, contact page and every “Request a quote” button.</p>
+      <p className="mb-6 max-w-3xl text-[15px] text-secondary">Change a detail here and every place it appears on the website updates: the footer, contact page, policies, chat assistant and design studio.</p>
       <div className="grid gap-5 sm:grid-cols-2">
         {COMPANY_FIELDS.map(f => <label key={f.k} className={`block ${['address'].includes(f.k) ? 'sm:col-span-2' : ''}`}><Label hint={f.hint}>{f.label}</Label><input className={inputCls} value={v[f.k] ?? ''} onChange={e => { setV({ ...v, [f.k]: e.target.value }); setDirty(true); }} /></label>)}
       </div>

@@ -10,7 +10,7 @@ import { sideDims, renderSide, renderFinishMask, ensureFonts, stockOf, type Desi
 
 export const has3D = (p: StudioProduct) => p.style !== 'apparel';
 
-/** Base surface colour and shine for the chosen material (same colours as the editor). */
+/** Base surface color and shine for the chosen material (same colors as the editor). */
 function stock(material: string) {
   const st = stockOf(material);
   return { color: st.color, rough: st.rough, metal: st.metal };
@@ -131,7 +131,7 @@ async function tote(front: StudioSide, back: StudioSide | undefined, design: Des
 }
 
 const plain = (base: { color: string; rough: number }) => new THREE.MeshStandardMaterial({ color: base.color, roughness: base.rough });
-/** An unprinted face: the board's own colour and grain (kraft fibres, linen…) with paper tooth. */
+/** An unprinted face: the board's own color and grain (kraft fibres, linen…) with paper tooth. */
 async function plainSkin(w: number, h: number, base: { color: string; rough: number; metal?: number }, aniso: number): Promise<THREE.MeshStandardMaterial> {
   const ppi = Math.min(60, 512 / Math.max(w, h, 0.1));
   const art = await renderSide({ name: 'plain', w: String(w), h: String(h), face: 'none' }, { bg: 'none', layers: [] }, ppi, { stock: MATERIAL });
@@ -160,7 +160,7 @@ export function Mockup3D({ product, sides, design, material, height = 460, onPic
     const W = el.clientWidth, H = el.clientHeight;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio)); renderer.setSize(W, H);
-    renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.92; // keeps print colours true
+    renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.92; // keeps print colors true
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();

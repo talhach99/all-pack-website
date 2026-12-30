@@ -13,22 +13,20 @@ export async function POST(req: Request) {
   let b: Record<string, unknown> = {};
   try { b = await req.json(); } catch { return Response.json({ error: 'Invalid request' }, { status: 400 }); }
   if (clip(b.website, 50) || Number(b.elapsed) < 4000) return Response.json({ ok: true });
-  const name = clip(b.name, 120), email = clip(b.email, 200), whatsapp = clip(b.whatsapp, 40), company = clip(b.company, 160);
-  const digits = whatsapp.replace(/\D/g, '');
+  const name = clip(b.name, 120), email = clip(b.email, 200), whatsapp = '', company = clip(b.company, 160);
   if (name.length < 2) return Response.json({ error: 'Please enter your name.', field: 'name' }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return Response.json({ error: 'Please enter a valid email address.', field: 'email' }, { status: 400 });
-  if (digits.length < 10 || digits.length > 15 || !/^[+\d\s()-]+$/.test(whatsapp)) return Response.json({ error: 'Please enter a valid WhatsApp number, for example 0321 1234567.', field: 'whatsapp' }, { status: 400 });
   const db = await getDb();
-  if (!db) return Response.json({ error: 'We could not save your design just now. Please message us on WhatsApp instead.' }, { status: 503 });
+  if (!db) return Response.json({ error: 'We could not save your design just now. Please email us instead.' }, { status: 503 });
   const who = await hashIp(clientIp(req));
-  if (!(await throttle('enquiry', who, 5, 3600))) return Response.json({ error: 'You have sent several requests recently. Please try again later or message us on WhatsApp.' }, { status: 429 });
+  if (!(await throttle('enquiry', who, 5, 3600))) return Response.json({ error: 'You have sent several requests recently. Please try again later or email us.' }, { status: 429 });
 
   const intent = ({ quote: 'Quote request', order: 'Ready to order', question: 'Question' } as Record<string, string>)[clip(b.intent, 20)] ?? 'Quote request';
   const proofs = (Array.isArray(b.proofs) ? b.proofs : []).slice(0, 12).map(p => ({ side: clip((p as Record<string, unknown>)?.side, 60), url: media((p as Record<string, unknown>)?.url) })).filter(p => p.url);
   const files = (Array.isArray(b.files) ? b.files : []).slice(0, 30).map(media).filter(Boolean);
   const id = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
   const design = typeof b.design === 'object' && b.design ? JSON.stringify(b.design) : '{}';
-  if (design.length > 400_000) return Response.json({ error: 'This design is too large to send. Please remove some items or message us on WhatsApp.' }, { status: 413 });
+  if (design.length > 400_000) return Response.json({ error: 'This design is too large to send. Please remove some items or email us.' }, { status: 413 });
   const lines = [
     `DESIGN STUDIO · ${intent} · ref ${id}`,
     company && `Company: ${company}`,

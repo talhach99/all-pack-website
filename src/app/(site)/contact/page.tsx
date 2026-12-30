@@ -1,43 +1,31 @@
 import type { Metadata } from 'next';
 import { getSite, pageMeta } from '@/lib/site';
-import { PhotoBanner, heroTitle } from '@/components/PageHero';
 import { EnquiryForm } from '@/components/EnquiryForm';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('contact', '/contact'); }
 
-export default async function ContactPage() {
+/** Contact page (30 Dec 2026): a plain heading, the quote form, and three short notes beside it. Email is the only contact shown. */
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ product?: string | string[] }> }) {
   const { company, links, copy: t } = await getSite();
-  const wa = links.whatsappLink();
+  const q = (await searchParams).product;
+  const wanted = (typeof q === 'string' ? q : '').replace(/[^\p{L}\p{N} ,.&'’()/-]/gu, '').trim().slice(0, 80);
+  const products = (t['contact.products'] || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const h = 'text-[20px] leading-[1.3]';
+  const p = 'mt-2 text-[17px] leading-[1.6] text-[#555A68]';
   return (
     <main className="ap">
-      <PhotoBanner image={t['hero.contact.banner']} crumb="Contact" title={heroTitle(t, 'contact')} lead={t['hero.contact.lead']}>
-        <a href="#quote" className="ap-btn ap-white">Request a quote</a>
-        {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-btn ap-ghost-light">Chat on WhatsApp</a>}
-        <a href={links.emailLink()} className="ap-btn ap-ghost-light">Email us</a>
-      </PhotoBanner>
-      <section className="px-5 py-16 sm:py-24">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-start gap-8">
-          <div id="quote" className="min-w-0 flex-[999_1_560px] scroll-mt-28 rounded-[28px] border border-[#E8E6E1] p-7 sm:p-11">
-            <h2 className="text-[32px]">Request a quote</h2>
-            <p className="mb-7 mt-2 text-[15px] text-[#5C6272]">Tell us the product, size, quantity, finish and where it ships. We will take care of the rest.</p>
-            <EnquiryForm />
-          </div>
-          <aside className="flex flex-[1_1_340px] flex-col gap-4">
-            <div className="flex flex-col gap-3 rounded-3xl bg-[#0B0D12] p-7 text-white">
-              <span className="text-[13px] font-bold tracking-[.08em] text-[#22C3EE]">FASTEST REPLY · WHATSAPP</span>
-              <p className="text-[15px] leading-relaxed text-[#B9BCC6]">Share your product, size and quantity, and get answers from our packaging team in real time.</p>
-              {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="ap-btn ap-white self-start font-bold text-[#0A208C]">Open WhatsApp</a>}
-            </div>
-            <a href={links.emailLink()} className="ap-lift flex flex-col gap-1.5 rounded-3xl bg-[#F7F7F5] p-7">
-              <span className="ap-kicker">Email</span><span className="text-[20px] font-bold [overflow-wrap:anywhere]">{company.email}</span><span className="text-[15px] text-[#5C6272]">For quotes, artwork and samples</span>
-            </a>
-            <div className="rounded-3xl bg-[#F1EFEB] p-7">
-              <span className="ap-kicker">For an accurate quote</span>
-              <ul className="mt-3 flex flex-col gap-2 text-[15px]">{['The product and its weight', 'Size (length × width × height)', 'Quantity per design', 'Artwork or logo, if available', 'Delivery address and date'].map(x => <li key={x} className="flex gap-2"><span className="text-[#2B43F0]">•</span>{x}</li>)}</ul>
-            </div>
+      <div id="quote" className="mx-auto max-w-[1360px] scroll-mt-24 px-5 pb-20 pt-12 lg:px-10 lg:pb-32 lg:pt-24">
+        <h1 className="text-[42px] leading-[1.06] lg:text-[64px]">{t['contact.title']}</h1>
+        <p className="mt-3 max-w-[640px] text-[17px] leading-[1.6] text-[#555A68] lg:mt-4 lg:text-[20px]">{t['contact.lead']}</p>
+        <div className="mt-9 grid gap-14 lg:mt-16 lg:grid-cols-[2fr_1fr] lg:gap-24">
+          <EnquiryForm products={products} wanted={wanted} email={company.email} />
+          <aside className="flex flex-col gap-9 border-t border-[#DEDBD4] pt-10 lg:border-0 lg:pt-0">
+            <div><h2 className={h}>Email</h2><p className="mt-1"><a href={links.emailLink()} className="inline-flex min-h-[44px] items-center text-[18px] text-[#0A208C] underline decoration-1 underline-offset-[5px] [overflow-wrap:anywhere] hover:decoration-2">{company.email}</a></p></div>
+            <div><h2 className={h}>{t['contact.reply.title']}</h2><p className={p}>{t['contact.reply.text']}</p></div>
+            <div><h2 className={h}>{t['contact.help.title']}</h2><p className={p}>{t['contact.help.text']}</p></div>
           </aside>
         </div>
-      </section>
+      </div>
     </main>
   );
 }

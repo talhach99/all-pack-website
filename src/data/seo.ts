@@ -5,7 +5,7 @@
  * - Titles lead with what people search for ("custom boxes", "offset printing") and stay within 60 characters including the " | ALL PACK" suffix
  *   (49 before it). Titles marked `absolute` already carry the brand and get no suffix.
  * - Descriptions run 140–160 characters: what the page offers, one concrete proof (Heidelberg offset,
- *   in-house finishing, 25+ years, ISO 9001 and Halal) and a clear next step. No two are alike.
+ *   in-house finishing) and a clear next step. No two are alike.
  * Run `npm run seo:check` to verify lengths and duplicates.
  */
 
@@ -19,7 +19,7 @@ export const PAGE_SEO = {
   home: {
     absolute: true,
     title: 'Custom Packaging Boxes, Offset & DTF Printing | ALL PACK',
-    description: 'Custom printed boxes, mailers, pouches, labels and DTF apparel, made to your size. Free digital proof, samples before your full run. ISO 9001 certified.',
+    description: 'Custom cartons, rigid boxes, mailers, paper bags, pouches and labels, printed and finished to your size, with a free digital proof before anything is printed.',
   },
   products: {
     title: 'Custom Boxes, Mailers, Pouches & Labels',
@@ -27,21 +27,21 @@ export const PAGE_SEO = {
   },
   enterprise: {
     title: 'Enterprise Packaging for Growing Brands',
-    description: 'Certified ISO 9001 and Halal packaging production with one dedicated account team, for pharma, food, beauty and e-commerce brands that ship at volume.',
+    description: 'Packaging for brands that order at volume: one contact from quote to delivery, repeat orders to the same specification and an itemized quote in a business day.',
   },
   about: {
     absolute: true,
-    title: 'About ALL PACK | 25+ Years of Packaging and Print',
-    description: 'For more than 25 years ALL PACK has printed cartons, rigid boxes, labels and DTF apparel for leading brands, under ISO 9001 and Halal certified quality.',
+    title: 'About ALL PACK | Packaging and Print Manufacturer',
+    description: 'ALL PACK prints and finishes cartons, rigid boxes, bags and labels for pharmaceutical, food, beauty and retail brands, to an ISO 9001 certified quality system.',
   },
   contact: {
     absolute: true,
     title: 'Get a Custom Packaging Quote | Contact ALL PACK',
-    description: 'Send your product size, quantity and artwork by form, WhatsApp or email, and our packaging team will reply with a clear, itemized quote within one business day.',
+    description: 'Send your product size, quantity and artwork by form or email, and our packaging team will reply with an itemized quote within one business day.',
   },
   insights: {
     title: 'Packaging Blog: Guides, Costs and Ideas',
-    description: 'Packaging guides from a 25-year printer: custom box types and ordering, what drives printed box costs, mailer boxes and pharmaceutical carton printing.',
+    description: 'Practical packaging guides: custom box types and how to order them, what drives printed box costs, mailer boxes and pharmaceutical carton printing explained.',
   },
   finishes: {
     title: 'Packaging Finishes: Foil, Spot UV & Embossing',

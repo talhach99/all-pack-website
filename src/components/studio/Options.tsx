@@ -1,6 +1,6 @@
 'use client';
-/* Size and colour pickers shared by the product page, the editor's Product panel and the send step.
-   Apparel: several sizes at once (stored as "S, M, L") and a Printful-style colour swatch grid. */
+/* Size and color pickers shared by the product page, the editor's Product panel and the send step.
+   Apparel: several sizes at once (stored as "S, M, L") and a Printful-style color swatch grid. */
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { apparelHex, isApparel, sizeList, type StudioProduct } from '@/data/studio';
@@ -43,7 +43,7 @@ export function MaterialPicker({ product, opts, setOpts, chip }: { product: Stud
   if (!swatches) return <div className="flex flex-wrap gap-1.5">{product.materials.map(z => chip(opts.material === z, z, () => setOpts({ ...opts, material: z })))}</div>;
   return (
     <div>
-      <div className="mb-2 text-[13px] text-[#55534D]">Colour: <b className="text-[#0B0D12]">{opts.material || 'choose one'}</b> <span className="text-[#8A8578]">· {product.materials.length} colours</span></div>
+      <div className="mb-2 text-[13px] text-[#55534D]">Color: <b className="text-[#0B0D12]">{opts.material || 'choose one'}</b> <span className="text-[#8A8578]">· {product.materials.length} colors</span></div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(30px,1fr))] gap-1.5">
         {product.materials.map(m => {
           const hex = apparelHex(m) || '#DDD', on = opts.material === m;

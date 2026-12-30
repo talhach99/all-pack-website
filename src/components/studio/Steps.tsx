@@ -130,7 +130,7 @@ export function ShareLink({ product, sides, design, opts }: { product: StudioPro
   return <button type="button" onClick={save} disabled={state === 'busy'} className="ap-sbtn h-11 justify-center">{state === 'busy' ? <Loader2 size={16} className="animate-spin" /> : <Link2 size={16} />}{state === 'err' ? 'Could not save — try again' : 'Save and share a link'}</button>;
 }
 
-/** Apparel preview: every printed side on its garment outline (front, back, sleeves) in the chosen colour. */
+/** Apparel preview: every printed side on its garment outline (front, back, sleeves) in the chosen color. */
 export function ShirtMockup({ product, sides, design, material }: { product: StudioProduct; sides: StudioSide[]; design: Design; material: string }) {
   const kind = garmentKind(product), fabric = fabricColor(material), dark = isDark(fabric);
   const view = (s: StudioSide) => {
@@ -166,7 +166,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
 }) {
   const t0 = useRef(Date.now());
   const [intent, setIntent] = useState<(typeof INTENTS)[number]['id']>('quote');
-  const [f, setF] = useState({ name: '', company: '', email: '', whatsapp: '', notes: '', website: '' });
+  const [f, setF] = useState({ name: '', company: '', email: '', country: '', notes: '', website: '' });
   const [help, setHelp] = useState(opts.later === 'designers' && opts.start === 'later');
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState<{ text: string; field?: string; fields?: string[] } | null>(null);
@@ -178,7 +178,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
   const missing = [
     product.methods.length > 1 && !opts.method ? 'printing method' : '',
     product.style === 'apparel' ? (!pickedSizes(product, opts).length ? 'sizes' : '') : (product.sizes.length > 1 && !opts.size) || (/custom/i.test(opts.size) && !customReady(opts, isBoxStyle(product.style || 'flat'))) ? 'size' : '',
-    product.materials.length > 1 && !opts.material ? (product.style === 'apparel' ? 'colour' : 'material') : '',
+    product.materials.length > 1 && !opts.material ? (product.style === 'apparel' ? 'color' : 'material') : '',
   ].filter(Boolean);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(null);
@@ -187,8 +187,6 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
     const probs: [string, string][] = [];
     if (f.name.trim().length < 2) probs.push(['name', 'your name']);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) probs.push(['email', 'a valid email address']);
-    const digits = f.whatsapp.replace(/\D/g, '');
-    if (digits.length < 10 || digits.length > 15 || !/^[+\d\s()-]+$/.test(f.whatsapp.trim())) probs.push(['whatsapp', 'a valid WhatsApp number']);
     const qn = totalQty();
     const minQ = parseInt(String(product.minQty ?? '').replace(/[^\d]/g, ''), 10) || 0;
     if (intent !== 'question') {
@@ -213,17 +211,17 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
       const finishes = [...new Set(Object.values(design).flatMap(sd => sd.layers.flatMap(l => (l.finish && !l.hidden ? [l.finish] : []))))];
       const r = await fetch('/api/studio/send', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...f, notes: [planText(opts), f.notes].filter(Boolean).join('\n\n'), intent, designHelp: help, qty: opts.qty, product: product.name, size: sizeText(opts, product), material: opts.material, method: opts.method, finishes, proofs, files: [...used].filter(u => u.startsWith('/media/')), design: payload(product, sides, design, opts), elapsed: Date.now() - t0.current }),
+        body: JSON.stringify({ ...f, notes: [f.country.trim() ? `Deliver to: ${f.country.trim()}` : '', planText(opts), f.notes].filter(Boolean).join('\n\n'), intent, designHelp: help, qty: opts.qty, product: product.name, size: sizeText(opts, product), material: opts.material, method: opts.method, finishes, proofs, files: [...used].filter(u => u.startsWith('/media/')), design: payload(product, sides, design, opts), elapsed: Date.now() - t0.current }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErr({ text: j.error || 'Something went wrong. Please try again.', field: j.field }); setBusy(''); return; }
       onSent(j.ref || 'sent');
-    } catch (x) { setErr({ text: (x as Error).message || 'Something went wrong. Please try again or message us on WhatsApp.' }); setBusy(''); }
+    } catch (x) { setErr({ text: (x as Error).message || 'Something went wrong. Please try again or email us.' }); setBusy(''); }
   };
   void uploads;
 
   const input = 'h-12 w-full rounded-xl border border-[#E3E6EE] bg-white px-3.5 text-[15px] outline-none transition focus:border-[#2B43F0] focus:ring-2 focus:ring-[#2B43F0]/15';
-  const field = (k: 'name' | 'company' | 'email' | 'whatsapp', label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
+  const field = (k: 'name' | 'company' | 'email' | 'country', label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">{label}</span>
       <input className={cx(input, (err?.field === k || err?.fields?.includes(k)) && '!border-[#DC2626] ring-2 ring-[#DC2626]/15')} value={f[k]} onChange={set(k)} {...props} /></label>
   );
@@ -250,13 +248,13 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
               <legend className="px-1 text-[15px] font-bold">Your options</legend>
               <div><div className="mb-2 text-[13px] font-semibold text-[#374151]">Printing</div><MethodCards product={product} opts={opts} setOpts={setOpts} /></div>
               {product.sizes.length > 0 && <div><div className="mb-2 text-[13px] font-semibold text-[#374151]">{product.style === 'apparel' ? 'Sizes' : 'Size'}</div><SizePicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <button key={z} type="button" aria-pressed={on} onClick={onClick} className={cx('min-h-10 rounded-lg border px-3.5 py-2 text-[13.5px] font-semibold transition', on ? 'border-[#0B0D12] ring-1 ring-[#0B0D12]' : 'border-[#E3E6EE] hover:border-[#B9B2A3]')}>{z}</button>} />{/custom/i.test(opts.size) && product.style !== 'apparel' && <div className="mt-2.5 max-w-[420px]"><CustomSize box={isBoxStyle(product.style || 'flat')} opts={opts} setOpts={setOpts} /></div>}</div>}
-              {product.materials.length > 0 && <div><div className="mb-2 text-[13px] font-semibold text-[#374151]">{product.style === 'apparel' ? 'Colour' : 'Material'}</div><MaterialPicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <button key={z} type="button" aria-pressed={on} onClick={onClick} className={cx('min-h-10 rounded-lg border px-3.5 py-2 text-[13.5px] font-semibold transition', on ? 'border-[#0B0D12] ring-1 ring-[#0B0D12]' : 'border-[#E3E6EE] hover:border-[#B9B2A3]')}>{z}</button>} /></div>}
+              {product.materials.length > 0 && <div><div className="mb-2 text-[13px] font-semibold text-[#374151]">{product.style === 'apparel' ? 'Color' : 'Material'}</div><MaterialPicker product={product} opts={opts} setOpts={setOpts} chip={(on, z, onClick) => <button key={z} type="button" aria-pressed={on} onClick={onClick} className={cx('min-h-10 rounded-lg border px-3.5 py-2 text-[13.5px] font-semibold transition', on ? 'border-[#0B0D12] ring-1 ring-[#0B0D12]' : 'border-[#E3E6EE] hover:border-[#B9B2A3]')}>{z}</button>} /></div>}
             </fieldset>
             <div className="grid gap-4 sm:grid-cols-2">
               {field('name', 'Your name', { autoComplete: 'name', required: true })}
               {field('company', 'Company (optional)', { autoComplete: 'organization' })}
               {field('email', 'Email', { type: 'email', autoComplete: 'email', required: true })}
-              {field('whatsapp', 'WhatsApp number', { type: 'tel', autoComplete: 'tel', placeholder: 'Number with country code', required: true })}
+              {field('country', 'Country of delivery', { autoComplete: 'country-name' })}
             </div>
             {product.style === 'apparel' && <div><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">How many of each size?</span><SizeQuantities product={product} opts={opts} setOpts={setOpts} inputCls={input} /></div>}
             <div className="grid gap-4 sm:grid-cols-2">
@@ -266,7 +264,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
 
             </div>
             <label className="block"><span className="mb-1.5 block text-[13px] font-semibold text-[#374151]">Anything else we should know? (optional)</span>
-              <textarea className={cx(input, 'h-28 resize-none py-3')} value={f.notes} onChange={set('notes')} placeholder="Delivery city, deadline, finishes such as foil or matte lamination…" maxLength={3000} /></label>
+              <textarea className={cx(input, 'h-28 resize-none py-3')} value={f.notes} onChange={set('notes')} placeholder="Deadline, finishes such as foil or matte lamination…" maxLength={3000} /></label>
             <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-[#F6F7FB] p-4">
               <input type="checkbox" checked={help} onChange={e => setHelp(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#2B43F0]" />
               <span className="text-[14px] leading-[1.5]"><b>I’d like help with my design.</b> <span className="text-[#4B5563]">Our designers will tidy it up or create it from your notes.</span></span>
@@ -286,7 +284,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
                 <div className="mt-4 grid grid-cols-3 gap-2">
                   {designed.map(s => { const d = sideDims(s); return <div key={s.name} className="text-center"><div className="grid aspect-square place-items-center rounded-lg bg-[#F6F7FB] p-1.5"><SideView w={d.w} h={d.h} sd={design[s.name]} stock={opts.material} className="max-h-full max-w-full shadow-sm" /></div><div className="mt-1 truncate text-[11px] font-semibold text-[#6B7280]">{s.name}</div></div>; })}
                 </div>
-              ) : planShort(opts) ? <p className="mt-4 rounded-xl bg-[#F3FBF5] p-3 text-[12.5px] font-semibold text-[#1E6B3E]">{planShort(opts)}</p> : <p className="mt-4 rounded-xl bg-[#FFFBEB] p-3 text-[12.5px] font-semibold text-[#92400E]">No design yet — that’s fine. Tick “help with my design” and describe what you need.</p>}
+              ) : planShort(opts) ? <p className="mt-4 rounded-xl bg-[#F3FBF5] p-3 text-[12.5px] font-semibold text-[#1E6B3E]">{planShort(opts)}</p> : <p className="mt-4 rounded-xl bg-[#FFFBEB] p-3 text-[12.5px] font-semibold text-[#92400E]">No design yet? That’s fine. Tick “help with my design” and describe what you need.</p>}
             </div>
             <div className="rounded-3xl border border-[#E6E8EF] bg-white p-5">
               <Label>What happens next</Label>
@@ -297,7 +295,7 @@ export function SendStep({ product, sides, design, opts, setOpts, uploads, copy,
               </ol>
               <p className="mt-4 flex items-center gap-1.5 text-[12.5px] text-[#6B7280]"><Check size={14} className="text-[#16A34A]" />Nothing prints until you approve the proof.</p>
             </div>
-            <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="text-center text-[13px] font-semibold text-[#2B43F0]">Prefer WhatsApp? Message us directly</a>
+            <a href={links.help} className="text-center text-[13px] font-semibold text-[#2B43F0]">Prefer email? {links.email}</a>
           </aside>
         </div>
       </main>
