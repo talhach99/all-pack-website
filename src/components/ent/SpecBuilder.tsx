@@ -8,25 +8,25 @@ type Props = { options: Record<PackId, SpecOption>; finishes: string[]; words: {
 const NAVY = '#0A1433', DIM = '#6E6C66';
 
 export function SpecBuilder({ options, finishes, words }: Props) {
-  const { attach, attached } = useEnt();
-  const [id, setId] = useState<PackId>('carton');
+  const { attach, attached, pack, setPack } = useEnt();
+  const [id, setId] = useState<PackId>(pack);
   const [unit, setUnit] = useState<Unit>('mm');
-  const [size, setSize] = useState<Size>(PACKS.carton.def);
-  const [raw, setRaw] = useState({ l: show(PACKS.carton.def.l, 'mm'), w: show(PACKS.carton.def.w, 'mm'), h: show(PACKS.carton.def.h, 'mm') });
-  const [board, setBoard] = useState(options.carton.boards[0] ?? '');
-  const [print, setPrint] = useState(options.carton.prints[0] ?? '');
+  const [size, setSize] = useState<Size>(PACKS[id].def);
+  const [raw, setRaw] = useState({ l: show(PACKS[id].def.l, 'mm'), w: show(PACKS[id].def.w, 'mm'), h: show(PACKS[id].def.h, 'mm') });
+  const [board, setBoard] = useState(options[id].boards[0] ?? '');
+  const [print, setPrint] = useState(options[id].prints[0] ?? '');
   const [fin, setFin] = useState<string[]>([]);
-  const [qty, setQty] = useState(comma(Number(PACKS.carton.qty)));
+  const [qty, setQty] = useState(comma(Number(PACKS[id].qty)));
   const [saving, setSaving] = useState(false);
   const p = PACKS[id], opt = options[id];
   const flat = useMemo(() => flatFor(id, size), [id, size]);
 
   const text = (s: Size, u: Unit) => ({ l: show(s.l, u), w: show(s.w, u), h: show(s.h, u) });
   const choose = (n: PackId) => {
-    if (n === id) return;
     setId(n); setSize(PACKS[n].def); setRaw(text(PACKS[n].def, unit)); setQty(comma(Number(PACKS[n].qty)));
     setBoard(options[n].boards[0] ?? ''); setPrint(options[n].prints[0] ?? '');
   };
+  if (pack !== id) choose(pack); // chosen in the tiles at the top of the page, or in the row below
   const swap = (u: Unit) => { if (u !== unit) { setUnit(u); setRaw(text(size, u)); } };
   const wrong = (k: keyof Size, v = raw[k]) => { const n = toMm(v, unit); return !(n >= p.min[k] - .3 && n <= p.max[k] + .3); };
   const type = (k: keyof Size, v: string) => { setRaw(o => ({ ...o, [k]: v })); if (!wrong(k, v)) setSize(o => ({ ...o, [k]: toMm(v, unit) })); };
@@ -52,7 +52,7 @@ export function SpecBuilder({ options, finishes, words }: Props) {
   return (
     <div className="grid gap-7 lg:grid-cols-[360px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
       <div className="order-2 grid content-start gap-6 lg:order-1 lg:row-span-2">
-        <Choice label="Structure" options={PACK_IDS.map(k => ({ id: k, name: PACKS[k].name }))} on={[id]} pick={v => choose(v as PackId)} />
+        <Choice label="Structure" options={PACK_IDS.map(k => ({ id: k, name: PACKS[k].name }))} on={[id]} pick={v => setPack(v as PackId)} />
         <div>
           <div className="flex items-center justify-between">
             <p className="text-[15px] font-semibold" id="sp-size">Outside size</p>

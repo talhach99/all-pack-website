@@ -1,4 +1,5 @@
 'use client';
+import type { PackId } from '@/lib/pack';
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
 /** What the visitor builds on the Enterprise page (specification, brand, launch date) travels with the request form at the end. */
@@ -9,6 +10,8 @@ export const BRAND_COLORS = [
 ];
 export const SAMPLE_NAME = 'Maren';
 type Ctx = {
+  /** Structure chosen in the top tiles or in the builder; both show the same one. */
+  pack: PackId; setPack: (v: PackId) => void;
   brand: string; setBrand: (v: string) => void; color: string; setColor: (v: string) => void;
   attached: Attached[]; attach: (a: Attached, go?: boolean) => void; detach: (id: Attached['id']) => void;
 };
@@ -16,6 +19,7 @@ const C = createContext<Ctx | null>(null);
 export const useEnt = () => { const v = useContext(C); if (!v) throw new Error('EntProvider missing'); return v; };
 
 export function EntProvider({ children }: { children: React.ReactNode }) {
+  const [pack, setPack] = useState<PackId>('shipping');
   const [brand, setBrand] = useState('');
   const [color, setColor] = useState(BRAND_COLORS[0].hex);
   const [attached, set] = useState<Attached[]>([]);
@@ -24,7 +28,7 @@ export function EntProvider({ children }: { children: React.ReactNode }) {
     if (go) requestAnimationFrame(() => document.getElementById('start')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
   }, []);
   const detach = useCallback((id: Attached['id']) => set(o => o.filter(x => x.id !== id)), []);
-  const v = useMemo(() => ({ brand, setBrand, color, setColor, attached, attach, detach }), [brand, color, attached, attach, detach]);
+  const v = useMemo(() => ({ pack, setPack, brand, setBrand, color, setColor, attached, attach, detach }), [pack, brand, color, attached, attach, detach]);
   return <C.Provider value={v}>{children}</C.Provider>;
 }
 

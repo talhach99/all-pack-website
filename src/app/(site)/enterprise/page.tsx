@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { getSite, pageMeta } from '@/lib/site';
 import { PACKS, PACK_IDS, pieces, type PackId } from '@/lib/pack';
 import { EntProvider } from '@/components/ent/context';
+import { EntHero } from '@/components/ent/EntHero';
+import { hexOr } from '@/lib/color';
 import { SpecBuilder, type SpecOption } from '@/components/ent/SpecBuilder';
 import { Lineup } from '@/components/ent/Lineup';
 import { Finishes } from '@/components/ent/Finishes';
@@ -14,7 +16,7 @@ const lines = (v?: string) => (v || '').split('\n').map(x => x.trim()).filter(Bo
 const H2 = 'text-[34px] leading-[1.1] lg:text-[52px]', LEAD = 'text-[17px] leading-[1.6] text-[#555A68] lg:text-[19px]';
 
 /**
- * Enterprise page (owner pick "Best of all", 30 Dec 2026): specification builder → one brand on every pack → one name, five finishes →
+ * Enterprise page (owner pick "Best of all", 30 Dec 2026): pick a structure → specification builder → one brand on every pack → one name, five finishes →
  * launch-date planner → terms → request form. What the visitor builds is attached to the form (EntProvider).
  * Boards, printing methods and smallest orders come from the Design Studio products, everything else from Page text → Enterprise page.
  */
@@ -30,9 +32,11 @@ export default async function EnterprisePage() {
   return (
     <main className="ap">
       <EntProvider>
-        <section className="ap-wrap pb-[72px] pt-11 lg:pb-32 lg:pt-[88px]">
-          <h1 className="max-w-[860px] text-balance text-[42px] leading-[1.06] lg:text-[76px]">{t('spec.title')}</h1>
-          <p className={`mt-4 max-w-[460px] lg:mt-6 ${LEAD}`}>{t('spec.text')}</p>
+        <EntHero color={hexOr(t('hero.color'), '#561F2C')} words={{ title: t('hero.title'), text: t('hero.text'), image: t('hero.image'), imageAlt: t('hero.imageAlt'), pick: t('hero.pick'), button: t('hero.button'), unsure: t('hero.unsure'), unsureButton: t('hero.unsureButton') }} />
+
+        <section id="build" className="ap-wrap pb-[72px] pt-14 lg:pb-32 lg:pt-[104px]">
+          <h2 className={`max-w-[860px] text-balance ${H2}`}>{t('spec.title')}</h2>
+          <p className={`mt-3.5 max-w-[460px] ${LEAD}`}>{t('spec.text')}</p>
           <div className="mt-8 lg:mt-14"><SpecBuilder options={options} finishes={lines(t('spec.finishes'))} words={{ pdf: t('spec.pdf'), quote: t('spec.button'), note: t('spec.note') }} /></div>
         </section>
 
