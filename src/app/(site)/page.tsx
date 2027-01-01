@@ -131,11 +131,11 @@ export default async function Home() {
         <div className="mv-light h-[340px] sm:h-[460px] lg:h-auto lg:min-h-[720px]"><img data-par="-.05" {...rs(t['hm.close.photo'], '(max-width: 1024px) 140vw, 70vw')} alt="Close view of gold foil lines on the corner of a navy box" width={1600} height={1067} loading="lazy" className="absolute inset-x-0 top-[-7%] h-[114%] w-full max-w-none object-cover object-[38%_50%]" /></div>
       </section>
 
-      <section className="overflow-hidden text-white" style={{ background: hexOr(t['hm.map.color'], '#561F2C') }}>
-        <div className={`${WRAP} py-[72px] lg:py-[110px]`}>
-          <WorldMap words={{ title: <h2 className="max-w-[520px] text-balance text-[38px] leading-[1.06] !text-white lg:text-[clamp(48px,4.6vw,66px)]"><Rise text={t['hm.map.title']} /></h2>, intro: t['hm.map.intro'], pick: t['hm.map.pick'], idle: t['hm.map.idle'], text: t['hm.map.text'], button: t['hm.map.button'] }} />
+      <section className="overflow-hidden bg-white">
+        <div className={`${WRAP} py-[72px] lg:py-[120px]`}>
+          <WorldMap words={{ title: <h2 className="max-w-[520px] text-balance text-[38px] leading-[1.06] lg:text-[clamp(46px,4.4vw,62px)]"><Rise text={t['hm.map.title']} /></h2>, intro: t['hm.map.intro'], pick: t['hm.map.pick'], idle: t['hm.map.idle'], text: t['hm.map.text'], button: t['hm.map.button'] }} />
           {facts.length > 0 && <dl className={`mt-10 grid gap-x-6 gap-y-9 lg:mt-16 ${facts.length === 3 ? 'sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'}`}>
-            {facts.map(f => <div key={f.label} className="flex flex-col-reverse justify-end border-t border-white/25 pt-5"><dt className="mt-1.5 text-[15px] leading-[1.45] text-[#EBD3CE] lg:text-[17px]">{f.label}</dt><dd className="text-[34px] font-semibold leading-[1.1] tracking-[-.03em] text-white lg:whitespace-nowrap lg:text-[clamp(38px,3.6vw,52px)]"><CountUp value={f.value} /></dd></div>)}
+            {facts.map(f => <div key={f.label} className="flex flex-col-reverse justify-end border-t border-[#DEDBD4] pt-5"><dt className="mt-1.5 text-[15px] leading-[1.45] text-[#555A68] lg:text-[17px]">{f.label}</dt><dd className="text-[34px] font-semibold leading-[1.1] tracking-[-.03em] text-[#0A1433] lg:whitespace-nowrap lg:text-[clamp(38px,3.6vw,52px)]"><CountUp value={f.value} /></dd></div>)}
           </dl>}
         </div>
       </section>
