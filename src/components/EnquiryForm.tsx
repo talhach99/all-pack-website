@@ -81,7 +81,7 @@ export function EnquiryForm({ products, wanted = '', country = '', email, source
     return (
       <div ref={top} role="status" className="flex min-h-[320px] flex-col items-start justify-center bg-[#F2F0EC] px-6 py-12 lg:px-14">
         <h2 className="text-[28px] leading-[1.15] lg:text-[34px]">Your request is with us.</h2>
-        <p className="mt-3 max-w-[460px] text-[17px] leading-[1.6] text-[#555A68]">We will reply by email within the hour.</p>
+        <p className="mt-3 max-w-[460px] text-[17px] leading-[1.6] text-[#555A68]">We will reply by email within one day.</p>
         <button type="button" onClick={() => { shown.current = Date.now(); setState('idle'); }} className="ap-tlink mt-5">Send another request</button>
       </div>
     );

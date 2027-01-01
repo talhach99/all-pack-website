@@ -83,7 +83,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const mins = readMinutes(a);
   const related = (a.related ?? []).map(getArticle).filter((x): x is NonNullable<typeof x> => !!x);
   const quote = '/contact';
-  const office = 'We reply within the hour.';
+  const office = 'We reply within one day.';
   const toc = [...a.sections.map(s => ({ id: slugify(s.heading), text: s.heading })), ...(a.faqs.length ? [{ id: 'faq', text: 'Frequently asked questions' }] : [])];
   const mid = a.sections.length >= 6 ? Math.floor(a.sections.length / 2) : -1;
   const takeaways = (a.takeaways ?? []).filter(Boolean);
