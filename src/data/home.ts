@@ -26,7 +26,7 @@ export const HOME_PRODUCTS: HomeProduct[] = [
 ];
 export type HomeIndustry = { name: string; text?: string; link: string; /** Picture of the panel; empty = first photo of the product group. */ image?: string; color?: string };
 export const HOME_INDUSTRIES: HomeIndustry[] = [
-  { name: 'Pharmaceuticals', text: 'Cartons and leaflets printed to your approved artwork, with room for batch and expiry data.', link: '/products#pharma', image: c('pharma-immune'), color: '#2F5570' },
+  { name: 'Pharmaceuticals', text: 'Cartons and leaflets printed to your approved artwork, with room for batch and expiry data.', link: '/products#pharma', image: c('pharma-cartons'), color: '#2F5570' },
   { name: 'Beauty', text: 'Cartons, sets and gift boxes, finished with foil, embossing or soft-touch.', link: '/products#cartons', image: c('cosmetic-carton'), color: '#9A5546' },
   { name: 'Food', text: 'Boxes and pouches for bakery, snack and takeaway brands, on food-grade board.', link: '/products#food', image: c('takeaway-box'), color: '#B0693F' },
   { name: 'Retail', text: 'Paper bags, rigid boxes and hang tags that carry your brand out of the store.', link: '/products#bags', image: c('paper-bags'), color: '#5E2634' },
@@ -83,7 +83,7 @@ export const PRODUCT_TILES: ProductTile[] = [
 ];
 /** "Who we make it for" on the About page: same tiles, one per kind of customer. */
 export const ABOUT_TILES: ProductTile[] = [
-  { name: 'Pharmaceutical', image: c('pharma-immune'), link: '#pharma' },
+  { name: 'Pharmaceutical', image: c('pharma-cartons'), link: '#pharma' },
   { name: 'Food', image: c('takeaway-box'), link: '#food' },
   { name: 'Beauty', image: c('cosmetic-carton'), link: '#cartons' },
   { name: 'Retail', image: c('paper-bags'), link: '#bags' },
@@ -96,7 +96,7 @@ const n = (name: string, file: string): CatalogItem => ({ name, src: c(file), fi
 export const CATALOG: CatalogSection[] = [
   { id: 'rigid', color: '#8A93BD', min: 'From 100 pieces', group: 'Boxes', title: 'Rigid boxes', desc: 'Lift-off lid, drawer and magnetic boxes for launches and gifts.', items: [n('Lift-off lid gift box', 'rigid-allpack'), n('Gift box with ribbon', 'gift-box-ribbon'), n('Cosmetic gift set box', 'cosmetic-gift-box'), n('Watch gift box', 'watch-gift-box'), n('Kraft gift box with ribbon', 'kraft-gift-box-ribbon'), { name: 'Hard drawer boxes' }] },
   { id: 'cartons', color: '#C98B7A', min: 'From 500 pieces', group: 'Boxes', title: 'Folding cartons', desc: 'Printed cartons for cosmetics, food and retail products.', items: [n('Cosmetic cartons', 'cosmetic-carton'), n('Tuck-end cartons', 'tuck-cartons')] },
-  { id: 'pharma', color: '#8FB3C9', min: 'From 1,000 pieces', group: 'Boxes', title: 'Pharmaceutical cartons', desc: 'Cartons and leaflets printed to your approved artwork, with room for batch and expiry data.', items: [n('Pain relief cartons', 'pharma-pain-relief'), n('Allergy tablet cartons', 'pharma-allergy'), n('Skin cream cartons', 'pharma-skin-cream'), n('Vitamin C cartons', 'pharma-vitamin-c'), n('Immune support cartons', 'pharma-immune'), { name: 'Inserts and leaflets' }] },
+  { id: 'pharma', color: '#8FB3C9', min: 'From 1,000 pieces', group: 'Boxes', title: 'Pharmaceutical cartons', desc: 'Cartons and leaflets printed to your approved artwork, with room for batch and expiry data.', items: [n('Pain relief cartons', 'pharma-pain-relief'), n('Allergy tablet cartons', 'pharma-allergy'), n('Skin cream cartons', 'pharma-skin-cream'), n('Vitamin C cartons', 'pharma-vitamin-c'), n('Immune support cartons', 'pharma-cartons'), { name: 'Inserts and leaflets' }] },
   { id: 'mailer', color: '#8E6470', min: 'From 100 pieces', group: 'Boxes', title: 'Mailer and shipping boxes', desc: 'Mailers for online orders and corrugated boxes for storage and freight.', items: [n('Kraft mailer boxes', 'kraft-mailer'), n('Shipping boxes', 'shipping-boxes-stacked'), n('Boxes with tissue', 'shipping-box-open'), n('3-ply and 5-ply boxes', 'ply-cartons'), { name: 'Roll-end mailers' }, { name: 'Printed shipping boxes' }, { name: 'Subscription boxes' }, { name: 'Industrial boxes' }] },
   { id: 'food', color: '#DB9A6B', min: 'From 500 pieces', group: 'Boxes', title: 'Food boxes', desc: 'Boxes for bakery, snack and takeaway brands, on food-grade board.', items: [n('Takeaway boxes', 'takeaway-box'), n('Pizza and bakery boxes', 'food-pizza-box'), { name: 'Window food boxes' }, { name: 'Cake and cupcake boxes' }, { name: 'Burger boxes' }, { name: 'Printed butter paper' }] },
   { id: 'bags', color: '#B26045', min: 'From 500 pieces', group: 'Bags and pouches', title: 'Paper bags', desc: 'Kraft, white or colored stock, for retail and gifting.', items: [n('Retail paper bags', 'paper-bags')] },

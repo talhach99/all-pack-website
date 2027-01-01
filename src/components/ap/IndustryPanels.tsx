@@ -14,7 +14,7 @@ export function IndustryPanels({ items, cta }: { items: IndustryPanel[]; cta: st
     <ul className="ip">
       {items.map((x, i) => (
         <li key={x.name} className={i === on ? 'on' : ''} style={{ background: x.color }} onPointerEnter={e => { if (e.pointerType === 'mouse') setOn(i); }}>
-          {x.img && <img {...rs(x.img, '(max-width: 1023px) 100vw, 620px')} alt="" width={960} height={720} loading="lazy" decoding="async" className={x.cut ? 'ip-cut' : 'ip-photo'} />}
+          {x.img && <img {...rs(x.img, '(max-width: 1023px) 100vw, 620px')} alt="" width={960} height={720} loading="lazy" decoding="async" className={x.cut ? 'ip-cut' : 'ip-photo'} style={x.img.includes('pharma-cartons') ? { ['--sx' as string]: '14%' } : undefined} />}
           <div className="ip-text">
             <h3>{x.name}</h3>
             <div className="ip-more"><div>{x.text && <p>{x.text}</p>}<span className="ip-go">{cta} <ArrowRight size={17} strokeWidth={1.8} aria-hidden="true" /></span></div></div>
