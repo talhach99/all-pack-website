@@ -46,6 +46,8 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
   const note = copy['site.announcement'], noteHref = copy['site.announcement.link'];
   return (
     <>
+      {/* Marks the public website for the 90% computer size in globals.css. */}
+      <i className="site-size" hidden />
       {opener && <Opener logo={copy['site.logo']} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
       {note && (
