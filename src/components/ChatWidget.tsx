@@ -219,7 +219,7 @@ export function ChatWidget({ copy, mail, instant }: Props) {
                           {m.actions.map((a, k) => <ActionBtn key={k} a={a} primary={k === 0} sent={m.lead === 'sent'} onQuote={() => showForm(i)} mail={mail} />)}
                         </div>
                       )}
-                      {m.lead === 'form' && <LeadForm session={session} onDone={() => setMsgs(v => v.map((x, j): Msg => (j === i ? { ...x, lead: 'sent' } : x)).concat({ role: 'assistant', content: 'Thank you. Your request and this conversation are with the ALL PACK team, and they will reply by email within one business day.' }))} onCancel={() => setMsgs(v => v.map((x, j) => (j === i ? { ...x, lead: undefined } : x)))} />}
+                      {m.lead === 'form' && <LeadForm session={session} onDone={() => setMsgs(v => v.map((x, j): Msg => (j === i ? { ...x, lead: 'sent' } : x)).concat({ role: 'assistant', content: 'Thank you. Your request and this conversation are with the ALL PACK team, and they will reply by email within the hour.' }))} onCancel={() => setMsgs(v => v.map((x, j) => (j === i ? { ...x, lead: undefined } : x)))} />}
                     </Answer>
                     {i === lastBot && !busy && !m.streaming && m.lead !== 'form' && !!m.suggestions?.length && <Next items={m.suggestions} onPick={send} />}
                   </div>

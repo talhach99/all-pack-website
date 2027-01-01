@@ -135,7 +135,7 @@ export default async function Home() {
         <div className={`${WRAP} py-[72px] lg:py-[120px]`}>
           <h2 className={`max-w-[760px] text-balance ${H2}`}><Rise text={t['hm.map.title']} /></h2>
           <div className="mt-7 lg:mt-10"><WorldMap words={{ pick: t['hm.map.pick'], idle: t['hm.map.idle'], text: t['hm.map.text'], button: t['hm.map.button'] }} /></div>
-          {facts.length > 0 && <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-9 lg:mt-16 lg:grid-cols-4">
+          {facts.length > 0 && <dl className={`mt-10 grid gap-x-6 gap-y-9 lg:mt-16 ${facts.length === 3 ? 'sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'}`}>
             {facts.map(f => <div key={f.label} className="flex flex-col-reverse justify-end border-t border-[#0A1433]/20 pt-5"><dt className="mt-1.5 text-[15px] leading-[1.45] text-[#555A68] lg:text-[17px]">{f.label}</dt><dd className="text-[34px] font-semibold leading-[1.1] tracking-[-.03em] text-[#0A1433] lg:whitespace-nowrap lg:text-[clamp(38px,3.6vw,52px)]"><CountUp value={f.value} /></dd></div>)}
           </dl>}
         </div>

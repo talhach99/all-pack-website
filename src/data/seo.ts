@@ -27,7 +27,7 @@ export const PAGE_SEO = {
   },
   enterprise: {
     title: 'Enterprise Packaging for Growing Brands',
-    description: 'Set the size, board and finish of your box, save the drawing as a PDF, plan the launch date and send it all for an itemized quote in one business day.',
+    description: 'Set the size, board and finish of your box, save the drawing as a PDF, plan the launch date and send it all for an itemized quote within the hour.',
   },
   about: {
     absolute: true,
@@ -37,7 +37,7 @@ export const PAGE_SEO = {
   contact: {
     absolute: true,
     title: 'Get a Custom Packaging Quote | Contact ALL PACK',
-    description: 'Send your product size, quantity and artwork by form or email, and our packaging team will reply with an itemized quote within one business day.',
+    description: 'Send your product size, quantity and artwork by form or email, and our packaging team will reply by email with an itemized quote within the hour.',
   },
   insights: {
     title: 'Packaging Blog: Guides, Costs and Ideas',
