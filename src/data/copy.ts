@@ -43,7 +43,7 @@ export const COPY: CopyField[] = [
   f('Homepage', 'hm.industries.text', 'Industries: line beside the heading', 'Each product has its own rules for strength, safety and shelf. Pick yours to see what we make for it.', 'long'),
   f('Homepage', 'hm.industries.link', 'Industries: link in each panel', 'See products'),
   f('Homepage', 'hm.draw.title', 'Drawing and box: heading', 'From a drawing to the box in your hand.'),
-  f('Homepage', 'hm.draw.text', 'Drawing and box: text', 'Drag the line. You approve the size and artwork first, and we print after that.', 'long'),
+  f('Homepage', 'hm.draw.text', 'Drawing and box: text', 'Drag the round handle. You approve the size and artwork first, and we print after that.', 'long'),
   f('Homepage', 'hm.draw.link', 'Drawing and box: link text (opens How it works)', 'See how it works'),
   f('Homepage', 'hm.draw.label', 'Drawing and box: description of the slider for screen readers', 'Move between the drawing and the finished box'),
   f('Homepage', 'hm.draw.image', 'Drawing and box: finished box', '/photos/cut-hero-carton-v1.webp', 'image', 'The drawing is traced from this picture, so change it only together with the drawing.'),
