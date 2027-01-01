@@ -14,7 +14,7 @@ export const COPY: CopyField[] = [
   f('Announcement bar', 'site.announcement.link', 'Announcement link (optional)', '', 'text', 'For example /contact'),
 
   f('Movement', 'site.motion', 'Show the movement on the website (yes or no)', 'yes', 'text', 'Type no to switch off every effect: rising headings, color fills, moving photos and the header that slides away.'),
-  f('Movement', 'site.opener', 'Show the navy logo screen when the website opens and between pages (yes or no)', 'yes', 'text', 'Type no to switch off only this screen. It is also off when the movement above is off.'),
+  f('Movement', 'site.opener', 'Show the navy logo screen when the website opens, the design studio opens or a quote button is pressed (yes or no)', 'yes', 'text', 'Type no to switch off only this screen. It is also off when the movement above is off.'),
 
   // Homepage (owner pick "Best of all", 30 Dec 2026). The Products grid and the industry list have their own tabs.
   f('Homepage', 'hm.hero.title', 'Top: heading', 'Packaging made to your specification.'),

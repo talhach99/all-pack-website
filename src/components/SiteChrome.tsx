@@ -5,7 +5,7 @@ import { ChatWidget } from './ChatWidget';
 import { Analytics } from './Analytics';
 import { ScrollReveal } from './ScrollReveal';
 import { Motion } from './Motion';
-import { PageSheet } from './PageSheet';
+import { Opener } from './Opener';
 import { getSite } from '@/lib/site';
 import { buildInstant } from '@/lib/chatbot';
 
@@ -46,7 +46,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
   const note = copy['site.announcement'], noteHref = copy['site.announcement.link'];
   return (
     <>
-      {opener && <PageSheet logo={copy['site.logo']} />}
+      {opener && <Opener logo={copy['site.logo']} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
       {note && (
         <div className="bg-rule px-4 py-2 text-center text-[14px] font-medium text-white">

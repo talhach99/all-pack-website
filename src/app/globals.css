@@ -424,8 +424,8 @@ select.ap-input { appearance: none; padding-right: 44px; background: #fff url("d
 [data-motion="on"] .mv-soft { animation: mv-soft .9s var(--mv-e) calc(var(--d, 260ms) + var(--op, 0s)) backwards; }
 [data-motion="on"] .mv-settle { animation: mv-settle 2.6s var(--mv-e) var(--op, 0s) backwards; }
 [data-motion="on"] .mv-obj { animation: mv-obj 1.3s var(--mv-e) var(--op, 0s) backwards; }
-/* Navy sheet with the logo: when the website opens (html.op-on, CSS only) and between main pages (PageSheet.tsx). --op = how long the first heading waits for it. */
-.op-sheet { position: fixed; inset: 0; z-index: 100; overflow: hidden; visibility: hidden; pointer-events: none; } .op-sheet.op-go { visibility: visible; }
+/* Navy screen with the logo: website opens (html.op-on), studio opens, quote button pressed (.op-go) — Opener.tsx. --op = how long the first heading waits for it. */
+.op-sheet { position: fixed; inset: 0; z-index: 100; overflow: hidden; visibility: hidden; pointer-events: none; } .op-sheet.op-go { visibility: visible; pointer-events: auto; }
 .op-blue, .op-navy { position: absolute; inset: 0; background: #0A208C; } .op-navy { display: grid; place-items: center; background: #0A1433; }
 .op-logo { position: relative; display: block; width: min(50vw, 250px); } .op-logo img { display: block; width: 100%; height: auto; } .op-top { display: block; overflow: hidden; clip-path: inset(0 0 20% 0); } .op-line { position: absolute; inset: 0; clip-path: inset(80% 0 0 0); }
 @keyframes op-leave { from { transform: none; } to { transform: translate3d(0, -100%, 0); } } @keyframes op-show { from, to { visibility: visible; } } @keyframes op-mark { from { transform: translate3d(0, 110%, 0); } } @keyframes op-line { from { clip-path: inset(80% 100% 0 0); } }
