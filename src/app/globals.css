@@ -420,10 +420,19 @@ select.ap-input { appearance: none; padding-right: 44px; background: #fff url("d
 :root { --mv-e: cubic-bezier(.16,.84,.3,1); }
 /* Starts with the page, no script needed */
 @keyframes mv-line { from { transform: translate3d(0, 135%, 0); } } @keyframes mv-soft { from { opacity: 0; transform: translate3d(0, 26px, 0); } } @keyframes mv-settle { from { transform: scale(1.12); } } @keyframes mv-obj { from { transform: translate3d(0, 46px, 0); } }
-[data-motion="on"] .mv-now .mv-w > span { animation: mv-line 1s var(--mv-e) calc(var(--i, 0) * 45ms) backwards; }
-[data-motion="on"] .mv-soft { animation: mv-soft .9s var(--mv-e) var(--d, 260ms) backwards; }
-[data-motion="on"] .mv-settle { animation: mv-settle 2.6s var(--mv-e) backwards; }
-[data-motion="on"] .mv-obj { animation: mv-obj 1.3s var(--mv-e) backwards; }
+[data-motion="on"] .mv-now .mv-w > span { animation: mv-line 1s var(--mv-e) calc(var(--i, 0) * 45ms + var(--op, 0s)) backwards; }
+[data-motion="on"] .mv-soft { animation: mv-soft .9s var(--mv-e) calc(var(--d, 260ms) + var(--op, 0s)) backwards; }
+[data-motion="on"] .mv-settle { animation: mv-settle 2.6s var(--mv-e) var(--op, 0s) backwards; }
+[data-motion="on"] .mv-obj { animation: mv-obj 1.3s var(--mv-e) var(--op, 0s) backwards; }
+/* Navy sheet with the logo: when the website opens (html.op-on, CSS only) and between main pages (PageSheet.tsx). --op = how long the first heading waits for it. */
+.op-sheet { position: fixed; inset: 0; z-index: 100; overflow: hidden; visibility: hidden; pointer-events: none; } .op-sheet.op-go { visibility: visible; }
+.op-blue, .op-navy { position: absolute; inset: 0; background: #0A208C; } .op-navy { display: grid; place-items: center; background: #0A1433; }
+.op-logo { position: relative; display: block; width: min(50vw, 250px); } .op-logo img { display: block; width: 100%; height: auto; } .op-top { display: block; overflow: hidden; clip-path: inset(0 0 20% 0); } .op-line { position: absolute; inset: 0; clip-path: inset(80% 0 0 0); }
+@keyframes op-leave { from { transform: none; } to { transform: translate3d(0, -100%, 0); } } @keyframes op-show { from, to { visibility: visible; } } @keyframes op-mark { from { transform: translate3d(0, 110%, 0); } } @keyframes op-line { from { clip-path: inset(80% 100% 0 0); } }
+html.op-on { --op: .92s; } html.op-on .op-sheet { animation: op-show 1.5s; }
+html.op-on .op-navy { animation: op-leave .62s cubic-bezier(.7,0,.2,1) .78s both; } html.op-on .op-blue { animation: op-leave .62s cubic-bezier(.7,0,.2,1) .825s both; }
+html.op-on .op-mark { animation: op-mark .55s var(--mv-e) .05s backwards; } html.op-on .op-line { animation: op-line .5s var(--mv-e) .28s backwards; }
+@media (prefers-reduced-motion: reduce) { html.op-on { --op: 0s; } html.op-on .op-sheet { animation: none; } }
 /* Header slides away going down and returns going up */
 .ap-hdr { transition: transform .5s var(--mv-e); } html.hdr-up .ap-hdr { transform: translate3d(0, -101%, 0); }
 #product-tabs { transition: top .5s var(--mv-e); } html.hdr-up #product-tabs { top: 0; }
