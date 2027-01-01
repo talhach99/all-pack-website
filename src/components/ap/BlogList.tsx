@@ -30,7 +30,7 @@ export function BlogList({ posts, labels }: { posts: BlogCard[]; labels: { topic
       <h2 className="mb-7 mt-12 text-[26px] sm:text-[30px]">{labels.latest}</h2>
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-9 lg:gap-y-10 xl:gap-x-11">
         {shown.map((p, i) => (
-          <li key={p.slug}>
+          <li key={p.slug} data-mv-up="">
             <Link href={`/blog/${p.slug}`} className="group flex h-full flex-col border border-[#DEDBD4] bg-white transition-colors hover:border-[#0A1433] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2B43F0]">
               <span className="block aspect-[3/2] overflow-hidden bg-[#F2F0EC]"><img {...rs(p.img, '(max-width: 639px) 92vw, (max-width: 1023px) 46vw, 400px')} alt={p.alt} width={960} height={640} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" className="h-full w-full object-cover object-[50%_75%] transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" /></span>
               <span className="flex flex-1 flex-col p-5 pb-6 sm:p-6 sm:pb-7">

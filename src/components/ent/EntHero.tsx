@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { PACKS, PACK_IDS, type PackId } from '@/lib/pack';
 import { rs } from '@/lib/img';
+import { Rise } from '@/components/ap/Rise';
 import { useEnt } from './context';
 
 type Words = { title: string; text: string; image: string; imageAlt: string; pick: string; button: string; unsure: string; unsureButton: string };
@@ -21,8 +22,8 @@ export function EntHero({ words: w, color }: { words: Words; color: string }) {
     <section className="lg:grid lg:min-h-[min(780px,calc(100vh-80px))] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div className="flex flex-col overflow-hidden text-white" style={{ background: color }}>
         <div className="px-5 pt-12 lg:pl-[max(40px,calc((100vw-1280px)/2))] lg:pr-8 lg:pt-[84px] xl:pr-11">
-          <h1 className="text-balance text-[44px] leading-[1.05] !text-white lg:text-[clamp(44px,4.3vw,62px)] min-[1600px]:text-[56px]">{w.title}</h1>
-          <p className="mt-4 max-w-[380px] text-[18px] leading-[1.6] text-[#EBD9DC] lg:mt-[22px] lg:text-[20px]">{w.text}</p>
+          <h1 className="text-balance text-[44px] leading-[1.05] !text-white lg:text-[clamp(44px,4.3vw,62px)] min-[1600px]:text-[56px]"><Rise text={w.title} now /></h1>
+          <p className="mv-soft mt-4 max-w-[380px] text-[18px] leading-[1.6] text-[#EBD9DC] lg:mt-[22px] lg:text-[20px]">{w.text}</p>
         </div>
         {w.image && (
           <div className="mt-auto px-5 pb-6 pt-10 lg:pb-11 lg:pl-[max(24px,calc((100vw-1280px)/2-24px))] lg:pr-5 lg:pt-14">

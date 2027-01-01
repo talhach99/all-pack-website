@@ -13,6 +13,8 @@ export const COPY: CopyField[] = [
   f('Announcement bar', 'site.announcement', 'Announcement text', '', 'text', 'Leave empty to hide the bar. Shown at the very top of every page.'),
   f('Announcement bar', 'site.announcement.link', 'Announcement link (optional)', '', 'text', 'For example /contact'),
 
+  f('Movement', 'site.motion', 'Show the movement on the website (yes or no)', 'yes', 'text', 'Type no to switch off every effect: rising headings, color fills, moving photos and the header that slides away.'),
+
   // Homepage (owner pick "Best of all", 30 Dec 2026). The Products grid and the industry list have their own tabs.
   f('Homepage', 'hm.hero.title', 'Top: heading', 'Packaging made to your specification.'),
   f('Homepage', 'hm.hero.text', 'Top: line under the heading', 'Cartons, rigid boxes, bags and labels, printed and finished to order.'),
@@ -29,6 +31,7 @@ export const COPY: CopyField[] = [
   f('Homepage', 'hm.feature.link', 'Featured product: link text', 'See rigid boxes'),
   f('Homepage', 'hm.feature.href', 'Featured product: link goes to', '/products#rigid', 'text', 'For example /products#rigid'),
   f('Homepage', 'hm.feature.photo', 'Featured product: picture', '/photos/clean-rigid-allpack-v1.webp', 'image', 'A 4:3 photo on the light background.'),
+  f('Homepage', 'hm.feature.color', 'Featured product: color behind the picture', '#DDB0A4', 'text', 'A color code such as #DDB0A4. Used with the built-in product photos; an uploaded photo fills the space itself.'),
   f('Homepage', 'hm.products.title', 'Products: heading', 'Products'),
   f('Homepage', 'hm.products.link', 'Products: link text (opens Products)', 'View all products'),
   f('Homepage', 'hm.studio.title', 'Design studio: heading', 'Design it on the actual box.'),

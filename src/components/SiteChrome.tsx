@@ -4,6 +4,7 @@ import { Footer } from './ap/Footer';
 import { ChatWidget } from './ChatWidget';
 import { Analytics } from './Analytics';
 import { ScrollReveal } from './ScrollReveal';
+import { Motion } from './Motion';
 import { getSite } from '@/lib/site';
 import { buildInstant } from '@/lib/chatbot';
 
@@ -39,6 +40,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
     ...site.articles.map(a => ({ title: a.title, href: `/blog/${a.slug}`, kind: 'Guide', extra: a.category })),
     ...pages,
   ];
+  const motion = copy['site.motion']?.trim().toLowerCase() !== 'no';
   const note = copy['site.announcement'], noteHref = copy['site.announcement.link'];
   return (
     <>
@@ -49,10 +51,11 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
         </div>
       )}
       <Header logo={copy['site.logoDark']} products={navProducts} search={search} />
-      <div id="main">{children}</div>
+      <div id="main" data-motion={motion ? 'on' : 'off'}>{children}</div>
       <Footer />
       {copy['chat.enabled']?.trim().toLowerCase() !== 'no' && <ChatWidget copy={Object.fromEntries(Object.entries(copy).filter(([k]) => k.startsWith('chat.') && k !== 'chat.rules'))} mail={links.emailLink('Question about packaging')} instant={buildInstant(site)} />}
       <ScrollReveal />
+      {motion && <Motion />}
       <Analytics />
     </>
   );

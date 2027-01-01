@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import { getSite, pageMeta } from '@/lib/site';
 import { Closing } from '@/components/ap/Closing';
+import { Rise } from '@/components/ap/Rise';
 import { cutOut, rs } from '@/lib/img';
 import { hexOr } from '@/lib/color';
 
@@ -13,22 +14,22 @@ export default async function AboutPage() {
   const logos = clients.filter(c => c.logo);
   const work = [1, 2, 3, 4].map(i => ({ title: t[`about.work.${i}.title`], text: t[`about.work.${i}.text`] })).filter(w => w.title);
   return (
-    <main className="ap">
+    <main className="ap" data-mv="">
       <section className="overflow-hidden text-[#0A1433]" style={{ background: hexOr(t['about.hero.color'], '#D8C8AE') }}>
         <div className="mx-auto max-w-[1360px] lg:grid lg:min-h-[min(700px,calc(100vh-80px))] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-10 lg:px-10">
           <div className="px-5 pt-12 lg:px-0 lg:py-16">
-            <h1 className="text-balance text-[52px] leading-[1.02] !text-[#0A1433] lg:text-[clamp(56px,6.2vw,88px)]">{t['about.hero.title']}</h1>
-            <p className="mt-3.5 max-w-[430px] text-[18px] leading-[1.6] lg:mt-6 lg:text-[21px]">{t['about.hero.text']}</p>
+            <h1 className="text-balance text-[52px] leading-[1.02] !text-[#0A1433] lg:text-[clamp(56px,6.2vw,88px)]"><Rise text={t['about.hero.title']} now /></h1>
+            <p className="mv-soft mt-3.5 max-w-[430px] text-[18px] leading-[1.6] lg:mt-6 lg:text-[21px]">{t['about.hero.text']}</p>
           </div>
-          {t['about.hero.image'] && <img {...rs(t['about.hero.image'], '(max-width: 1023px) 92vw, 760px')} alt={t['about.hero.imageAlt']} width={1700} height={971} fetchPriority="high" className="mx-auto h-auto w-full max-w-[600px] px-4 pb-9 pt-9 lg:max-w-[780px] lg:p-0" />}
+          {t['about.hero.image'] && <img {...rs(t['about.hero.image'], '(max-width: 1023px) 92vw, 760px')} alt={t['about.hero.imageAlt']} width={1700} height={971} fetchPriority="high" className="mv-obj mx-auto h-auto w-full max-w-[600px] px-4 pb-9 pt-9 lg:max-w-[780px] lg:p-0" />}
         </div>
       </section>
 
       <section className="mx-auto max-w-[1360px] px-5 py-16 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 lg:px-10 lg:py-[120px]">
         <h2 className="max-w-[460px] text-balance text-[34px] leading-[1.1] lg:text-[52px]">{t['about.story.title']}</h2>
         <div className="mt-5 max-w-[680px] space-y-5 text-[17px] leading-[1.65] text-[#3E434F] lg:mt-2 lg:text-[20px]">
-          <p>{t['about.lead']}</p>
-          <p>{t['about.story.p2']}</p>
+          <p data-mv-up="">{t['about.lead']}</p>
+          <p data-mv-up="">{t['about.story.p2']}</p>
         </div>
       </section>
 
@@ -39,7 +40,7 @@ export default async function AboutPage() {
             {aboutTiles.filter(x => x.name && x.image).map(x => (
               <li key={x.name}>
                 <a href={x.link.startsWith('#') ? `/products${x.link}` : x.link} className="ap-tile block">
-                  <span className="block aspect-[4/5] overflow-hidden" style={{ background: catalog.find(s => `#${s.id}` === x.link)?.color ?? '#F2F0EC' }}><img {...rs(cutOut(x.image), '(max-width: 1023px) 60vw, 420px')} alt="" width={960} height={720} loading="lazy" decoding="async" className={`ap-tile-img h-full w-full ${cutOut(x.image) === x.image ? 'object-cover' : 'object-contain'}`} /></span>
+                  <span className="mv-fill block aspect-[4/5] overflow-hidden" style={{ ['--c' as string]: catalog.find(s => `#${s.id}` === x.link)?.color ?? '#F2F0EC' }}><img {...rs(cutOut(x.image), '(max-width: 1023px) 60vw, 420px')} alt="" width={960} height={720} loading="lazy" decoding="async" className={`ap-tile-img h-full w-full ${cutOut(x.image) === x.image ? 'object-cover' : 'object-contain'}`} /></span>
                   <span className="mt-3 block text-[17px] font-semibold leading-[1.3] tracking-[-.01em] lg:mt-4 lg:text-[20px]">{x.name}</span>
                 </a>
               </li>
@@ -54,7 +55,7 @@ export default async function AboutPage() {
           <h2 className="text-[34px] leading-[1.1] !text-white lg:text-[52px]">{t['about.work.title']}</h2>
           <ul className="mt-7 lg:mt-10">
             {work.map(w => (
-              <li key={w.title} className="border-t border-white/25 py-5 lg:py-6">
+              <li key={w.title} data-mv-up="" className="border-t border-white/25 py-5 lg:py-6">
                 <h3 className="text-[20px] leading-[1.25] !text-white lg:text-[22px]">{w.title}</h3>
                 <p className="mt-1.5 max-w-[480px] text-[16px] leading-[1.6] text-[#C3CAE0] lg:text-[17px]">{w.text}</p>
               </li>

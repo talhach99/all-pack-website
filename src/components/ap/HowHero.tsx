@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { rs } from '@/lib/img';
+import { Rise } from './Rise';
 import { hexOr } from '@/lib/color';
 
 /**
@@ -37,13 +38,13 @@ export function HowHero({ t }: { t: Record<string, string> }) {
     <section className="overflow-hidden px-5 pb-12 pt-12 text-[#0A1433] lg:px-10 lg:py-24" style={{ background: hexOr(t['how.hero.color'], '#86A8BD') }}>
       <div className="mx-auto max-w-[1280px] lg:grid lg:min-h-[min(520px,calc(100vh-272px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-center lg:gap-14 xl:gap-20">
         <div>
-          <h1 className="text-balance text-[52px] leading-[1.02] !text-[#0A1433] lg:text-[clamp(60px,6.2vw,88px)]">{t['how.hero.title']}</h1>
-          <p className="mt-3.5 max-w-[360px] text-[18px] leading-[1.55] lg:mt-6 lg:text-[21px]">{t['how.hero.text']}</p>
+          <h1 className="text-balance text-[52px] leading-[1.02] !text-[#0A1433] lg:text-[clamp(60px,6.2vw,88px)]"><Rise text={t['how.hero.title']} now /></h1>
+          <p className="mv-soft mt-3.5 max-w-[360px] text-[18px] leading-[1.55] lg:mt-6 lg:text-[21px]">{t['how.hero.text']}</p>
           <Link href="/contact" className="ap-btn ap-btn-lg ap-blue mt-7 w-full sm:w-auto lg:mt-9">{t['how.hero.button']}</Link>
         </div>
         <ol className="mt-11 grid max-w-[640px] grid-cols-3 gap-5 pl-8 sm:gap-12 sm:pl-12 lg:mt-0 lg:max-w-none lg:gap-10 xl:gap-12 xl:pl-10">
           {stages.map((s, i) => (
-            <li key={i}>
+            <li key={i} className="mv-soft" style={{ ['--d' as string]: `${120 + i * 160}ms` }}>
               <div className="relative aspect-[649/890]">
                 {i < 2 ? <Drawing art={i === 1} /> : t['how.hero.image'] && (
                   <img {...rs(t['how.hero.image'], '(max-width: 640px) 140px, 340px')} alt="Finished carton, printed in cream and pink" width={889} height={1030} fetchPriority="high" className="absolute left-[-18.49%] top-[-2.25%] h-auto w-[136.98%] max-w-none" />

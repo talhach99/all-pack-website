@@ -385,3 +385,58 @@ select.ap-input { appearance: none; padding-right: 44px; background: #fff url("d
 @media (hover: hover) { .cb-card:hover { transform: translateY(-10px); } }
 @keyframes cbUp { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cb-card { animation: none; transition: none; } }
+
+/* Calm movement (owner pick "1. Calm", 1 Jan 2027). Motion.tsx adds .mv-hold to what is below the screen and swaps it for .mv-go when it comes into view. */
+.mv-w { display: inline-block; clip-path: inset(-.25em -.12em -.16em -.12em); } .mv-w > span { display: inline-block; }
+.mv-hold:is(h2, [data-mv-up]) { opacity: 0; transform: translate3d(0, 34px, 0); }
+.mv-go:is(h2, [data-mv-up]) { transition: opacity .8s var(--mv-e) calc(var(--n, 0) * 80ms), transform .95s var(--mv-e) calc(var(--n, 0) * 80ms) !important; }
+.mv-words.mv-hold .mv-w > span { transform: translate3d(0, 135%, 0); }
+.mv-words.mv-go .mv-w > span { transition: transform 1.05s var(--mv-e) calc(var(--l, 0) * 90ms); }
+.mv-wipe.mv-hold { clip-path: inset(0 100% 0 0); } .mv-wipe.mv-go { clip-path: inset(0); transition: clip-path 1.3s var(--mv-e); }
+/* Photo on its own color: the color rises first, then the photo */
+.mv-fill { position: relative; background: #F2F0EC; }
+.mv-fill::before, .mv-tile::before { content: ""; position: absolute; inset: 0; background: var(--c, #F2F0EC); }
+.mv-fill > img, .mv-tile > img { position: relative; }
+.mv-fill.mv-hold::before { transform: translate3d(0, 101%, 0); } .mv-fill.mv-hold > img { opacity: 0; transform: translate3d(0, 20%, 0); }
+.mv-fill.mv-go::before { transition: transform 1s var(--mv-e) calc(var(--n, 0) * 100ms); }
+.mv-fill.mv-go > img { transition: transform 1.1s var(--mv-e) calc(var(--n, 0) * 100ms + 150ms), opacity .6s calc(var(--n, 0) * 100ms + 150ms); }
+/* Homepage product tiles: stone until pointed at (phones: until in the middle of the screen), then their own color */
+.mv-tile { position: relative; background: #F2F0EC; } .mv-tile::before { transform: translate3d(0, 101%, 0); transition: transform .7s var(--mv-e); } .mv-tile > img { transition: transform .8s var(--mv-e); }
+[data-motion="on"] .mv-tile.mv-lit::before, [data-motion="on"] .ap-tile:focus-visible .mv-tile::before { transform: none; }
+[data-motion="on"] .mv-tile.mv-lit > img { transform: translate3d(0, -4%, 0) scale(1.09) rotate(-1.5deg); }
+/* Sentence that darkens word by word */
+.mv-ink-on > span { color: #C9C7C1; transition: color .45s; } .mv-ink-on > span.k { color: inherit; }
+/* Design studio screen and the light on the foil photo */
+.mv-stage { perspective: 1500px; } [data-tilt] { transform-origin: 50% 100%; }
+[data-tilt].mv-hold { transform: rotateX(28deg) scale(.9); } [data-tilt].mv-go { transition: transform 1.3s var(--mv-e); }
+.mv-light { position: relative; overflow: hidden; }
+.mv-light::after { content: ""; position: absolute; inset: -50%; pointer-events: none; mix-blend-mode: soft-light; transform: translate3d(calc(var(--lx, 4%) / 2), calc(var(--ly, -6%) / 2), 0);
+  background: radial-gradient(circle closest-side, rgba(255,236,205,.66), rgba(255,228,192,.24) 30%, rgba(255,226,190,0) 52%, rgba(4,8,24,.5) 100%), linear-gradient(rgba(4,8,24,0), rgba(4,8,24,0)); }
+[data-motion="off"] .mv-light::after { display: none; }
+.mv-light.mv-hold::after { transform: translate3d(-24%, 16%, 0); } .mv-light.mv-go::after { transition: transform 2.4s var(--mv-e) .2s; }
+/* Small photo beside the industry lines */
+.mv-float { position: fixed; left: 0; top: 0; z-index: 30; width: 220px; height: 220px; overflow: hidden; pointer-events: none; clip-path: inset(50%); transition: clip-path .5s var(--mv-e); } .mv-float.on { clip-path: inset(0); }
+.mv-float > span { position: absolute; inset: 0; transform: translate3d(0, 101%, 0); transition: transform .6s var(--mv-e); } .mv-float > span.k { transform: none; z-index: 1; }
+:root { --mv-e: cubic-bezier(.16,.84,.3,1); }
+/* Starts with the page, no script needed */
+@keyframes mv-line { from { transform: translate3d(0, 135%, 0); } } @keyframes mv-soft { from { opacity: 0; transform: translate3d(0, 26px, 0); } } @keyframes mv-settle { from { transform: scale(1.12); } } @keyframes mv-obj { from { transform: translate3d(0, 46px, 0); } }
+[data-motion="on"] .mv-now .mv-w > span { animation: mv-line 1s var(--mv-e) calc(var(--i, 0) * 45ms) backwards; }
+[data-motion="on"] .mv-soft { animation: mv-soft .9s var(--mv-e) var(--d, 260ms) backwards; }
+[data-motion="on"] .mv-settle { animation: mv-settle 2.6s var(--mv-e) backwards; }
+[data-motion="on"] .mv-obj { animation: mv-obj 1.3s var(--mv-e) backwards; }
+/* Header slides away going down and returns going up */
+.ap-hdr { transition: transform .5s var(--mv-e); } html.hdr-up .ap-hdr { transform: translate3d(0, -101%, 0); }
+#product-tabs { transition: top .5s var(--mv-e); } html.hdr-up #product-tabs { top: 0; }
+/* Buttons fill from below, text links redraw their line */
+[data-motion="on"] .ap-btn, .ap-hdr .ap-btn { position: relative; overflow: hidden; isolation: isolate; transition: color .35s var(--mv-e), border-color .2s, background .2s; }
+[data-motion="on"] .ap-btn::before, .ap-hdr .ap-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #0A208C; transform: translate3d(0, 101%, 0); transition: transform .45s var(--mv-e); }
+[data-motion="on"] .ap-tlink { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(50% + 14px) / 100% 1px no-repeat; transition: background-size .45s var(--mv-e), color .15s; }
+@media (hover: hover) {
+  [data-motion="on"] .ap-btn:not(:disabled):hover, .ap-hdr .ap-btn:hover { color: #fff; } [data-motion="on"] .ap-btn:not(:disabled):hover::before, .ap-hdr .ap-btn:hover::before { transform: none; }
+  [data-motion="on"] .ap-tlink:hover { background-size: 0 1px; background-position: 100% calc(50% + 14px); }
+  [data-motion="on"] .ap-tile:hover .mv-tile::before { transform: none; } [data-motion="on"] .ap-tile:hover .mv-tile > img { transform: translate3d(0, -4%, 0) scale(1.09) rotate(-1.5deg); }
+  [data-motion="on"] .ap-tile:hover .mv-fill:not(.mv-go) > img { transform: translate3d(0, -2%, 0) scale(1.06); }
+  [data-motion="on"] .mv-rows a { transition: transform .5s var(--mv-e), opacity .35s, color .2s; } [data-motion="on"] .mv-rows:hover a { opacity: .4; } [data-motion="on"] .mv-rows li a:hover { opacity: 1; transform: translate3d(16px, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { [data-motion] *, [data-motion] *::before, [data-motion] *::after, .ap-hdr, .ap-hdr *::before { animation: none !important; transition: none !important; } .mv-light::after { transform: none; } }
+@media print { .mv-hold, .mv-hold * { opacity: 1 !important; transform: none !important; clip-path: none !important; } }

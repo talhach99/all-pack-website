@@ -17,6 +17,7 @@ export const COLLECTIONS: CollectionDef[] = [
       { k: 'text', label: 'Short line under the name', t: 'text' },
       { k: 'image', label: 'Picture', t: 'image', hint: 'A photo on the light grey background looks best.' },
       { k: 'link', label: 'Opens (for example /products#mailer)', t: 'text' },
+      { k: 'color', label: 'Color the tile fills with (optional, for example #8FB3C9)', t: 'text', hint: 'Shows when a visitor points at the tile, or when it is in the middle of a phone screen. Empty = the color of the product group it opens.' },
     ],
   },
   {
@@ -25,6 +26,8 @@ export const COLLECTIONS: CollectionDef[] = [
     fields: [
       { k: 'name', label: 'Line', t: 'text' },
       { k: 'link', label: 'Opens (for example /products#pharma)', t: 'text' },
+      { k: 'image', label: 'Small picture beside the line (optional)', t: 'image', hint: 'Shows on computers when the mouse is on the line. Empty = the first photo of the product group it opens.' },
+      { k: 'color', label: 'Color behind the small picture (optional, for example #8FB3C9)', t: 'text' },
     ],
   },
   {

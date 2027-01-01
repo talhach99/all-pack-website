@@ -30,7 +30,7 @@ export default async function EnterprisePage() {
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <main className="ap">
+    <main className="ap" data-mv="">
       <EntProvider>
         <EntHero color={hexOr(t('hero.color'), '#561F2C')} words={{ title: t('hero.title'), text: t('hero.text'), image: t('hero.image'), imageAlt: t('hero.imageAlt'), pick: t('hero.pick'), button: t('hero.button'), unsure: t('hero.unsure'), unsureButton: t('hero.unsureButton') }} />
 
@@ -59,7 +59,7 @@ export default async function EnterprisePage() {
           <div className="ap-wrap py-16 lg:py-[120px]">
             <h2 className="text-[32px] leading-[1.12] !text-white lg:text-[48px]">{t('term.title')}</h2>
             <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:gap-10">
-              {[1, 2, 3, 4].map(n => t(`term.${n}.name`) && <div key={n} className="border-t border-white/30 pt-5"><h3 className="text-[20px] !text-white">{t(`term.${n}.name`)}</h3><p className="mt-2.5 text-[16px] leading-[1.6] text-[#C3CAE0]">{t(`term.${n}.text`)}</p></div>)}
+              {[1, 2, 3, 4].map(n => t(`term.${n}.name`) && <div key={n} data-mv-up="" className="border-t border-white/30 pt-5"><h3 className="text-[20px] !text-white">{t(`term.${n}.name`)}</h3><p className="mt-2.5 text-[16px] leading-[1.6] text-[#C3CAE0]">{t(`term.${n}.text`)}</p></div>)}
             </div>
           </div>
         </section>

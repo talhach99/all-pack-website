@@ -21,7 +21,7 @@ export default async function HowItWorksPage() {
   })).filter(x => x.tab && x.title);
 
   return (
-    <main className="ap">
+    <main className="ap" data-mv="">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
       <HowHero t={t} />
 

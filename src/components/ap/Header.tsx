@@ -54,7 +54,7 @@ export function Header({ logo, products, search }: Props) {
 
   return (
     <>
-      <header ref={navRef} className="ap sticky top-0 z-40 border-b border-[#DEDBD4] bg-white">
+      <header ref={navRef} className="ap ap-hdr sticky top-0 z-40 border-b border-[#DEDBD4] bg-white">
         <div className="ap-wrap relative flex h-16 items-center gap-6 lg:h-20">
           <Link href="/" aria-label="ALL PACK home" className="shrink-0"><img src={logo} alt="ALL PACK" width={440} height={97} className="h-auto w-[112px] lg:w-[128px]" /></Link>
 

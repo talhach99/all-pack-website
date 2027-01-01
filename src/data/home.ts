@@ -12,21 +12,21 @@ export const R = (f: string) => `/renders/${f}${SM_RENDERS.has(f) ? '-sm' : ''}.
  * Homepage (owner pick "Best of all", 30 Dec 2026). Wording and big pictures are the `hm.*` fields in copy.ts;
  * these two lists are the Products grid and the "Made for your industry" list (one admin tab each).
  */
-export type HomeProduct = { name: string; text: string; image: string; link: string; pos?: string };
+export type HomeProduct = { name: string; text: string; image: string; link: string; pos?: string; /** Color the tile fills with; empty = the color of the product group it opens. */ color?: string };
 const c = (f: string) => `/photos/clean-${f}-v1.webp`;
 export const HOME_PRODUCTS: HomeProduct[] = [
   { name: 'Folding cartons', text: 'Cosmetics, food and retail', image: c('cosmetic-carton'), link: '/products#cartons' },
   { name: 'Mailer boxes', text: 'Print outside, inside or both', image: c('kraft-mailer'), link: '/products#mailer' },
-  { name: 'Shipping boxes', text: '3-ply and 5-ply corrugated', image: c('shipping-boxes-stacked'), link: '/products#mailer' },
+  { name: 'Shipping boxes', text: '3-ply and 5-ply corrugated', image: c('shipping-boxes-stacked'), link: '/products#mailer', color: '#8FB3C9' },
   { name: 'Paper bags', text: 'Retail and gifting', image: c('paper-bags'), link: '/products#bags' },
   { name: 'Pouches', text: 'Food, powders and liquids', image: c('pouches-trio'), link: '/products#pouches' },
   { name: 'Labels and tags', text: 'Rolls, sheets and hang tags', image: c('eyelet-tags'), link: '/products#labels' },
   { name: 'Apparel', text: 'Tees, hoodies, polos and totes', image: c('hoodie'), link: '/products#apparel' },
   { name: 'Stationery', text: 'Notebooks, cards and journals', image: c('notebook'), link: '/products#stationery' },
 ];
-export type HomeIndustry = { name: string; link: string };
+export type HomeIndustry = { name: string; link: string; /** Small photo beside the line when pointed at; empty = first photo of the product group. */ image?: string; color?: string };
 export const HOME_INDUSTRIES: HomeIndustry[] = [
-  { name: 'Cartons for pharmaceuticals', link: '/products#pharma' },
+  { name: 'Cartons for pharmaceuticals', link: '/products#pharma', image: c('pharma-immune') },
   { name: 'Cartons and sets for beauty', link: '/products#cartons' },
   { name: 'Boxes and pouches for food', link: '/products#food' },
   { name: 'Mailers and bags for retail', link: '/products#mailer' },

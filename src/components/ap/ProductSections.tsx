@@ -51,7 +51,7 @@ export function ProductSections({ sections }: { sections: Section[] }) {
               {s.items.map(it => (
                 <li key={it.name} className={`flex-none snap-start sm:w-auto ${s.items.length === 1 ? 'w-full' : 'w-[78%]'}`}>
                   <Link href={ask(it.name)} aria-label={`${it.name}: get a quote`} className="ap-tile block">
-                    <span className="block aspect-[4/3] overflow-hidden" style={{ background: s.color || '#F2F0EC' }}><img {...rs(it.src, '(max-width: 640px) 78vw, (max-width: 1024px) 48vw, 320px')} alt="" width={960} height={720} loading="lazy" decoding="async" className={`ap-tile-img h-full w-full ${it.fit === 'contain' ? 'object-contain p-4' : 'object-cover'}`} /></span>
+                    <span className="mv-fill block aspect-[4/3] overflow-hidden" style={{ ['--c' as string]: s.color || '#F2F0EC' }}><img {...rs(it.src, '(max-width: 640px) 78vw, (max-width: 1024px) 48vw, 320px')} alt="" width={960} height={720} loading="lazy" decoding="async" className={`ap-tile-img h-full w-full ${it.fit === 'contain' ? 'object-contain p-4' : 'object-cover'}`} /></span>
                     <span className="mt-4 block text-[17px] font-semibold leading-[1.35] tracking-[-.01em]">{it.name}</span>
                   </Link>
                 </li>
