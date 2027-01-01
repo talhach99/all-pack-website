@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { company, articles, catalog: CATALOG, homeProducts, copy } = await getSite();
   const base = company.siteUrl;
   // [path, priority, last real content change]. Update the date when a page's content changes (Google uses it to re-crawl; keep it honest).
-  const pages: [string, number, string][] = [['', 1, '2026-12-30'], ['/products', .9, '2026-12-30'], ['/studio', .8, '2026-12-30'], ['/enterprise', .8, '2026-12-30'], ['/how-it-works', .8, '2026-12-30'], ['/blog', .7, '2026-12-30'], ['/about', .7, '2026-12-30'], ['/contact', .7, '2026-12-30'], ['/privacy', .2, '2026-12-30'], ['/terms', .2, '2026-12-30'], ['/shipping', .2, '2026-12-30'], ['/returns', .2, '2026-12-30']];
+  const pages: [string, number, string][] = [['', 1, '2027-01-01'], ['/products', .9, '2026-12-30'], ['/studio', .8, '2026-12-30'], ['/enterprise', .8, '2026-12-30'], ['/how-it-works', .8, '2026-12-30'], ['/blog', .7, '2026-12-30'], ['/about', .7, '2026-12-30'], ['/contact', .7, '2026-12-30'], ['/privacy', .2, '2026-12-30'], ['/terms', .2, '2026-12-30'], ['/shipping', .2, '2026-12-30'], ['/returns', .2, '2026-12-30']];
   return [
     ...pages.map(([path, priority, updated]) => ({
       url: `${base}${path}`, lastModified: new Date(updated), changeFrequency: 'monthly' as const, priority,

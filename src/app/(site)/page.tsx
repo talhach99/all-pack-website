@@ -7,7 +7,9 @@ import { logoHeight } from '@/lib/company';
 import { cutOut, rs } from '@/lib/img';
 import { hexOr } from '@/lib/color';
 import { Ink, Rise } from '@/components/ap/Rise';
-import { IndustryRows } from '@/components/ap/IndustryRows';
+import { IndustryPanels } from '@/components/ap/IndustryPanels';
+import { DrawSlider } from '@/components/ap/DrawSlider';
+import { CountUp, WorldMap } from '@/components/ap/WorldMap';
 
 export async function generateMetadata(): Promise<Metadata> { return pageMeta('home', '/'); }
 
@@ -27,9 +29,9 @@ export default async function Home() {
   // Each product and industry sits on the color of the product group it opens, unless the admin gives it its own.
   const group = (link?: string) => catalog.find(s => link?.endsWith(`#${s.id}`));
   const tiles = homeProducts.filter(x => x.image && x.name).map(x => { const img = cutOut(x.image); return { ...x, img, cut: img !== x.image, color: hexOr(x.color, group(x.link)?.color ?? '#F2F0EC') }; });
-  const rows = homeIndustries.filter(x => x.name).map(x => { const g = group(x.link), src = x.image || g?.items.find(i => i.src)?.src, img = cutOut(src); return { name: x.name, link: x.link || '/products', img, cut: img !== src, color: hexOr(x.color, g?.color ?? '#F2F0EC') }; });
+  const rows = homeIndustries.filter(x => x.name).map(x => { const g = group(x.link), src = x.image || g?.items.find(i => i.src)?.src, img = cutOut(src); return { name: x.name, text: x.text, link: x.link || '/products', img, cut: img !== src, color: hexOr(x.color, g?.color ?? '#F2F0EC') }; });
   const feature = cutOut(t['hm.feature.photo']), featureCut = feature !== t['hm.feature.photo'];
-  const motion = t['site.motion']?.trim().toLowerCase() !== 'no';
+  const facts = [1, 2, 3, 4].map(i => ({ value: t[`hm.fact.${i}.value`], label: t[`hm.fact.${i}.label`] })).filter(f => f.value && f.label);
   const hero = rs(t['hm.hero.photo'], '(max-width: 640px) 220vw, 100vw');
   if (hero.src) preload(hero.src, { as: 'image', fetchPriority: 'high', ...(hero.srcSet ? { imageSrcSet: hero.srcSet, imageSizes: hero.sizes } : {}) });
   return (
@@ -90,6 +92,15 @@ export default async function Home() {
         </ul>
       </section>}
 
+      {t['hm.draw.image'] && <section className="grid bg-[#F2F0EC] lg:grid-cols-[2fr_3fr]">
+        <div className="hm-gutter flex flex-col items-start justify-center gap-4 px-5 pb-9 pt-14 sm:px-10 lg:py-16 lg:pr-14">
+          <h2 className="text-balance text-[34px] leading-[1.1] lg:text-[48px]"><Rise text={t['hm.draw.title']} /></h2>
+          <p data-mv-up="" className="max-w-[420px] text-[17px] leading-[1.6] text-[#555A68] lg:text-[19px]">{t['hm.draw.text']}</p>
+          <Link href="/how-it-works" className="ap-tlink">{t['hm.draw.link']}</Link>
+        </div>
+        <DrawSlider image={t['hm.draw.image']} label={t['hm.draw.label']} />
+      </section>}
+
       <section className="overflow-hidden bg-[#0A1433] text-white">
         <div className={`${WRAP} grid items-center gap-10 pt-[72px] lg:grid-cols-[5fr_8fr] lg:gap-[72px] lg:py-[120px]`}>
           <div className="flex flex-col items-start gap-5">
@@ -103,9 +114,12 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className={`${WRAP} grid gap-7 py-[72px] lg:grid-cols-[5fr_8fr] lg:gap-10 lg:py-32`}>
-        <h2 className="max-w-[320px] text-[32px] leading-[1.12] lg:text-[40px]"><Rise text={t['hm.industries.title']} /></h2>
-        <div><IndustryRows rows={rows} photos={motion} /></div>
+      <section className={`${WRAP} py-[72px] lg:py-32`}>
+        <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
+          <h2 className={H2}><Rise text={t['hm.industries.title']} /></h2>
+          <p data-mv-up="" className="max-w-[440px] text-[17px] leading-[1.6] text-[#555A68] lg:text-[18px]">{t['hm.industries.text']}</p>
+        </div>
+        <div className="mt-7 lg:mt-12"><IndustryPanels items={rows} cta={t['hm.industries.link']} /></div>
       </section>
 
       <section className="grid bg-[#0A1433] text-white lg:grid-cols-2">
@@ -115,6 +129,16 @@ export default async function Home() {
           <Link href="/contact" className="ap-btn ap-btn-lg ap-white w-full sm:w-auto">{t['hm.close.cta']}</Link>
         </div>
         <div className="mv-light h-[340px] sm:h-[460px] lg:h-auto lg:min-h-[720px]"><img data-par="-.05" {...rs(t['hm.close.photo'], '(max-width: 1024px) 140vw, 70vw')} alt="Close view of gold foil lines on the corner of a navy box" width={1600} height={1067} loading="lazy" className="absolute inset-x-0 top-[-7%] h-[114%] w-full max-w-none object-cover object-[38%_50%]" /></div>
+      </section>
+
+      <section className="bg-[#F2F0EC]">
+        <div className={`${WRAP} py-[72px] lg:py-[120px]`}>
+          <h2 className={`max-w-[760px] text-balance ${H2}`}><Rise text={t['hm.map.title']} /></h2>
+          <div className="mt-7 lg:mt-10"><WorldMap words={{ pick: t['hm.map.pick'], idle: t['hm.map.idle'], text: t['hm.map.text'], button: t['hm.map.button'] }} /></div>
+          {facts.length > 0 && <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-9 lg:mt-16 lg:grid-cols-4">
+            {facts.map(f => <div key={f.label} className="flex flex-col-reverse justify-end border-t border-[#0A1433]/20 pt-5"><dt className="mt-1.5 text-[15px] leading-[1.45] text-[#555A68] lg:text-[17px]">{f.label}</dt><dd className="text-[34px] font-semibold leading-[1.1] tracking-[-.03em] text-[#0A1433] lg:text-[52px]"><CountUp value={f.value} /></dd></div>)}
+          </dl>}
+        </div>
       </section>
     </main>
   );

@@ -24,12 +24,13 @@ export const HOME_PRODUCTS: HomeProduct[] = [
   { name: 'Apparel', text: 'Tees, hoodies, polos and totes', image: c('hoodie'), link: '/products#apparel' },
   { name: 'Stationery', text: 'Notebooks, cards and journals', image: c('notebook'), link: '/products#stationery' },
 ];
-export type HomeIndustry = { name: string; link: string; /** Small photo beside the line when pointed at; empty = first photo of the product group. */ image?: string; color?: string };
+export type HomeIndustry = { name: string; text?: string; link: string; /** Picture of the panel; empty = first photo of the product group. */ image?: string; color?: string };
 export const HOME_INDUSTRIES: HomeIndustry[] = [
-  { name: 'Cartons for pharmaceuticals', link: '/products#pharma', image: c('pharma-immune') },
-  { name: 'Cartons and sets for beauty', link: '/products#cartons' },
-  { name: 'Boxes and pouches for food', link: '/products#food' },
-  { name: 'Mailers and bags for retail', link: '/products#mailer' },
+  { name: 'Pharmaceuticals', text: 'Cartons and leaflets printed to your approved artwork, with room for batch and expiry data.', link: '/products#pharma', image: c('pharma-immune'), color: '#2F5570' },
+  { name: 'Beauty', text: 'Cartons, sets and gift boxes, finished with foil, embossing or soft-touch.', link: '/products#cartons', image: c('cosmetic-carton'), color: '#9A5546' },
+  { name: 'Food', text: 'Boxes and pouches for bakery, snack and takeaway brands, on food-grade board.', link: '/products#food', image: c('takeaway-box'), color: '#B0693F' },
+  { name: 'Retail', text: 'Paper bags, rigid boxes and hang tags that carry your brand out of the store.', link: '/products#bags', image: c('paper-bags'), color: '#5E2634' },
+  { name: 'E-commerce', text: 'Mailers and corrugated boxes sized to your product, printed outside, inside or both.', link: '/products#mailer', image: c('shipping-box-open'), color: '#1D2F66' },
 ];
 
 export type PrintCard = { name: string; src: string; desc?: string; fit: 'cover' | 'contain' };

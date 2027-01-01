@@ -21,13 +21,14 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
   },
   {
-    key: 'homeIndustries', title: 'Homepage: industries', itemName: 'line', titleOf: 'name',
-    intro: 'The large lines under “Made for your industry” on the homepage.',
+    key: 'homeIndustries', title: 'Homepage: industries', itemName: 'panel', titleOf: 'name',
+    intro: 'The tall picture panels under “Made for your industry” on the homepage. Five panels look best.',
     fields: [
-      { k: 'name', label: 'Line', t: 'text' },
+      { k: 'name', label: 'Name', t: 'text' },
+      { k: 'text', label: 'Text when the panel is open', t: 'long' },
       { k: 'link', label: 'Opens (for example /products#pharma)', t: 'text' },
-      { k: 'image', label: 'Small picture beside the line (optional)', t: 'image', hint: 'Shows on computers when the mouse is on the line. Empty = the first photo of the product group it opens.' },
-      { k: 'color', label: 'Color behind the small picture (optional, for example #8FB3C9)', t: 'text' },
+      { k: 'image', label: 'Picture', t: 'image', hint: 'Empty = the first photo of the product group it opens.' },
+      { k: 'color', label: 'Color of the panel (a dark one, for example #2F5570)', t: 'text' },
     ],
   },
   {

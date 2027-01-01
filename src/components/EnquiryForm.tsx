@@ -23,7 +23,7 @@ async function prepare(file: File): Promise<Blob> {
 }
 
 /** Quote form on the Contact page: name, work email, company, country, product, quantity, project notes and artwork pictures. Lands in admin → Inquiries. */
-export function EnquiryForm({ products, wanted = '', email, source = 'contact' }: { products: string[]; wanted?: string; email: string; source?: string }) {
+export function EnquiryForm({ products, wanted = '', country = '', email, source = 'contact' }: { products: string[]; wanted?: string; /** From the map on the homepage. */ country?: string; email: string; source?: string }) {
   const shown = useRef(Date.now());
   const pick = useRef<HTMLInputElement>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -101,7 +101,7 @@ export function EnquiryForm({ products, wanted = '', email, source = 'contact' }
       {text('company', 'Company', { autoComplete: 'organization' })}
       <div>
         <label htmlFor="q-country" className="ap-label">Country of delivery</label>
-        <select id="q-country" name="country" autoComplete="country-name" defaultValue="" className="ap-input">
+        <select id="q-country" name="country" autoComplete="country-name" defaultValue={[...COUNTRIES_TOP, ...COUNTRIES].includes(country) ? country : ''} className="ap-input">
           <option value="">Select a country</option>
           <optgroup label="Common destinations">{COUNTRIES_TOP.map(c => <option key={c}>{c}</option>)}</optgroup>
           <optgroup label="All countries">{COUNTRIES.map(c => <option key={c}>{c}</option>)}</optgroup>

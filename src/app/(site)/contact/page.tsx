@@ -12,9 +12,9 @@ export async function generateMetadata(): Promise<Metadata> { return pageMeta('c
  * Contact page (owner pick, 30 Dec 2026: "half and half" with the clay color and the paper bags): color panel with the heading, email and
  * photo on the left, the quote form on white on the right. On phones the panel sits above the form. Email is the only contact shown.
  */
-export default async function ContactPage({ searchParams }: { searchParams: Promise<{ product?: string | string[] }> }) {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ product?: string | string[]; country?: string | string[] }> }) {
   const { company, links, copy: t } = await getSite();
-  const q = (await searchParams).product;
+  const { product: q, country: land } = await searchParams;
   const wanted = (typeof q === 'string' ? q : '').replace(/[^\p{L}\p{N} ,.&'’()/-]/gu, '').trim().slice(0, 80);
   const products = (t['contact.products'] || '').split('\n').map(x => x.trim()).filter(Boolean);
   const color = hexOr(t['contact.color'], '#B26045');
@@ -33,7 +33,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         )}
       </div>
       <div id="quote" className="flex scroll-mt-20 flex-col justify-center px-5 pb-16 pt-11 lg:py-[72px] lg:pl-[72px] lg:pr-[max(40px,calc((100vw-1280px)/2))]">
-        <EnquiryForm products={products} wanted={wanted} email={company.email} />
+        <EnquiryForm products={products} wanted={wanted} email={company.email} country={typeof land === 'string' ? land : ''} />
       </div>
     </main>
   );
