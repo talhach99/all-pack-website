@@ -7,6 +7,9 @@
 - Live site: https://allpackpk.com (also www.allpackpk.com), served by the Worker `all-pack-website`.
 - Do not commit secrets. Runtime variables (e.g. `RESEND_API_KEY`) live in Cloudflare → Workers → all-pack-website → Settings.
 
+## Blog posts from files
+- `content/blog/<slug>.md` + `public/blog/` are published by push (owner OK, 2 Jan 2027, so Shaheen's blog automation can post). `scripts/build-posts.mjs` turns them into `src/data/posts.json`; they are added on top of the built-in or admin guides and are not editable in `/admin`. Format: `docs/blog-automation.md`.
+
 ## Site conventions
 - **Contact = email only (owner, 30 Dec 2026):** no WhatsApp, phone number, address, city or country anywhere on the site. The one contact shown is `company.email` (info@allpackpk.com; change it in admin → Contact details). `makeLinks()` only builds `emailLink`. The owner tells buyers himself that ALL PACK makes in Pakistan and ships worldwide; the chat assistant says it only when a customer asks. Exceptions: the Pakistan-market guides in `articles.ts` (owner: fine in blogs), the governing-law line in Terms, the country dropdown, and the QR "WhatsApp" type customers can print from the studio. Saved admin text that still names WhatsApp, Boston or Lahore is ignored by `buildSite()`.
 - **Claims and figures must agree everywhere (30 Dec 2026):** **quote and reply within one day (owner, 1 Jan 2027, final; he tried "within the hour" the same day and changed it back to a day)**; production 10 to 15 business days; minimums come from `minQty` in `studio.ts` (25 apparel, 50 totes, 100 mailer/rigid, 250 shipping boxes/cards/tags, 500 cartons/bags/labels/pouches/food, 1,000 pharma). 25 years is stated in the About text. **ISO 9001 and Halal were taken off the whole site (owner OK, 30 Dec 2026) until he sends the certificates**; don't state any certificate for ALL PACK before that.

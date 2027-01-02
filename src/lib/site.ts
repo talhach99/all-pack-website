@@ -2,6 +2,7 @@ import { cache } from 'react';
 import { COMPANY, CLIENTS, RETIRED_CLIENTS, colourLogo, makeLinks, type Client, type Company } from './company';
 import { kvGet } from './db';
 import { articles as defArticles, type Article } from '@/data/articles';
+import posts from '@/data/posts.json';
 import { PAGE_SEO, ARTICLE_SEO, type Seo } from '@/data/seo';
 import { COPY_DEFAULTS } from '@/data/copy';
 import { STUDIO_PRODUCTS, fixStudioProducts, type StudioProduct } from '@/data/studio';
@@ -66,6 +67,13 @@ const OLD_WORDING = /\bBoston\b|Massachusetts|\bLahore\b|\btwo offices\b|\bour o
 const OLD_LEGAL = /whats\s?app/i;
 const keepSaved = (v: unknown) => !OLD_WORDING.test(JSON.stringify(v ?? ''));
 
+/** Posts from content/blog (pushed by the blog automation) are added to the built-in or admin-saved guides, which win on a clash. Future dates wait (Pakistan time). */
+function withPosts(list: Article[]): Article[] {
+  const today = new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
+  const used = new Set(list.map(a => a.slug));
+  return [...(posts as unknown as Article[]).filter(p => p.publishedAt <= today && !used.has(p.slug)), ...list];
+}
+
 export function buildSite(saved: Overrides): Site {
   // Saved content that points at the old "YOUR LOGO" photos gets the clean copies.
   const o = JSON.parse(cleanPhotos(JSON.stringify(saved))) as Overrides;
@@ -87,7 +95,7 @@ export function buildSite(saved: Overrides): Site {
     // A saved product section takes its Products page tab from the default with the same id.
     catalog: (c.catalog ?? d.catalog).map(sec => { const base = CATALOG.find(x => x.id === sec.id); return { ...sec, group: sec.group || base?.group || 'Boxes', min: sec.min ?? base?.min, color: hexOr(sec.color, base?.color ?? '#F2F0EC') }; }),
     industries: c.industries ?? d.industries, steps: c.steps ?? d.steps, homeFaqs: c.homeFaqs ?? d.homeFaqs, howFaqs: c.howFaqs ?? d.howFaqs,
-    clients: fixClients(c.clients ?? d.clients), articles: c.articles ?? d.articles, studioProducts: fixStudioProducts(c.studioProducts ?? d.studioProducts), botFacts: c.botFacts ?? d.botFacts,
+    clients: fixClients(c.clients ?? d.clients), articles: withPosts(c.articles ?? d.articles), studioProducts: fixStudioProducts(c.studioProducts ?? d.studioProducts), botFacts: c.botFacts ?? d.botFacts,
     seoFor: key => {
       const s = seo[key.startsWith('article:') ? key : `page:${key}`] ?? { title: '', description: '' };
       return { title: s.title, description: s.description, ...(absolute.has(key) ? { absolute: true } : {}) };

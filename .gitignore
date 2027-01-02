@@ -11,3 +11,6 @@ node_modules/
 
 # Generated TypeScript cache
 *.tsbuildinfo
+
+# Built from content/blog by scripts/build-posts.mjs
+src/data/posts.json
