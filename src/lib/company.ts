@@ -2,7 +2,7 @@
 export const COMPANY = {
   name: 'ALL PACK',
   tagline: 'The Packaging Experts',
-  email: 'allpackprinters@gmail.com',
+  email: 'info@allpackpk.com',
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/allpackprinters/',
   facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || 'https://www.facebook.com/profile.php?id=61597691930147',
   linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL || 'https://www.linkedin.com/company/all-pack-printers/',
